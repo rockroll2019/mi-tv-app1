@@ -27,6 +27,9 @@ captures/
 /assets/raw/
 /assets/screenshots/
 
+# Generated TTS audio bundled into the APK (regenerate with assets/gen_*_audio.py; not pushed)
+/app/src/main/assets/audio/
+
 # Hanzi stroke data downloads (regenerate with assets/hanzi/convert.py)
 /assets/hanzi/hwd.tgz
 /assets/hanzi/package/
