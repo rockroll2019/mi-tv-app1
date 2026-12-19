@@ -26,3 +26,8 @@ captures/
 /assets/audio/
 /assets/raw/
 /assets/screenshots/
+
+# Hanzi stroke data downloads (regenerate with assets/hanzi/convert.py)
+/assets/hanzi/hwd.tgz
+/assets/hanzi/package/
+/assets/hanzi/preview.png
