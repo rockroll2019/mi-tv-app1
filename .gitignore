@@ -1,0 +1,23 @@
+# Local toolchain (JDK / Android SDK / adb, ~1.1 GB) - not part of source
+/tools/
+
+# WorkBuddy session notes and memory (contain local network details)
+/.workbuddy/
+
+# macOS finder metadata
+.DS_Store
+
+# Android build artifacts
+*.apk
+*.aab
+/build/
+**/build/
+.gradle/
+local.properties
+.idea/
+*.iml
+captures/
+
+# Temporary files
+*.tmp
+*.log
