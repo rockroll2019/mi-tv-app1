@@ -20,7 +20,7 @@ import android.view.View
  *
  * 纯 Canvas 绘制：用径向渐变体积光、球面高光、轮廓反光与地面软阴影模拟三维质感；
  * 根据答题反馈切换表情动作：
- *  - [Action.CORRECT] 开心：跳跃、笑眼、尾巴快速摆动、星星与爱心
+ *  - [Action.CORRECT] 开心：跳跃、笑眼、举起双爪、尾巴快速摆动、星星与爱心
  *  - [Action.WRONG]   委屈：垂耳、低头、八字眉、半闭眼、汗滴、尾巴下垂
  *  - [Action.RETRY]   打气：歪头、举起肉垫小爪挥动、火花
  *  - [Action.NEXT]    欢呼：连续跳跃、笑眼、星星与爱心
@@ -261,6 +261,15 @@ class PetView @JvmOverloads constructor(
             floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP
         )
     }
+    /** 右爪专用：高光位置镜像到右侧，避免右爪整体发黑。 */
+    private val raisedPawPaintR = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        shader = RadialGradient(
+            0.43f, -0.85f, 0.24f,
+            intArrayOf(0xFF565E71.toInt(), 0xFF242833.toInt(), 0xFF101216.toInt()),
+            floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP
+        )
+    }
     private val padPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL; color = 0xFFF5A3AF.toInt()
     }
@@ -284,6 +293,7 @@ class PetView @JvmOverloads constructor(
     }
 
     private val scratchPath = Path()
+    private val mouthPath = Path()
     private val tmpRect = RectF()
 
     // ---------------- 对外控制 ----------------
@@ -525,8 +535,9 @@ class PetView @JvmOverloads constructor(
 
         canvas.restore() // 头部组结束
 
-        // 举爪（再来一次：打气挥爪）
-        if (cheer > 0.04f) drawRaisedPaw(canvas, t, cheer)
+        // 举爪：再来一次单爪打气；答对了双爪欢呼
+        val pawCheer = if (act == Action.CORRECT || act == Action.RETRY) env else 0f
+        if (pawCheer > 0.04f) drawRaisedPaw(canvas, t, pawCheer, both = act == Action.CORRECT)
 
         // 粒子反馈
         drawParticles(canvas, act, p, env, t, sad)
@@ -647,6 +658,26 @@ class PetView @JvmOverloads constructor(
         canvas.restore()
     }
 
+    /**
+     * 用四段三次贝塞尔曲线画椭圆路径。
+     * 该 TV 的 Skia 会把小尺寸的圆 / 椭圆近似成菱形（嘴部尤其明显），改用曲线路径渲染更圆润稳定。
+     */
+    private fun ellipsePath(canvas: Canvas, cx: Float, cy: Float, rx: Float, ry: Float, paint: Paint) {
+        if (rx <= 0f || ry <= 0f) return
+        val k = 0.5522848f
+        val ox = rx * k
+        val oy = ry * k
+        val p = mouthPath
+        p.reset()
+        p.moveTo(cx, cy - ry)
+        p.cubicTo(cx + ox, cy - ry, cx + rx, cy - oy, cx + rx, cy)
+        p.cubicTo(cx + rx, cy + oy, cx + ox, cy + ry, cx, cy + ry)
+        p.cubicTo(cx - ox, cy + ry, cx - rx, cy + oy, cx - rx, cy)
+        p.cubicTo(cx - rx, cy - oy, cx - ox, cy - ry, cx, cy - ry)
+        p.close()
+        canvas.drawPath(p, paint)
+    }
+
     private fun drawOpenEye(
         canvas: Canvas, ex: Float, irisPaint: Paint,
         open: Float, wide: Float, gazeX: Float, gazeY: Float
@@ -701,13 +732,15 @@ class PetView @JvmOverloads constructor(
 
     private fun drawOpenSmile(canvas: Canvas, env: Float) {
         val wHalf = 0.082f + 0.010f * env
-        val rect = RectF(-wHalf, -0.846f, wHalf, -0.704f)
-        canvas.drawOval(rect, mouthDarkPaint)
+        val cy = -0.775f
+        val hHalf = 0.071f
+        // 嘴腔与舌头用「缩放圆」绘制：该 TV 的小尺寸 drawOval 会被近似成菱形
+        ellipsePath(canvas, 0f, cy, wHalf, hHalf, mouthDarkPaint)
         canvas.save()
-        canvas.clipRect(rect)
-        canvas.drawOval(RectF(-0.058f, -0.770f, 0.058f, -0.690f), tonguePaint)
+        canvas.clipRect(-wHalf, cy - hHalf, wHalf, cy + hHalf)
+        ellipsePath(canvas, 0f, -0.730f, 0.058f, 0.040f, tonguePaint)
         canvas.restore()
-        canvas.drawOval(rect, mouthOutlinePaint)
+        ellipsePath(canvas, 0f, cy, wHalf, hHalf, mouthOutlinePaint)
     }
 
     private fun drawSadMouth(canvas: Canvas, t: Float, sad: Float) {
@@ -720,15 +753,17 @@ class PetView @JvmOverloads constructor(
         val open = 0.5f + 0.5f * sinf(t * 9.5f)
         val h = (0.024f + 0.055f * open) * (0.6f + 0.4f * talk)
         val top = -0.834f
-        val rect = RectF(-0.054f, top, 0.054f, top + h)
-        canvas.drawOval(rect, mouthDarkPaint)
+        val cy = top + h / 2f
+        ellipsePath(canvas, 0f, cy, 0.054f, h / 2f, mouthDarkPaint)
         if (h > 0.045f) {
             canvas.save()
-            canvas.clipRect(rect)
-            canvas.drawOval(RectF(-0.036f, top + h * 0.55f, 0.036f, top + h + 0.02f), tonguePaint)
+            canvas.clipRect(-0.054f, top, 0.054f, top + h)
+            val tTop = top + h * 0.55f
+            val tBot = top + h + 0.02f
+            ellipsePath(canvas, 0f, (tTop + tBot) / 2f, 0.036f, (tBot - tTop) / 2f, tonguePaint)
             canvas.restore()
         }
-        canvas.drawOval(rect, mouthOutlinePaint)
+        ellipsePath(canvas, 0f, cy, 0.054f, h / 2f, mouthOutlinePaint)
     }
 
     private fun drawWhiskers(canvas: Canvas) {
@@ -739,27 +774,37 @@ class PetView @JvmOverloads constructor(
         }
     }
 
-    private fun drawRaisedPaw(canvas: Canvas, t: Float, cheer: Float) {
-        val waveX = sinf(t * 10f) * 0.040f * cheer
-        val waveY = cosf(t * 10f) * 0.020f * cheer
-        val px = -0.245f - 0.155f * cheer + waveX
-        val py = -0.560f - 0.265f * cheer + waveY
-        val sx = -0.215f
-        val sy = -0.520f
-        armPaint.strokeWidth = 0.118f
-        canvas.drawLine(sx, sy, px, py, armPaint)
-        armShinePaint.strokeWidth = 0.026f
-        canvas.drawLine(sx - 0.012f, sy - 0.01f, px - 0.018f, py + 0.01f, armShinePaint)
-        // 爪掌
-        canvas.drawOval(RectF(px - 0.098f, py - 0.088f, px + 0.098f, py + 0.092f), raisedPawPaint)
-        // 肉垫
-        val padAlpha = ((cheer - 0.35f) / 0.5f).coerceIn(0f, 1f)
-        if (padAlpha > 0.01f) {
-            padPaint.alpha = (255 * padAlpha).toInt().coerceIn(0, 255)
-            canvas.drawOval(RectF(px - 0.036f, py - 0.004f, px + 0.040f, py + 0.058f), padPaint)
-            canvas.drawCircle(px - 0.046f, py - 0.030f, 0.022f, padPaint)
-            canvas.drawCircle(px, py - 0.050f, 0.024f, padPaint)
-            canvas.drawCircle(px + 0.046f, py - 0.030f, 0.022f, padPaint)
+    /**
+     * 举起并挥动小爪。
+     * @param both true 时左右两只爪一起举（答对了），false 只举左爪（再来一次）。
+     * 左右爪相位错开，挥动更自然；坐标按 side 直接镜像，不依赖 canvas 镜像变换。
+     */
+    private fun drawRaisedPaw(canvas: Canvas, t: Float, cheer: Float, both: Boolean) {
+        val sides = if (both) intArrayOf(-1, 1) else intArrayOf(-1)
+        for (side in sides) {
+            val phase = t * 10f + if (side > 0) 1.7f else 0f
+            val waveX = sinf(phase) * 0.040f * cheer
+            val waveY = cosf(phase) * 0.020f * cheer
+            val px = side * (0.245f + 0.155f * cheer) + waveX
+            val py = -0.560f - 0.265f * cheer + waveY
+            val sx = side * 0.215f
+            val sy = -0.520f
+            armPaint.strokeWidth = 0.118f
+            canvas.drawLine(sx, sy, px, py, armPaint)
+            armShinePaint.strokeWidth = 0.026f
+            canvas.drawLine(sx + side * 0.012f, sy - 0.01f, px + side * 0.018f, py + 0.01f, armShinePaint)
+            // 爪掌
+            val pawPaint = if (side > 0) raisedPawPaintR else raisedPawPaint
+            canvas.drawOval(RectF(px - 0.098f, py - 0.088f, px + 0.098f, py + 0.092f), pawPaint)
+            // 肉垫
+            val padAlpha = ((cheer - 0.35f) / 0.5f).coerceIn(0f, 1f)
+            if (padAlpha > 0.01f) {
+                padPaint.alpha = (255 * padAlpha).toInt().coerceIn(0, 255)
+                canvas.drawOval(RectF(px - 0.036f, py - 0.004f, px + 0.040f, py + 0.058f), padPaint)
+                canvas.drawCircle(px - 0.046f, py - 0.030f, 0.022f, padPaint)
+                canvas.drawCircle(px, py - 0.050f, 0.024f, padPaint)
+                canvas.drawCircle(px + 0.046f, py - 0.030f, 0.022f, padPaint)
+            }
         }
     }
 

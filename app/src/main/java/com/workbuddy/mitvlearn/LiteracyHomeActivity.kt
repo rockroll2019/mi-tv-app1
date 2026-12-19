@@ -355,15 +355,27 @@ class LiteracyHomeActivity : Activity() {
         ) { hasFocus ->
             if (hasFocus) {
                 focusIndex = index
-                card.nextFocusUpId = if (selectedMode == MODE_QUIZ) R.id.modeQuiz else R.id.modeLearn
+                // 第一行向上回到模式卡；第二行向上交给 OnKeyListener 回到正上方同列卡片
+                card.nextFocusUpId = if (index < COLUMNS) {
+                    if (selectedMode == MODE_QUIZ) R.id.modeQuiz else R.id.modeLearn
+                } else View.NO_ID
             }
         }
+        // 显式接管上下键：保证「第二行按上 → 正上方同列卡片」「第一行按上 → 模式卡」「第一行按下 → 正下方同列卡片」
         card.setOnKeyListener { _, keyCode, event ->
-            if (keyCode == KeyEvent.KEYCODE_DPAD_UP && event.action == KeyEvent.ACTION_DOWN && index < COLUMNS) {
-                val modeCard = if (selectedMode == MODE_QUIZ) modeQuiz else modeLearn
-                modeCard.requestFocus()
-                true
-            } else false
+            if (event.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
+            when (keyCode) {
+                KeyEvent.KEYCODE_DPAD_UP -> {
+                    val target = if (index >= COLUMNS) cards.getOrNull(index - COLUMNS)
+                    else if (selectedMode == MODE_QUIZ) modeQuiz else modeLearn
+                    if (target != null) { target.requestFocus(); true } else false
+                }
+                KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    val target = cards.getOrNull(index + COLUMNS)
+                    if (target != null) { target.requestFocus(); true } else false
+                }
+                else -> false
+            }
         }
         card.setOnClickListener {
             startActivity(Intent(this, LessonActivity::class.java).apply {

@@ -21,7 +21,11 @@ data class HanziGlyph(
 
 object HanziData {
 
-    private val NAME = mapOf("天" to "tian", "地" to "di", "人" to "ren")
+    private val NAME = mapOf(
+        "天" to "tian", "地" to "di", "人" to "ren",
+        "你" to "ni", "我" to "wo", "他" to "ta",
+        "一" to "yi", "二" to "er", "三" to "san", "四" to "si"
+    )
     private val cache = HashMap<String, HanziGlyph?>()
 
     fun load(context: Context, char: String): HanziGlyph? {
@@ -45,7 +49,8 @@ object HanziData {
         } catch (e: Exception) {
             null
         }
-        cache[char] = glyph
+        // 只缓存成功加载的字，避免数据缺失时把 null 留在缓存里
+        if (glyph != null) cache[char] = glyph
         return glyph
     }
 
