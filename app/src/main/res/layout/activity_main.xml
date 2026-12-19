@@ -95,7 +95,7 @@
             android:id="@+id/footerTag"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="识字 100 关 · 边学边闯关"
+            android:text="识字 100 关 · 英语情景单词"
             android:textColor="@color/ink3"
             android:textSize="14sp" />
     </LinearLayout>
