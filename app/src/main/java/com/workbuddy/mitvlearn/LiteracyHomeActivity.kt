@@ -71,6 +71,7 @@ class LiteracyHomeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_literacy_home)
+        DisplaySettings.apply(this)
         audio = AudioManager(this)
 
         // 开场：第一句 → 延时 6 秒 → 第二句
@@ -91,6 +92,7 @@ class LiteracyHomeActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        DisplaySettings.apply(this)
         refresh(focusGrid = !firstResume)
         if (firstResume) {
             firstResume = false

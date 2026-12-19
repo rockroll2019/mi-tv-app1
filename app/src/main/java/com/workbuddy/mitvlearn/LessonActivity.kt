@@ -81,6 +81,7 @@ class LessonActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_lesson)
+        DisplaySettings.apply(this)
 
         index = intent.getIntExtra("index", 0).coerceIn(0, Lessons.list.size - 1)
         audio = AudioManager(this)
@@ -671,6 +672,11 @@ class LessonActivity : Activity() {
             } catch (_: Exception) {
             }
         }.start()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        DisplaySettings.apply(this)
     }
 
     // ---------------- 返回键 ----------------

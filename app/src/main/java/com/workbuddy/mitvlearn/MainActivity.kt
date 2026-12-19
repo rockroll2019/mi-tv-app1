@@ -32,6 +32,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        DisplaySettings.apply(this)
 
         totalStars = findViewById(R.id.totalStars)
         totalStars.background = roundBg(Palette.amberSoft, 18f)
@@ -42,7 +43,7 @@ class MainActivity : Activity() {
                 preview = Lessons.list.take(4).map { it.char }),
             Module("A", "英语", "字母 · 单词", Tones.indigo, null),
             Module("曲", "歌曲", "儿歌 · 律动", Tones.jade, null),
-            Module("设", "设置", "音量 · 亮度", Tones.amber, null)
+            Module("设", "设置", "护眼亮度", Tones.amber, SettingsActivity::class.java)
         )
         modules.forEach { row.addView(buildModuleCard(it)) }
         row.post { layoutSquareCards(row, modules.size) }
@@ -72,6 +73,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        DisplaySettings.apply(this)
         val stars = getSharedPreferences("progress", MODE_PRIVATE).getInt("stars", 0)
         totalStars.text = "★ $stars"
     }
@@ -175,7 +177,7 @@ class MainActivity : Activity() {
             content.addView(previewRow)
         } else {
             content.addView(TextView(this).apply {
-                text = "敬请期待"
+                text = if (m.target != null) "已开放" else "敬请期待"
                 textSize = 12f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColorInt(m.tone.deep)
