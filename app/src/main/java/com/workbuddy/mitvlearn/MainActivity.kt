@@ -33,11 +33,6 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        findViewById<FrameLayout>(R.id.brandMark).apply {
-            background = roundBg(Palette.brand, 18f)
-            elevation = dpf(6f)
-        }
-
         totalStars = findViewById(R.id.totalStars)
         totalStars.background = roundBg(Palette.amberSoft, 18f)
 

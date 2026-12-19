@@ -25,6 +25,7 @@ class LessonActivity : Activity() {
         const val MODE_LEARN = 0
         const val MODE_QUIZ = 1
         const val SPLIT_DELAY_MS = 5000L
+        const val NEXT_DELAY_MS = 700L
     }
 
     private lateinit var audio: AudioManager
@@ -71,6 +72,7 @@ class LessonActivity : Activity() {
     private lateinit var btnReplay: TextView
     private lateinit var btnStrokes: TextView
     private lateinit var btnStartQuiz: TextView
+    private lateinit var btnLearnNext: TextView
     private lateinit var btnCorrect: TextView
     private lateinit var btnWrong: TextView
     private lateinit var btnRetry: TextView
@@ -126,6 +128,7 @@ class LessonActivity : Activity() {
         btnReplay = findViewById(R.id.btnReplay)
         btnStrokes = findViewById(R.id.btnStrokes)
         btnStartQuiz = findViewById(R.id.btnStartQuiz)
+        btnLearnNext = findViewById(R.id.btnLearnNext)
         btnCorrect = findViewById(R.id.btnCorrect)
         btnWrong = findViewById(R.id.btnWrong)
         btnRetry = findViewById(R.id.btnRetry)
@@ -178,16 +181,18 @@ class LessonActivity : Activity() {
         styleQuizButton(btnWrong, Tones.rose)
         styleQuizButton(btnRetry, Tones.amber)
         styleQuizButton(btnNext, Tones.indigo)
+        styleQuizButton(btnLearnNext, Tones.indigo)
 
         btnHome.setOnClickListener { goHome() }
         btnHomeQuiz.setOnClickListener { goHome() }
         btnReplay.setOnClickListener { replayAudio() }
         btnStrokes.setOnClickListener { playStrokeDemo() }
         btnStartQuiz.setOnClickListener { setMode(MODE_QUIZ) }
+        btnLearnNext.setOnClickListener { advanceNext() }
         btnCorrect.setOnClickListener { respond("correct") }
         btnWrong.setOnClickListener { respond("wrong") }
         btnRetry.setOnClickListener { respond("retry") }
-        btnNext.setOnClickListener { respond("next") }
+        btnNext.setOnClickListener { advanceNext() }
     }
 
     /** 未聚焦白底灰边；方向键聚焦 → 实心蓝底白字（与首页一致的焦点规则）。 */
@@ -605,33 +610,35 @@ class LessonActivity : Activity() {
                 }
                 btnCorrect.post { btnCorrect.requestFocus() }
             }
-            "next" -> {
-                if (advancing) return
-                advancing = true
-                setBubble("真棒", "真棒，我们进入下一关。", Tones.indigo)
-                pet.play(PetView.Action.NEXT, 2400L)
-                playEffect("next")
-                audio.play("fb_next") {
-                    handler.postDelayed({
-                        if (isFinishing || isDestroyed) return@postDelayed
-                        if (index + 1 < Lessons.list.size) {
-                            loadLesson(index + 1)
-                            // 下一关沿用当前模式：闯关进来就继续闯关，学习进来就继续学习
-                            val keepMode = mode
-                            modeInitialized = false
-                            setMode(
-                                keepMode,
-                                // 进入下一关后焦点回到该模式的主操作按钮：闯关 → 答对了，学习 → 再听一遍，
-                                // 避免焦点仍停在「下一关」导致误按 Enter 连续跳关。
-                                if (keepMode == MODE_QUIZ) btnCorrect else btnReplay
-                            )
-                        } else {
-                            finish()
-                        }
-                    }, 260)
-                }
-            }
+            "next" -> advanceNext()
         }
+    }
+
+    /**
+     * 进入下一关：
+     *  - 闯关模式：下一关继续闯关，焦点回到「答对了」
+     *  - 学习模式：下一关继续学习（讲解 + 笔顺），焦点留在「下一关」方便连续学习
+     * 不等待提示音播放完成，固定短延时后切换，避免音频回调异常导致按钮无响应。
+     */
+    private fun advanceNext() {
+        if (advancing) return
+        advancing = true
+        setBubble("真棒", "真棒，我们进入下一关。", Tones.indigo)
+        pet.play(PetView.Action.NEXT, 2400L)
+        playEffect("next")
+        audio.play("fb_next")
+        val keepMode = mode
+        handler.postDelayed({
+            if (isFinishing || isDestroyed) return@postDelayed
+            if (index + 1 < Lessons.list.size) {
+                loadLesson(index + 1)
+                // 下一关沿用当前模式：闯关进来就继续闯关，学习进来就继续学习
+                modeInitialized = false
+                setMode(keepMode, if (keepMode == MODE_QUIZ) btnCorrect else btnLearnNext)
+            } else {
+                finish()
+            }
+        }, NEXT_DELAY_MS)
     }
 
     private fun playEffect(kind: String) {

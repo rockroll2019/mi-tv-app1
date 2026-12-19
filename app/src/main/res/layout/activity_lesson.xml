@@ -384,8 +384,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="52dp"
                 android:gravity="center"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 android:text="再听一遍"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -394,10 +394,10 @@
                 android:id="@+id/btnStrokes"
                 android:layout_width="wrap_content"
                 android:layout_height="52dp"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="8dp"
                 android:gravity="center"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 android:text="看笔顺"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -406,11 +406,23 @@
                 android:id="@+id/btnStartQuiz"
                 android:layout_width="wrap_content"
                 android:layout_height="52dp"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="8dp"
                 android:gravity="center"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
                 android:text="去闯关 →"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnLearnNext"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:layout_marginStart="8dp"
+                android:gravity="center"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:text="下一关"
                 android:textSize="18sp"
                 android:textStyle="bold" />
         </LinearLayout>

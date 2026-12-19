@@ -15,20 +15,10 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <FrameLayout
+        <com.workbuddy.mitvlearn.AvatarView
             android:id="@+id/brandMark"
             android:layout_width="58dp"
-            android:layout_height="58dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:text="识"
-                android:textColor="#FFFFFFFF"
-                android:textSize="27sp"
-                android:textStyle="bold" />
-        </FrameLayout>
+            android:layout_height="58dp" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -105,7 +95,7 @@
             android:id="@+id/footerTag"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="识字 3 关 · 边学边闯关"
+            android:text="识字 100 关 · 边学边闯关"
             android:textColor="@color/ink3"
             android:textSize="14sp" />
     </LinearLayout>

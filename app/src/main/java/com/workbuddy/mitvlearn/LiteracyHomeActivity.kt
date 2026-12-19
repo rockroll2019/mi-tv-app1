@@ -100,10 +100,6 @@ class LiteracyHomeActivity : Activity() {
     }
 
     private fun styleStatic() {
-        findViewById<FrameLayout>(R.id.brandMark).apply {
-            background = roundBg(Palette.brand, 14f)
-            elevation = dpf(4f)
-        }
         starsChip = findViewById(R.id.starsChip)
         starsChip.background = roundBg(Palette.amberSoft, 15f)
 
@@ -343,10 +339,40 @@ class LiteracyHomeActivity : Activity() {
     private fun goPage(target: Int) {
         val next = target.coerceIn(0, pageCount - 1)
         if (next == page) return
+        // 从分页按钮触发翻页时，翻页后焦点仍留在分页按钮上（到末页/首页按钮失效时落在另一个可用分页按钮）
+        val keepNext = pagerNext.isFocused
+        val keepPrev = pagerPrev.isFocused
         page = next
         focusIndex = page * PAGE_SIZE
         refresh(focusGrid = false)
-        focusLevelCard()
+        val stay = when {
+            keepNext -> if (pagerNext.isFocusable) pagerNext else if (pagerPrev.isFocusable) pagerPrev else null
+            keepPrev -> if (pagerPrev.isFocusable) pagerPrev else if (pagerNext.isFocusable) pagerNext else null
+            else -> null
+        }
+        if (stay != null) {
+            stay.requestFocus()
+            applyPagerFocusStyle(stay)
+        } else {
+            focusLevelCard()
+        }
+    }
+
+    private fun applyPagerFocusStyle(btn: TextView) {
+        if (!btn.isFocusable) return
+        if (btn.isFocused) {
+            btn.setBgKeepPadding(roundBg(Palette.indigo, 16f))
+            btn.elevation = dpf(8f)
+            btn.scaleX = 1.05f
+            btn.scaleY = 1.05f
+            btn.setTextColorInt(Palette.white)
+        } else {
+            btn.setBgKeepPadding(roundBg(Palette.white, 16f, Palette.indigo, 1.4f, 150))
+            btn.elevation = dpf(1f)
+            btn.scaleX = 1f
+            btn.scaleY = 1f
+            btn.setTextColorInt(Palette.indigoDeep)
+        }
     }
 
     private fun applyPager() {
@@ -375,7 +401,8 @@ class LiteracyHomeActivity : Activity() {
             normalBg = normal, focusBg = focused,
             focusScale = 1.05f, normalElev = dpf(1f), focusElev = dpf(8f)
         ) { f -> btn.setTextColorInt(if (f) Palette.white else Palette.indigoDeep) }
-        btn.setTextColorInt(Palette.indigoDeep)
+        // 翻页后焦点可能仍停在该按钮上（不会再次触发焦点变化回调），这里补一次聚焦样式
+        applyPagerFocusStyle(btn)
     }
 
     // ---------------- 进度与关卡网格 ----------------

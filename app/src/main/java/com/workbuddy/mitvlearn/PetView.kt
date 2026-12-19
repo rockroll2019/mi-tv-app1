@@ -859,8 +859,9 @@ class PetView @JvmOverloads constructor(
                 val p2 = (p * 1.18f).coerceIn(0f, 1f)
                 dropPaint.alpha = (235 * fade).toInt().coerceIn(0, 255)
                 dropShinePaint.alpha = (200 * fade).toInt().coerceIn(0, 255)
-                drawDrop(canvas, 0.345f, -1.30f + 0.30f * p, 1.0f)
-                drawDrop(canvas, -0.355f, -1.28f + 0.26f * p2, 0.8f)
+                // 眼泪从眼角沿脸颊往下滑（头局部坐标：眼睛在 x=±0.155, y=-1.035，脸颊在 y≈-0.90）
+                drawDrop(canvas, 0.262f, -0.930f + 0.15f * p, 0.78f)
+                drawDrop(canvas, -0.262f, -0.920f + 0.13f * p2, 0.66f)
             }
             else -> Unit
         }
