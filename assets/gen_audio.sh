@@ -15,7 +15,7 @@ gen() {
 }
 
 # 开场：女声温和
-gen "intro_01"   "谁叫盘盘坐"                       <TTS_VOICE>   0.95 1.00 55
+gen "intro_01"   "小脚盘盘坐"                       <TTS_VOICE>   1.28 1.00 58
 # 延时 6 秒由 App 控制
 gen "intro_02"   "小朋友我们开始学习识字吧"           <TTS_VOICE>   1.00 1.02 58
 

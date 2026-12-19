@@ -34,6 +34,10 @@ class GlyphView @JvmOverloads constructor(
     private var animValue = 0f
     private var animator: ValueAnimator? = null
     private var onAnimEnd: (() -> Unit)? = null
+    /** 视图尚未完成首次布局时（tileRect 为空）挂起的书写请求。 */
+    private var pendingPlay = false
+    private var pendingMs = 460L
+    private var pendingEnd: (() -> Unit)? = null
 
     private val density = resources.displayMetrics.density
     private val tileRect = RectF()
@@ -119,11 +123,22 @@ class GlyphView @JvmOverloads constructor(
         invalidate()
     }
 
-    /** 逐笔书写动画；写完后保留完整笔画。 */
+    /** 逐笔书写动画；写完后保留完整笔画。尚未布局时会挂起，待 onSizeChanged 后自动开播。 */
     fun playStrokes(perStrokeMs: Long = 460, onEnd: (() -> Unit)? = null) {
         cancelAnim()
         val n = strokePaths.size
-        if (n == 0) { showChar(); onEnd?.invoke(); return }
+        if (n == 0) {
+            if (tileRect.width() <= 0f) {
+                pendingPlay = true
+                pendingMs = perStrokeMs
+                pendingEnd = onEnd
+                writing = true
+                animValue = 0f
+                invalidate()
+                return
+            }
+            showChar(); onEnd?.invoke(); return
+        }
         writing = true
         animValue = 0f
         onAnimEnd = onEnd
@@ -154,6 +169,8 @@ class GlyphView @JvmOverloads constructor(
         onAnimEnd = null
         animator?.cancel()
         animator = null
+        pendingPlay = false
+        pendingEnd = null
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -164,6 +181,18 @@ class GlyphView @JvmOverloads constructor(
         val top = (h - side) / 2f
         tileRect.set(left, top, left + side, top + side)
         rebuildStrokes()
+        if (pendingPlay) {
+            pendingPlay = false
+            val ms = pendingMs
+            val cb = pendingEnd
+            pendingEnd = null
+            if (strokePaths.isEmpty()) {
+                showChar()
+                cb?.invoke()
+            } else {
+                playStrokes(ms, cb)
+            }
+        }
     }
 
     private fun rebuildStrokes() {

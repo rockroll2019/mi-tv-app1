@@ -143,150 +143,192 @@
         </FrameLayout>
     </LinearLayout>
 
-    <!-- 主体：左侧田字格大字 / 右侧字的秘密 -->
-    <LinearLayout
-        android:id="@+id/mainRow"
+    <!-- 主体舞台：学习前段「居中大字」 / 后段与闯关「左字右图」 -->
+    <FrameLayout
+        android:id="@+id/stage"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="12dp"
-        android:layout_weight="1"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+        android:layout_weight="1">
 
-        <FrameLayout
-            android:id="@+id/charCard"
-            android:layout_width="0dp"
+        <!-- 分栏：左侧田字格大字 / 右侧字的秘密 -->
+        <LinearLayout
+            android:id="@+id/splitRow"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_weight="0.42"
-            android:padding="14dp">
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/pinyinPill"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top|center_horizontal"
-                android:paddingStart="18dp"
-                android:paddingTop="5dp"
-                android:paddingEnd="18dp"
-                android:paddingBottom="5dp"
-                android:text="tiān"
-                android:textSize="19sp"
-                android:textStyle="bold" />
-
-            <com.workbuddy.mitvlearn.GlyphView
-                android:id="@+id/glyph"
-                android:layout_width="match_parent"
+            <FrameLayout
+                android:id="@+id/charCard"
+                android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_marginTop="34dp" />
-        </FrameLayout>
+                android:layout_weight="0.42"
+                android:padding="14dp">
 
-        <FrameLayout
-            android:id="@+id/secretCard"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="14dp"
-            android:layout_weight="0.58"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/pinyinPill"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:layout_gravity="top|center_horizontal"
+                    android:paddingStart="18dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="18dp"
+                    android:paddingBottom="5dp"
+                    android:text="tiān"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="字的秘密"
-                        android:textColor="@color/ink"
-                        android:textSize="17sp"
-                        android:textStyle="bold" />
+                <com.workbuddy.mitvlearn.GlyphView
+                    android:id="@+id/glyph"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="34dp" />
+            </FrameLayout>
 
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1" />
-
-                    <TextView
-                        android:id="@+id/structChip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingStart="12dp"
-                        android:paddingTop="5dp"
-                        android:paddingEnd="12dp"
-                        android:paddingBottom="5dp"
-                        android:text="上下结构 · 4 笔"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+            <FrameLayout
+                android:id="@+id/secretCard"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="14dp"
+                android:layout_weight="0.58"
+                android:padding="16dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_marginTop="10dp"
-                    android:layout_weight="1"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <com.workbuddy.mitvlearn.SceneView
-                        android:id="@+id/scene"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="0.45" />
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
 
                     <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="14dp"
-                        android:layout_weight="0.55"
-                        android:orientation="vertical">
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <TextView
-                            android:id="@+id/breakLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="字形拆解"
-                            android:textColor="@color/ink3"
-                            android:textSize="12sp"
+                            android:text="字的秘密"
+                            android:textColor="@color/ink"
+                            android:textSize="17sp"
                             android:textStyle="bold" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <TextView
+                            android:id="@+id/structChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:paddingStart="12dp"
+                            android:paddingTop="5dp"
+                            android:paddingEnd="12dp"
+                            android:paddingBottom="5dp"
+                            android:text="上下结构 · 4 笔"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="10dp"
+                        android:layout_weight="1"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <com.workbuddy.mitvlearn.SceneView
+                            android:id="@+id/scene"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="0.45" />
 
                         <LinearLayout
-                            android:id="@+id/breakRow"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal" />
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="0.55"
+                            android:orientation="vertical">
 
-                        <TextView
-                            android:id="@+id/tipLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="记忆小提示"
-                            android:textColor="@color/ink3"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                            <TextView
+                                android:id="@+id/breakLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="字形拆解"
+                                android:textColor="@color/ink3"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
 
-                        <TextView
-                            android:id="@+id/tipText"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:lineSpacingExtra="3dp"
-                            android:text=""
-                            android:textColor="@color/ink"
-                            android:textSize="15sp" />
+                            <LinearLayout
+                                android:id="@+id/breakRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal" />
+
+                            <TextView
+                                android:id="@+id/tipLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:text="记忆小提示"
+                                android:textColor="@color/ink3"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tipText"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:lineSpacingExtra="3dp"
+                                android:text=""
+                                android:textColor="@color/ink"
+                                android:textSize="15sp" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
-            </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- 居中大字卡：正方形，米字格大字居中讲解与笔顺 -->
+        <FrameLayout
+            android:id="@+id/centerStage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:id="@+id/centerCard"
+                android:layout_width="260dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:padding="14dp">
+
+                <TextView
+                    android:id="@+id/centerPinyin"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|center_horizontal"
+                    android:paddingStart="18dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="18dp"
+                    android:paddingBottom="5dp"
+                    android:text="tiān"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <com.workbuddy.mitvlearn.GlyphView
+                    android:id="@+id/centerGlyph"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="34dp" />
+            </FrameLayout>
         </FrameLayout>
-    </LinearLayout>
+    </FrameLayout>
 
     <!-- 底部操作条：学习模式 / 闯关模式 分态显示 -->
     <FrameLayout
@@ -303,9 +345,21 @@
             android:orientation="horizontal">
 
             <TextView
+                android:id="@+id/btnHome"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:gravity="center"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:text="回首页"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
                 android:id="@+id/learnHint"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
                 android:text="按「上」可切换 学习 / 闯关 模式"
                 android:textColor="@color/ink3"
@@ -359,7 +413,7 @@
                 android:id="@+id/quizHint"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="4dp"
                 android:text="家长：方向键选择 · 确定确认"
                 android:textColor="@color/ink3"
                 android:textSize="14sp" />
@@ -406,6 +460,18 @@
                 android:gravity="center"
                 android:text="下一关"
                 android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnHomeQuiz"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:layout_marginStart="8dp"
+                android:gravity="center"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="回首页"
+                android:textSize="17sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </FrameLayout>

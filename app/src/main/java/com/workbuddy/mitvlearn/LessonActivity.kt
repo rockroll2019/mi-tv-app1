@@ -2,6 +2,7 @@ package com.workbuddy.mitvlearn
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
@@ -23,6 +24,7 @@ class LessonActivity : Activity() {
     private companion object {
         const val MODE_LEARN = 0
         const val MODE_QUIZ = 1
+        const val SPLIT_DELAY_MS = 5000L
     }
 
     private lateinit var audio: AudioManager
@@ -34,6 +36,8 @@ class LessonActivity : Activity() {
     private var modeInitialized = false
     private var stars = 0
     private var advancing = false
+    /** 递增令牌：任一模式/阶段切换后，旧的延时回调自动失效。 */
+    private var stageToken = 0
 
     private lateinit var crumb: TextView
     private lateinit var modeSwitch: LinearLayout
@@ -44,6 +48,11 @@ class LessonActivity : Activity() {
     private lateinit var bubbleBox: FrameLayout
     private lateinit var bubbleTag: TextView
     private lateinit var bubble: TextView
+    private lateinit var splitRow: LinearLayout
+    private lateinit var centerStage: FrameLayout
+    private lateinit var centerCard: FrameLayout
+    private lateinit var centerGlyph: GlyphView
+    private lateinit var centerPinyin: TextView
     private lateinit var pinyinPill: TextView
     private lateinit var glyph: GlyphView
     private lateinit var scene: SceneView
@@ -54,6 +63,8 @@ class LessonActivity : Activity() {
     private lateinit var tipText: TextView
     private lateinit var learnBar: LinearLayout
     private lateinit var quizBar: LinearLayout
+    private lateinit var btnHome: TextView
+    private lateinit var btnHomeQuiz: TextView
     private lateinit var btnReplay: TextView
     private lateinit var btnStrokes: TextView
     private lateinit var btnStartQuiz: TextView
@@ -89,6 +100,11 @@ class LessonActivity : Activity() {
         bubbleBox = findViewById(R.id.bubbleBox)
         bubbleTag = findViewById(R.id.bubbleTag)
         bubble = findViewById(R.id.bubble)
+        splitRow = findViewById(R.id.splitRow)
+        centerStage = findViewById(R.id.centerStage)
+        centerCard = findViewById(R.id.centerCard)
+        centerGlyph = findViewById(R.id.centerGlyph)
+        centerPinyin = findViewById(R.id.centerPinyin)
         pinyinPill = findViewById(R.id.pinyinPill)
         glyph = findViewById(R.id.glyph)
         scene = findViewById(R.id.scene)
@@ -99,6 +115,8 @@ class LessonActivity : Activity() {
         tipText = findViewById(R.id.tipText)
         learnBar = findViewById(R.id.learnBar)
         quizBar = findViewById(R.id.quizBar)
+        btnHome = findViewById(R.id.btnHome)
+        btnHomeQuiz = findViewById(R.id.btnHomeQuiz)
         btnReplay = findViewById(R.id.btnReplay)
         btnStrokes = findViewById(R.id.btnStrokes)
         btnStartQuiz = findViewById(R.id.btnStartQuiz)
@@ -142,7 +160,11 @@ class LessonActivity : Activity() {
             setBgKeepPadding(roundBg(Palette.card, 28f, Palette.line, 1.2f))
             elevation = dpf(5f)
         }
+        centerCard.setBgKeepPadding(roundBg(Palette.card, 28f, Palette.line, 1.2f))
+        centerCard.elevation = dpf(5f)
 
+        styleSecondary(btnHome)
+        styleSecondary(btnHomeQuiz)
         styleSecondary(btnReplay)
         styleSecondary(btnStrokes)
         stylePrimary(btnStartQuiz)
@@ -151,6 +173,8 @@ class LessonActivity : Activity() {
         styleQuizButton(btnRetry, Tones.amber)
         styleQuizButton(btnNext, Tones.indigo)
 
+        btnHome.setOnClickListener { goHome() }
+        btnHomeQuiz.setOnClickListener { goHome() }
         btnReplay.setOnClickListener { replayAudio() }
         btnStrokes.setOnClickListener { playStrokeDemo() }
         btnStartQuiz.setOnClickListener { setMode(MODE_QUIZ) }
@@ -213,11 +237,16 @@ class LessonActivity : Activity() {
 
     private fun applyMeta() {
         crumb.text = "识字 · 第 ${index + 1} 关 / ${Lessons.list.size}"
+
         pinyinPill.text = lesson.pinyin
         pinyinPill.setTextColorInt(lesson.tint.deep)
         pinyinPill.setBgKeepPadding(roundBg(lesson.tint.soft, 14f))
+        centerPinyin.text = lesson.pinyin
+        centerPinyin.setTextColorInt(lesson.tint.deep)
+        centerPinyin.setBgKeepPadding(roundBg(lesson.tint.soft, 14f))
 
         glyph.setLesson(lesson)
+        centerGlyph.setLesson(lesson)
         scene.setScene(lesson.shape)
 
         structChip.text = "${lesson.structure} · ${lesson.strokeCount} 笔"
@@ -265,7 +294,7 @@ class LessonActivity : Activity() {
 
     /**
      * 切换模式并渲染：
-     *  - 学习模式：印刷体大字 + 拆解 + 记忆提示 + 讲解语音
+     *  - 学习模式：居中大字讲解+笔顺 → 停留 5 秒 → 汉字移至左侧并显示图片注解
      *  - 闯关模式：隐藏拼音与拆解（防止直接看答案），老师提问后逐笔书写
      * 切换后焦点自动落到该模式的主操作按钮，保证「切换即就绪」。
      */
@@ -294,6 +323,8 @@ class LessonActivity : Activity() {
         segQuiz.setTextColorInt(if (!learn) Palette.white else Palette.ink2)
     }
 
+    // ---------------- 学习模式：居中讲解 → 左移 + 图片注解 ----------------
+
     private fun showLearn(playAudio: Boolean) {
         applyMeta()
         learnBar.visibility = View.VISIBLE
@@ -302,14 +333,91 @@ class LessonActivity : Activity() {
         breakLabel.visibility = View.VISIBLE
         breakRow.visibility = View.VISIBLE
         tipLabel.text = "记忆小提示"
+        enterLearnStageA(playAudio)
+    }
+
+    /**
+     * 阶段 A：汉字居中放大，老师讲解的同时逐笔书写；
+     * 书写完成后停留 5 秒，再进入阶段 B（汉字移到左侧 + 右侧显示图片注解）。
+     */
+    private fun enterLearnStageA(playAudio: Boolean) {
+        val token = ++stageToken
+        centerStage.animate().cancel()
+        splitRow.animate().cancel()
+
+        splitRow.visibility = View.GONE
+        centerStage.visibility = View.VISIBLE
+        centerStage.alpha = 1f
+        centerStage.translationX = 0f
+        centerStage.scaleX = 1f
+        centerStage.scaleY = 1f
+
+        // 居中卡保持正方形：边长 = 舞台高度
+        centerStage.post {
+            if (token != stageToken) return@post
+            val side = centerStage.height
+            if (side > 0 && centerCard.layoutParams.width != side) {
+                centerCard.layoutParams = centerCard.layoutParams.apply { width = side }
+                centerCard.requestLayout()
+            }
+        }
 
         setBubble("老师讲解", learnBubbleText(), Tones.jade)
-        glyph.showChar()
-        scene.popUp()
+        centerGlyph.prepareWrite()
         if (playAudio) audio.play(lesson.audio) else audio.stop()
+
+        centerGlyph.playStrokes(480) {
+            if (token != stageToken || mode != MODE_LEARN) return@playStrokes
+            handler.postDelayed({
+                if (token != stageToken || mode != MODE_LEARN) return@postDelayed
+                enterLearnStageB(animate = true)
+            }, SPLIT_DELAY_MS)
+        }
+    }
+
+    /**
+     * 阶段 B：汉字移到左侧，右侧图片注解（纸艺场景 + 字形拆解 + 记忆提示）淡入。
+     */
+    private fun enterLearnStageB(animate: Boolean) {
+        stageToken++
+        splitRow.visibility = View.VISIBLE
+        glyph.showChar()
+
+        if (!animate) {
+            centerStage.visibility = View.GONE
+            splitRow.alpha = 1f
+            scene.showImmediately()
+            return
+        }
+
+        // 居中大字向左滑出并缩小淡出，同步显示左字卡与右图卡
+        splitRow.alpha = 0f
+        splitRow.animate().alpha(1f).setDuration(380).start()
+        val shift = -centerStage.width * 0.27f
+        centerStage.animate()
+            .alpha(0f)
+            .translationX(shift)
+            .scaleX(0.74f)
+            .scaleY(0.74f)
+            .setDuration(360)
+            .withEndAction {
+                centerStage.visibility = View.GONE
+                centerStage.translationX = 0f
+                centerStage.scaleX = 1f
+                centerStage.scaleY = 1f
+            }
+            .start()
+        scene.popUp()
     }
 
     private fun showQuiz() {
+        stageToken++
+        centerStage.animate().cancel()
+        splitRow.animate().cancel()
+        centerStage.visibility = View.GONE
+        splitRow.visibility = View.VISIBLE
+        splitRow.alpha = 1f
+
         learnBar.visibility = View.GONE
         quizBar.visibility = View.VISIBLE
         pinyinPill.visibility = View.INVISIBLE
@@ -348,12 +456,23 @@ class LessonActivity : Activity() {
 
     // ---------------- 学习模式操作 ----------------
 
+    /** 再听一遍：回到居中阶段，重新讲解 + 笔顺 → 5 秒后左移出图注。 */
     private fun replayAudio() {
-        audio.play(lesson.audio)
+        setBubble("老师讲解", learnBubbleText(), Tones.jade)
+        enterLearnStageA(playAudio = true)
     }
 
+    /** 看笔顺：同样在居中舞台重播笔顺，随后回到左字右图。 */
     private fun playStrokeDemo() {
-        glyph.playStrokes(480)
+        setBubble("老师讲解", learnBubbleText(), Tones.jade)
+        enterLearnStageA(playAudio = false)
+    }
+
+    private fun goHome() {
+        startActivity(Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        })
+        finish()
     }
 
     // ---------------- 闯关模式回应 ----------------
@@ -453,6 +572,7 @@ class LessonActivity : Activity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        stageToken++
         handler.removeCallbacksAndMessages(null)
         audio.release()
     }
