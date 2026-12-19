@@ -16,15 +16,19 @@ class AudioManager(private val context: Context) {
         stop()
         try {
             val afd = context.assets.openFd("audio/$name.mp3")
-            player = MediaPlayer().apply {
-                setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
-                prepare()
-                setOnCompletionListener {
-                    onComplete?.invoke()
-                    releasePlayer()
-                }
-                start()
+            val mp = MediaPlayer()
+            player = mp
+            mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            mp.prepare()
+            mp.setOnCompletionListener {
+                // 先摘除并释放当前播放器，再回调 onComplete：
+                // 允许在回调里立即 play 下一条语音而不会被旧的释放逻辑误杀。
+                if (player === mp) player = null
+                try { mp.release() } catch (_: Exception) {}
+                onComplete?.invoke()
             }
+            mp.start()
+            afd.close()
         } catch (e: Exception) {
             onComplete?.invoke()
         }

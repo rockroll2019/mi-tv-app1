@@ -41,7 +41,7 @@ class MainActivity : Activity() {
         val modules = listOf(
             Module("识", "识字", "认字 · 笔顺 · 闯关", Tones.brand, LiteracyHomeActivity::class.java,
                 preview = Lessons.list.take(4).map { it.char }),
-            Module("A", "英语", "情景单词 · 磨耳朵", Tones.indigo, EnglishLessonActivity::class.java),
+            Module("A", "英语", "情景单词 · 磨耳朵", Tones.indigo, EnglishHomeActivity::class.java),
             Module("曲", "歌曲", "儿歌 · 律动", Tones.jade, null),
             Module("设", "设置", "护眼亮度", Tones.amber, SettingsActivity::class.java)
         )

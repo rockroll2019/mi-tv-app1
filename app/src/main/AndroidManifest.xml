@@ -18,6 +18,7 @@
         </activity>
         <activity android:name=".LiteracyHomeActivity" android:exported="false" />
         <activity android:name=".LessonActivity" android:exported="false" />
+        <activity android:name=".EnglishHomeActivity" android:exported="false" />
         <activity android:name=".EnglishLessonActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
     </application>

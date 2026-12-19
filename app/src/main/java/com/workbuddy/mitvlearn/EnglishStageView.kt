@@ -122,6 +122,13 @@ class EnglishStageView @JvmOverloads constructor(
     private var pulseStart = -99999L
     private var chineseRevealStart = -99999L
     private var looping = false
+    /** 暂停时钟：暂停期间画面时间冻结（闯关短剧逐句暂停用）。 */
+    private var pausedTotal = 0L
+    private var pauseRealStart = -1L
+    /** 短剧定格时间点（短剧内绝对毫秒）：帧循环走到该时间点时精确暂停并通知外部。 */
+    private var pauseAtMs = -1L
+    /** 到达定格点时的回调（主线程）。 */
+    var onPausePoint: (() -> Unit)? = null
 
     // 画笔与复用对象
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -154,11 +161,57 @@ class EnglishStageView @JvmOverloads constructor(
         0xFFFBF6EC.toInt(), 0xFFFFF2E0.toInt(), Shader.TileMode.CLAMP
     )
 
-    private val now: Long get() = SystemClock.uptimeMillis()
+    /** 舞台虚拟时钟（毫秒）：暂停时冻结，恢复后从冻结处继续。 */
+    private val now: Long get() =
+        (if (pauseRealStart >= 0L) pauseRealStart else SystemClock.uptimeMillis()) - pausedTotal
+
+    private fun resetClockPause() {
+        pausedTotal = 0L
+        pauseRealStart = -1L
+        pauseAtMs = -1L
+    }
+
+    /** 设置短剧自动定格点（短剧绝对时间，毫秒）；传负数取消。在帧循环内按虚拟时钟精确触发。 */
+    fun setPausePoint(atMs: Long) {
+        pauseAtMs = atMs
+    }
+
+    fun clearPausePoint() {
+        pauseAtMs = -1L
+    }
+
+    /** 暂停动画（冻结在当前帧），配合 [resumeAnimation] 使用。 */
+    fun pauseAnimation() {
+        if (pauseRealStart >= 0L) return
+        pauseRealStart = SystemClock.uptimeMillis()
+        removeCallbacks(frame)
+        looping = false
+        invalidate()
+    }
+
+    /** 从暂停处继续播放动画。 */
+    fun resumeAnimation() {
+        if (pauseRealStart < 0L) return
+        pausedTotal += SystemClock.uptimeMillis() - pauseRealStart
+        pauseRealStart = -1L
+        invalidate()
+        ensureLoop()
+    }
+
+    /** 短剧当前已播放时间（毫秒，虚拟时钟；暂停期间不变）。 */
+    fun dramaTimeMs(): Long =
+        if (phase == Phase.DRAMA) (now - dramaStart).coerceAtLeast(0L) else 0L
 
     private val frame = object : Runnable {
         override fun run() {
             looping = false
+            if (pauseRealStart >= 0L) return
+            if (phase == Phase.DRAMA && pauseAtMs >= 0L && now - dramaStart >= pauseAtMs) {
+                pauseAtMs = -1L
+                pauseAnimation()
+                onPausePoint?.invoke()
+                return
+            }
             invalidate()
             val n = now
             val alive = when (phase) {
@@ -171,7 +224,7 @@ class EnglishStageView @JvmOverloads constructor(
     }
 
     private fun ensureLoop() {
-        if (!looping && isAttachedToWindow) {
+        if (!looping && isAttachedToWindow && pauseRealStart < 0L) {
             looping = true
             postOnAnimation(frame)
         }
@@ -186,6 +239,7 @@ class EnglishStageView @JvmOverloads constructor(
     // ---------------- 对外控制 ----------------
 
     fun showWord(showZh: Boolean, quiz: Boolean) {
+        resetClockPause()
         showChinese = showZh
         quizMode = quiz
         phase = Phase.WORD
@@ -242,6 +296,7 @@ class EnglishStageView @JvmOverloads constructor(
     }
 
     fun startDrama() {
+        resetClockPause()
         phase = Phase.DRAMA
         dramaStart = now
         invalidate()
@@ -272,6 +327,8 @@ class EnglishStageView @JvmOverloads constructor(
         val tNow = now
         val wt = (tNow - wordStart).toFloat()
         // 背景
+        // 背景（注意：Paint 的 alpha 会调制 shader，必须先把颜色重置为不透明白，否则天空会随上一帧遗留的 alpha 闪烁变色）
+        fill.color = 0xFFFFFFFF.toInt()
         fill.shader = stageBg
         c.drawRect(0f, 0f, DW, DH, fill)
         fill.shader = null
@@ -310,6 +367,7 @@ class EnglishStageView @JvmOverloads constructor(
             652f, 24f, 1572f, 576f,
             0xFFFFF8EB.toInt(), 0xFFFFE9CF.toInt(), Shader.TileMode.CLAMP
         )
+        fill.color = 0xFFFFFFFF.toInt()
         fill.shader = picShader
         c.drawRoundRect(rightCard, 42f, 42f, fill)
         fill.shader = null
@@ -475,7 +533,8 @@ class EnglishStageView @JvmOverloads constructor(
     private fun drawDramaScene(c: Canvas, tMs: Long) {
         val t = (tMs / 1000f).coerceAtMost(DRAMA_DURATION / 1000f)
 
-        // 天空
+        // 天空（重置 paint 颜色为不透明白，避免上一帧遗留 alpha 调制天空渐变造成闪烁）
+        fill.color = 0xFFFFFFFF.toInt()
         fill.shader = skyShader
         c.drawRect(0f, 0f, DW, 460f, fill)
         fill.shader = null
@@ -511,6 +570,7 @@ class EnglishStageView @JvmOverloads constructor(
         drawMiniTree(c, 1380f, 452f, 0.48f)
 
         // 草地
+        fill.color = 0xFFFFFFFF.toInt()
         fill.shader = groundShader
         path.reset()
         path.moveTo(0f, 450f)
@@ -1271,7 +1331,13 @@ class EnglishStageView @JvmOverloads constructor(
         val e1y = my + ux * h
         val e2x = mx + uy * h
         val e2y = my - ux * h
-        val useFirst = e1y >= e2y
+        // 肘部选择：向身体外侧弯曲（右臂取 x 更大的解、左臂取 x 更小的解）；
+        // 肩手水平（两解 x 相同）时取较低的解，避免手臂像「翅膀」一样向上内折。
+        val useFirst = if (sx >= 0f) {
+            if (abs(e1x - e2x) > 0.01f) e1x > e2x else e1y > e2y
+        } else {
+            if (abs(e1x - e2x) > 0.01f) e1x < e2x else e1y > e2y
+        }
         return floatArrayOf(
             if (useFirst) e1x else e2x,
             if (useFirst) e1y else e2y,
