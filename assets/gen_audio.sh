@@ -32,7 +32,7 @@ gen "learn_san"  "三，读sān，三个的三。三横排好，就是数字三�
 gen "learn_si"   "四，读sì，四个的四。四四方方一扇窗，就是数字四。" <TTS_VOICE> 0.92 1.00 58
 
 # 闯关提问
-gen "quiz_prompt" "小朋友，这个字是什么？"           <TTS_VOICE>   0.95 1.02 58
+gen "quiz_prompt" "小朋友，这个字读什么呢？"           <TTS_VOICE>   0.95 1.02 58
 
 # 四种回应：音色 + 语速音调组合表达情感
 gen "fb_correct" "答对了，太棒了！"                  <TTS_VOICE>    1.18 1.12 68

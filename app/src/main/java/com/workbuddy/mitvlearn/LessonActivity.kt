@@ -36,6 +36,8 @@ class LessonActivity : Activity() {
     private var modeInitialized = false
     private var stars = 0
     private var advancing = false
+    /** 闯关模式是否已揭示图片注解（家长按过「答对了」）。 */
+    private var quizRevealed = false
     /** 递增令牌：任一模式/阶段切换后，旧的延时回调自动失效。 */
     private var stageToken = 0
 
@@ -332,6 +334,7 @@ class LessonActivity : Activity() {
         learnBar.visibility = View.VISIBLE
         quizBar.visibility = View.GONE
         pinyinPill.visibility = View.VISIBLE
+        centerPinyin.visibility = View.VISIBLE
         breakLabel.visibility = View.VISIBLE
         breakRow.visibility = View.VISIBLE
         tipLabel.text = "记忆小提示"
@@ -412,16 +415,25 @@ class LessonActivity : Activity() {
         scene.popUp()
     }
 
+    /**
+     * 闯关模式：先在居中米字格逐笔书写汉字（不显示拼音、拆解与图片），
+     * 写完后朗读「小朋友，这个字读什么呢？」，等家长按「答对了」才揭示图片注解，
+     * 避免小朋友只认图片不认汉字。
+     */
     private fun showQuiz() {
-        stageToken++
-        centerStage.animate().cancel()
-        splitRow.animate().cancel()
-        centerStage.visibility = View.GONE
-        splitRow.visibility = View.VISIBLE
-        splitRow.alpha = 1f
-
+        applyMeta()
         learnBar.visibility = View.GONE
         quizBar.visibility = View.VISIBLE
+        applyQuizQuestionState()
+
+        setBubble("老师提问", "小朋友，这个字读什么呢？", Tones.indigo)
+        audio.stop()
+        val token = resetQuizCenter()
+        startQuizWriteAndPrompt(token)
+    }
+
+    /** 闯关「未揭示答案」时的右侧与提示状态：隐藏拼音、拆解与图片。 */
+    private fun applyQuizQuestionState() {
         pinyinPill.visibility = View.INVISIBLE
         breakLabel.visibility = View.INVISIBLE
         breakRow.visibility = View.INVISIBLE
@@ -429,14 +441,73 @@ class LessonActivity : Activity() {
         structChip.text = "想一想 · 这个字念什么？"
         structChip.setTextColorInt(Palette.indigoDeep)
         structChip.setBgKeepPadding(roundBg(Palette.indigoSoft, 11f))
+    }
 
-        setBubble("老师提问", "小朋友，这个字是什么？", Tones.indigo)
-        scene.showImmediately()
-        glyph.prepareWrite()
-        audio.stop()
-        audio.play("quiz_prompt") {
-            if (mode == MODE_QUIZ) glyph.playStrokes(520)
+    /** 回到「居中书写、未揭示答案」的初始状态，返回本次阶段令牌。 */
+    private fun resetQuizCenter(): Int {
+        val token = ++stageToken
+        quizRevealed = false
+        centerStage.animate().cancel()
+        splitRow.animate().cancel()
+        splitRow.visibility = View.GONE
+        centerStage.visibility = View.VISIBLE
+        centerStage.alpha = 1f
+        centerStage.translationX = 0f
+        centerStage.scaleX = 1f
+        centerStage.scaleY = 1f
+        centerPinyin.visibility = View.INVISIBLE
+        centerGlyph.prepareWrite()
+
+        // 居中卡保持正方形：边长 = 舞台高度
+        centerStage.post {
+            if (token != stageToken) return@post
+            val side = centerStage.height
+            if (side > 0 && centerCard.layoutParams.width != side) {
+                centerCard.layoutParams = centerCard.layoutParams.apply { width = side }
+                centerCard.requestLayout()
+            }
         }
+        return token
+    }
+
+    /** 居中逐笔书写，写完后再朗读提问。 */
+    private fun startQuizWriteAndPrompt(token: Int) {
+        centerGlyph.playStrokes(520) {
+            if (token != stageToken || mode != MODE_QUIZ || quizRevealed) return@playStrokes
+            audio.play("quiz_prompt")
+        }
+    }
+
+    /** 家长按「答对了」后才把汉字移到左侧，并展示右侧图片与字形拆解。 */
+    private fun revealQuizAnswer() {
+        val token = ++stageToken
+        quizRevealed = true
+        pinyinPill.visibility = View.VISIBLE
+        breakLabel.visibility = View.VISIBLE
+        breakRow.visibility = View.VISIBLE
+        tipLabel.text = "记忆小提示"
+        splitRow.visibility = View.VISIBLE
+        splitRow.alpha = 0f
+        splitRow.animate().alpha(1f).setDuration(380).start()
+        glyph.showChar()
+
+        val shift = -centerStage.width * 0.27f
+        centerStage.animate()
+            .alpha(0f)
+            .translationX(shift)
+            .scaleX(0.74f)
+            .scaleY(0.74f)
+            .setDuration(360)
+            .withEndAction {
+                if (token == stageToken) {
+                    centerStage.visibility = View.GONE
+                    centerStage.translationX = 0f
+                    centerStage.scaleX = 1f
+                    centerStage.scaleY = 1f
+                }
+            }
+            .start()
+        scene.popUp()
     }
 
     private fun learnBubbleText(): CharSequence {
@@ -482,6 +553,10 @@ class LessonActivity : Activity() {
     private fun respond(kind: String) {
         when (kind) {
             "correct" -> {
+                if (quizRevealed) {
+                    btnNext.requestFocus()
+                    return
+                }
                 val prefs = getSharedPreferences("progress", Context.MODE_PRIVATE)
                 stars = prefs.getInt("stars", 0) + 1
                 prefs.edit()
@@ -493,22 +568,28 @@ class LessonActivity : Activity() {
                 structChip.text = "答对啦 · 记住这个字"
                 structChip.setTextColorInt(Palette.jadeDeep)
                 structChip.setBgKeepPadding(roundBg(Palette.jadeSoft, 11f))
-                glyph.showChar()
+                revealQuizAnswer()
                 playEffect("correct")
                 audio.play("fb_correct")
+                btnNext.post { btnNext.requestFocus() }
             }
             "wrong" -> {
                 setBubble("再想一想", "答错了，没关系，我们再来一次。", Tones.rose)
                 playEffect("wrong")
                 audio.play("fb_wrong")
+                btnCorrect.post { btnCorrect.requestFocus() }
             }
             "retry" -> {
                 setBubble("鼓励一下", "再来一次吧，你可以的。", Tones.amber)
                 playEffect("retry")
-                glyph.prepareWrite()
+                applyQuizQuestionState()
+                val token = resetQuizCenter()
                 audio.play("fb_retry") {
-                    if (mode == MODE_QUIZ) glyph.playStrokes(520)
+                    if (token == stageToken && mode == MODE_QUIZ && !quizRevealed) {
+                        startQuizWriteAndPrompt(token)
+                    }
                 }
+                btnCorrect.post { btnCorrect.requestFocus() }
             }
             "next" -> {
                 if (advancing) return
