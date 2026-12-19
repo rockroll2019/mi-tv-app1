@@ -615,7 +615,9 @@ class LessonActivity : Activity() {
                             modeInitialized = false
                             setMode(
                                 keepMode,
-                                if (keepMode == MODE_QUIZ) btnNext else btnReplay
+                                // 进入下一关后焦点回到该模式的主操作按钮：闯关 → 答对了，学习 → 再听一遍，
+                                // 避免焦点仍停在「下一关」导致误按 Enter 连续跳关。
+                                if (keepMode == MODE_QUIZ) btnCorrect else btnReplay
                             )
                         } else {
                             finish()
