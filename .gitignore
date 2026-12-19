@@ -21,3 +21,8 @@ captures/
 # Temporary files
 *.tmp
 *.log
+
+# Working material (duplicated or regenerable)
+/assets/audio/
+/assets/raw/
+/assets/screenshots/

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/accent_pink</item>
+        <item name="android:windowBackground">@drawable/bg_blur</item>
+        <item name="android:textColor">@color/text_dark</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

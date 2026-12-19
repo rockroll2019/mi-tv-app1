@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_top">#FFF3E8DC</color>
+    <color name="bg_bottom">#FFDCE8F5</color>
+    <color name="glass_bg">#B3FFFFFF</color>
+    <color name="glass_border">#80FFFFFF</color>
+    <color name="text_dark">#FF3A3A4A</color>
+    <color name="text_muted">#FF8A8AA0</color>
+    <color name="accent_pink">#FFF07E9E</color>
+    <color name="accent_blue">#FF7EB6F0</color>
+    <color name="accent_green">#FF67C99A</color>
+    <color name="accent_orange">#FFF2A35E</color>
+    <color name="accent_purple">#FFB08DE0</color>
+    <color name="focus_ring">#FFFFFFFF</color>
+    <color name="correct">#FF4DB380</color>
+    <color name="wrong">#FFE8715E</color>
+    <color name="retry">#FFF2A35E</color>
+    <color name="next">#FF6E9EF0</color>
+</resources>
