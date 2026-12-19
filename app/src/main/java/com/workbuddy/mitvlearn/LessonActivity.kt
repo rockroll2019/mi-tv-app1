@@ -85,7 +85,9 @@ class LessonActivity : Activity() {
         styleStatic()
         updateStars(false)
         loadLesson(index)
-        setMode(MODE_LEARN, btnReplay)
+        // 首页选择的模式作为本关起始模式；进入关卡后仍可用顶部开关自由切换
+        val initialMode = if (intent.getIntExtra("mode", MODE_LEARN) == MODE_QUIZ) MODE_QUIZ else MODE_LEARN
+        setMode(initialMode, if (initialMode == MODE_QUIZ) btnCorrect else btnReplay)
     }
 
     // ---------------- 绑定与样式 ----------------
@@ -269,20 +271,20 @@ class LessonActivity : Activity() {
 
     private fun partChip(text: String, tone: Tone): TextView = TextView(this).apply {
         this.text = text
-        textSize = 19f
+        textSize = 17f
         typeface = Typeface.DEFAULT_BOLD
         setTextColorInt(tone.deep)
-        setBgKeepPadding(roundBg(tone.soft, 11f, withAlpha(tone.main, 50), 1.2f))
-        setPadding(dp(12), dp(5), dp(12), dp(5))
+        setBgKeepPadding(roundBg(tone.soft, 10f, withAlpha(tone.main, 50), 1.2f))
+        setPadding(dp(9), dp(4), dp(9), dp(4))
         gravity = Gravity.CENTER
     }
 
     private fun signView(s: String): TextView = TextView(this).apply {
         text = s
-        textSize = 15f
+        textSize = 14f
         typeface = Typeface.DEFAULT_BOLD
         setTextColorInt(Palette.ink3)
-        setPadding(dp(7), 0, dp(7), 0)
+        setPadding(dp(5), 0, dp(5), 0)
         gravity = Gravity.CENTER
     }
 
@@ -518,7 +520,13 @@ class LessonActivity : Activity() {
                         if (isFinishing || isDestroyed) return@postDelayed
                         if (index + 1 < Lessons.list.size) {
                             loadLesson(index + 1)
-                            setMode(MODE_LEARN, btnReplay)
+                            // 下一关沿用当前模式：闯关进来就继续闯关，学习进来就继续学习
+                            val keepMode = mode
+                            modeInitialized = false
+                            setMode(
+                                keepMode,
+                                if (keepMode == MODE_QUIZ) btnNext else btnReplay
+                            )
                         } else {
                             finish()
                         }
@@ -563,8 +571,9 @@ class LessonActivity : Activity() {
     // ---------------- 返回键 ----------------
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BACK && mode == MODE_QUIZ) {
-            setMode(MODE_LEARN, btnReplay)
+        // 返回键统一回到识字首页，不再强制切换模式
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            finish()
             return true
         }
         return super.onKeyDown(keyCode, event)

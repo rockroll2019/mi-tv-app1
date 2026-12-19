@@ -19,10 +19,17 @@ gen "intro_01"   "小脚盘盘坐"                       <TTS_VOICE>   1.28 1.00
 # 延时 6 秒由 App 控制
 gen "intro_02"   "小朋友我们开始学习识字吧"           <TTS_VOICE>   1.00 1.02 58
 
-# 三关讲解：女声，吐字清晰略慢
+# 十关讲解：女声，吐字清晰略慢
 gen "learn_tian" "天，读tiān，天空的天。抬头看一看，蓝蓝的天空。" <TTS_VOICE> 0.92 1.00 58
 gen "learn_di"   "地，读dì，大地的地。我们的脚下，是宽厚的大地。" <TTS_VOICE> 0.92 1.00 58
 gen "learn_ren"  "人，读rén，人们的人。站得直直的，就是一个'人'字。" <TTS_VOICE> 0.92 1.00 58
+gen "learn_ni"   "你，读nǐ，你们的你。对面站着的，就是你。" <TTS_VOICE> 0.92 1.00 58
+gen "learn_wo"   "我，读wǒ，我们的我。指着自己，就是我。" <TTS_VOICE> 0.92 1.00 58
+gen "learn_ta"   "他，读tā，他们的他。说的是另外一个人。" <TTS_VOICE> 0.92 1.00 58
+gen "learn_yi"   "一，读yī，一个的一。短短一横，就是数字一。" <TTS_VOICE> 0.92 1.00 58
+gen "learn_er"   "二，读èr，第二的二。两横排好，就是数字二。" <TTS_VOICE> 0.92 1.00 58
+gen "learn_san"  "三，读sān，三个的三。三横排好，就是数字三。" <TTS_VOICE> 0.92 1.00 58
+gen "learn_si"   "四，读sì，四个的四。四四方方一扇窗，就是数字四。" <TTS_VOICE> 0.92 1.00 58
 
 # 闯关提问
 gen "quiz_prompt" "小朋友，这个字是什么？"           <TTS_VOICE>   0.95 1.02 58
