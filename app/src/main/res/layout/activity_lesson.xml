@@ -2,13 +2,27 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:paddingStart="30dp"
-    android:paddingTop="16dp"
-    android:paddingEnd="30dp"
-    android:paddingBottom="16dp">
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="14dp">
 
-    <!-- 顶部栏：关卡信息 / 模式切换 / 星星 -->
+    <!-- 最左侧：3D 宠物小黑猫（随答题反馈做表情动作） -->
+    <com.workbuddy.mitvlearn.PetView
+        android:id="@+id/pet"
+        android:layout_width="112dp"
+        android:layout_height="match_parent" />
+
+    <!-- 右侧主内容列 -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- 顶部栏：关卡信息 / 模式切换 / 星星 -->
     <FrameLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -475,4 +489,5 @@
                 android:textStyle="bold" />
         </LinearLayout>
     </FrameLayout>
+</LinearLayout>
 </LinearLayout>

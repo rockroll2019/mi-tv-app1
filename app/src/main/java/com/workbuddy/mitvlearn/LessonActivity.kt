@@ -41,6 +41,7 @@ class LessonActivity : Activity() {
     /** 递增令牌：任一模式/阶段切换后，旧的延时回调自动失效。 */
     private var stageToken = 0
 
+    private lateinit var pet: PetView
     private lateinit var crumb: TextView
     private lateinit var modeSwitch: LinearLayout
     private lateinit var segLearn: TextView
@@ -95,6 +96,7 @@ class LessonActivity : Activity() {
     // ---------------- 绑定与样式 ----------------
 
     private fun bindViews() {
+        pet = findViewById(R.id.pet)
         crumb = findViewById(R.id.crumb)
         modeSwitch = findViewById(R.id.modeSwitch)
         segLearn = findViewById(R.id.segLearn)
@@ -338,6 +340,7 @@ class LessonActivity : Activity() {
         breakLabel.visibility = View.VISIBLE
         breakRow.visibility = View.VISIBLE
         tipLabel.text = "记忆小提示"
+        if (playAudio) pet.play(PetView.Action.TALK, 7200L) else pet.play(PetView.Action.IDLE)
         enterLearnStageA(playAudio)
     }
 
@@ -427,6 +430,7 @@ class LessonActivity : Activity() {
         applyQuizQuestionState()
 
         setBubble("老师提问", "小朋友，这个字读什么呢？", Tones.indigo)
+        pet.play(PetView.Action.IDLE)
         audio.stop()
         val token = resetQuizCenter()
         startQuizWriteAndPrompt(token)
@@ -474,6 +478,7 @@ class LessonActivity : Activity() {
     private fun startQuizWriteAndPrompt(token: Int) {
         centerGlyph.playStrokes(520) {
             if (token != stageToken || mode != MODE_QUIZ || quizRevealed) return@playStrokes
+            pet.play(PetView.Action.TALK, 3600L)
             audio.play("quiz_prompt")
         }
     }
@@ -569,18 +574,21 @@ class LessonActivity : Activity() {
                 structChip.setTextColorInt(Palette.jadeDeep)
                 structChip.setBgKeepPadding(roundBg(Palette.jadeSoft, 11f))
                 revealQuizAnswer()
+                pet.play(PetView.Action.CORRECT, 3000L)
                 playEffect("correct")
                 audio.play("fb_correct")
                 btnNext.post { btnNext.requestFocus() }
             }
             "wrong" -> {
                 setBubble("再想一想", "答错了，没关系，我们再来一次。", Tones.rose)
+                pet.play(PetView.Action.WRONG, 3000L)
                 playEffect("wrong")
                 audio.play("fb_wrong")
                 btnCorrect.post { btnCorrect.requestFocus() }
             }
             "retry" -> {
                 setBubble("鼓励一下", "再来一次吧，你可以的。", Tones.amber)
+                pet.play(PetView.Action.RETRY, 2400L)
                 playEffect("retry")
                 applyQuizQuestionState()
                 val token = resetQuizCenter()
@@ -595,6 +603,7 @@ class LessonActivity : Activity() {
                 if (advancing) return
                 advancing = true
                 setBubble("真棒", "真棒，我们进入下一关。", Tones.indigo)
+                pet.play(PetView.Action.NEXT, 2400L)
                 playEffect("next")
                 audio.play("fb_next") {
                     handler.postDelayed({
