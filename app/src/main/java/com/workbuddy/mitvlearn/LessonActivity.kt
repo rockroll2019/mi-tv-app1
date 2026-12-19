@@ -135,7 +135,7 @@ class LessonActivity : Activity() {
     private fun styleStatic() {
         // 顶部分段模式切换
         val trackNormal = roundBg(Palette.white, 23f, Palette.line, 1.4f)
-        val trackFocus = roundBg(Palette.white, 23f, Palette.brand, 2.2f)
+        val trackFocus = roundBg(Palette.white, 23f, Palette.indigo, 2.4f)
         modeSwitch.makePressable(
             normalBg = trackNormal, focusBg = trackFocus,
             focusScale = 1.03f, normalElev = dpf(2f), focusElev = dpf(7f)
@@ -190,9 +190,10 @@ class LessonActivity : Activity() {
         btnNext.setOnClickListener { respond("next") }
     }
 
+    /** 未聚焦白底灰边；方向键聚焦 → 实心蓝底白字（与首页一致的焦点规则）。 */
     private fun styleSecondary(btn: TextView) {
         val normal = roundBg(Palette.white, 18f, Palette.line, 1.4f)
-        val focused = roundBg(Palette.ink, 18f)
+        val focused = roundBg(Palette.indigo, 18f, Palette.indigoDeep, 2f)
         btn.makePressable(
             normalBg = normal, focusBg = focused,
             focusScale = 1.04f, normalElev = dpf(2f), focusElev = dpf(10f)
@@ -202,19 +203,20 @@ class LessonActivity : Activity() {
     }
 
     private fun stylePrimary(btn: TextView) {
-        val normal = roundBg(Palette.indigo, 18f, Palette.indigoDeep, 1.5f)
-        val focused = roundBg(Palette.indigo, 18f, Palette.ink, 2.4f)
+        val normal = roundBg(Palette.white, 18f, Palette.indigo, 1.8f)
+        val focused = roundBg(Palette.indigo, 18f, Palette.indigoDeep, 2f)
         btn.makePressable(
             normalBg = normal, focusBg = focused,
-            focusScale = 1.04f, normalElev = dpf(4f), focusElev = dpf(14f)
-        )
-        btn.setTextColorInt(Palette.white)
+            focusScale = 1.04f, normalElev = dpf(2f), focusElev = dpf(12f)
+        ) { f -> btn.setTextColorInt(if (f) Palette.white else Palette.indigoDeep) }
+        btn.setTextColorInt(Palette.indigoDeep)
         btn.nextFocusUpId = R.id.modeSwitch
     }
 
     private fun styleQuizButton(btn: TextView, tone: Tone) {
         val normal = roundBg(tone.soft, 18f, withAlpha(tone.main, 46), 1.4f)
-        val focused = roundBg(tone.main, 18f)
+        // 焦点态统一为品牌蓝实心 + 白字，远看也能一眼判断当前选中项
+        val focused = roundBg(Palette.indigo, 18f, Palette.indigoDeep, 2f)
         btn.makePressable(
             normalBg = normal, focusBg = focused,
             focusScale = 1.04f, normalElev = dpf(2f), focusElev = dpf(10f)
@@ -238,6 +240,9 @@ class LessonActivity : Activity() {
         index = i
         lesson = Lessons.list[i]
         advancing = false
+        // 记录最后停留的关卡：首页「全部通关」时用它显示/进入上次的关卡
+        getSharedPreferences("progress", Context.MODE_PRIVATE)
+            .edit().putInt("last_index", i).apply()
         applyMeta()
     }
 
@@ -323,7 +328,8 @@ class LessonActivity : Activity() {
 
     private fun renderModeSwitch() {
         val learn = mode == MODE_LEARN
-        segLearn.setBgKeepPadding(roundBg(if (learn) Palette.jade else 0x00000000, 19f))
+        // 当前模式：实心蓝底白字（与首页模式卡「已选」同色）
+        segLearn.setBgKeepPadding(roundBg(if (learn) Palette.indigo else 0x00000000, 19f))
         segQuiz.setBgKeepPadding(roundBg(if (!learn) Palette.indigo else 0x00000000, 19f))
         segLearn.setTextColorInt(if (learn) Palette.white else Palette.ink2)
         segQuiz.setTextColorInt(if (!learn) Palette.white else Palette.ink2)

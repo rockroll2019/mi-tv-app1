@@ -11,7 +11,7 @@
     <!-- 顶部：品牌 + 星星 -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="44dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -41,7 +41,7 @@
                 android:layout_height="wrap_content"
                 android:text="识字乐园"
                 android:textColor="@color/ink"
-                android:textSize="25sp"
+                android:textSize="24sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -49,7 +49,7 @@
                 android:layout_height="wrap_content"
                 android:text="跟着老师，一关一关认汉字"
                 android:textColor="@color/ink2"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <View
@@ -71,65 +71,144 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- 老师开场 -->
+    <!-- 老师开场（宽度收窄）+ 右侧「当前进度关卡」快捷进入卡 -->
     <LinearLayout
-        android:id="@+id/heroCard"
+        android:id="@+id/heroRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="8dp">
-
-        <com.workbuddy.mitvlearn.AvatarView
-            android:id="@+id/avatar"
-            android:layout_width="58dp"
-            android:layout_height="58dp" />
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
         <LinearLayout
+            android:id="@+id/heroCard"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="8dp">
 
-            <TextView
-                android:id="@+id/heroTag"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingStart="10dp"
-                android:paddingTop="3dp"
-                android:paddingEnd="10dp"
-                android:paddingBottom="3dp"
-                android:text="老师 · 开场"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+            <com.workbuddy.mitvlearn.AvatarView
+                android:id="@+id/avatar"
+                android:layout_width="52dp"
+                android:layout_height="52dp" />
 
-            <TextView
-                android:id="@+id/heroText"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="小朋友，我们开始学习识字吧！"
-                android:textColor="@color/ink"
-                android:textSize="19sp"
-                android:textStyle="bold" />
+                android:layout_marginStart="11dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
+                <TextView
+                    android:id="@+id/heroTag"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="9dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="9dp"
+                    android:paddingBottom="2dp"
+                    android:text="老师 · 开场"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/heroText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:singleLine="true"
+                    android:text="小朋友，我们开始学习识字吧！"
+                    android:textColor="@color/ink"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:singleLine="true"
+                    android:text="每个汉字是一关：可以学一学，也可以直接闯关。"
+                    android:textColor="@color/ink2"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 当前进度关卡：点确定进入第一个还没学的关卡（全部通关后进入上次停留的关卡） -->
+        <LinearLayout
+            android:id="@+id/progressJump"
+            android:layout_width="330dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="10dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="每个汉字是一关：可以学一学，也可以直接闯关。"
-                android:textColor="@color/ink2"
-                android:textSize="13sp" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/jumpTag"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="当前进度"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/jumpTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:singleLine="true"
+                    android:text="第 1 关 · 天"
+                    android:textColor="@color/ink"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/jumpSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:singleLine="true"
+                    android:text="按确定直接继续这一关"
+                    android:textColor="@color/ink2"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/jumpTile"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp">
+
+                <TextView
+                    android:id="@+id/jumpChar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="天"
+                    android:textSize="27sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 
-    <!-- 选择模式：学习模式 / 闯关模式 -->
+    <!-- 选择模式：学习模式 / 闯关模式（焦点/选中统一显示为蓝色） -->
     <LinearLayout
         android:id="@+id/modeRow"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="52dp"
         android:layout_marginTop="8dp"
         android:baselineAligned="false"
         android:orientation="horizontal">
@@ -148,16 +227,17 @@
 
             <FrameLayout
                 android:id="@+id/modeLearnIcon"
-                android:layout_width="36dp"
-                android:layout_height="36dp">
+                android:layout_width="34dp"
+                android:layout_height="34dp">
 
                 <TextView
+                    android:id="@+id/modeLearnIconText"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:text="学"
                     android:textColor="#FFFFFFFF"
-                    android:textSize="18sp"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
             </FrameLayout>
 
@@ -181,7 +261,6 @@
                     android:id="@+id/modeLearnSub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
                     android:singleLine="true"
                     android:text="先听老师讲，再看笔顺和图画"
                     android:textColor="@color/ink3"
@@ -217,16 +296,17 @@
 
             <FrameLayout
                 android:id="@+id/modeQuizIcon"
-                android:layout_width="36dp"
-                android:layout_height="36dp">
+                android:layout_width="34dp"
+                android:layout_height="34dp">
 
                 <TextView
+                    android:id="@+id/modeQuizIconText"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center"
                     android:text="闯"
                     android:textColor="#FFFFFFFF"
-                    android:textSize="18sp"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
             </FrameLayout>
 
@@ -250,7 +330,6 @@
                     android:id="@+id/modeQuizSub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
                     android:singleLine="true"
                     android:text="看字说读音，答对得星星"
                     android:textColor="@color/ink3"
@@ -277,13 +356,13 @@
         android:id="@+id/progressCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="7dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
-        android:paddingTop="7dp"
+        android:paddingTop="6dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="7dp">
+        android:paddingBottom="6dp">
 
         <TextView
             android:layout_width="wrap_content"
@@ -300,7 +379,7 @@
             android:layout_marginStart="8dp"
             android:text="0 / 10 关"
             android:textColor="@color/ink"
-            android:textSize="17sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <LinearLayout
@@ -326,7 +405,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -352,12 +431,12 @@
             android:textSize="12sp" />
     </LinearLayout>
 
-    <!-- 10 关：两行 × 五列 -->
+    <!-- 本页关卡：两行 × 五列（每页 10 关） -->
     <LinearLayout
         android:id="@+id/levelGrid"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="5dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -373,9 +452,52 @@
             android:id="@+id/levelRowBottom"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:layout_weight="1"
             android:baselineAligned="false"
             android:orientation="horizontal" />
+    </LinearLayout>
+
+    <!-- 分页：每页 10 关 -->
+    <LinearLayout
+        android:id="@+id/pagerBar"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/pagerPrev"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:gravity="center"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:text="‹ 上一页"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pagerInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18dp"
+            android:layout_marginEnd="18dp"
+            android:text="第 1 / 1 页"
+            android:textColor="@color/ink2"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/pagerNext"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:gravity="center"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:text="下一页 ›"
+            android:textSize="14sp"
+            android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>
