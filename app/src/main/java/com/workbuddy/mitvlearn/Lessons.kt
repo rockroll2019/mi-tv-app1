@@ -18,11 +18,40 @@ data class Lesson(
 enum class CharShape {
     SKY, EARTH, PERSON,
     YOU, ME, OTHER,
-    ONE, TWO, THREE, FOUR
+    ONE, TWO, THREE, FOUR,
+    FIVE, SIX, SEVEN, EIGHT, NINE, TEN,
+    UP, DOWN,
+    MOUTH, EAR, EYES, HAND, FOOT,
+    STAND, SIT,
+    SUN, MOON, WATER, FIRE, MOUNTAIN, STONE, FIELD, GRAIN, CLOUD, RAIN, WIND,
+    FLOWER, SPRING, NEAR, BIRD, INSECT, AUTUMN, BALLOON, DONE, TREE, LEAF, PIECE,
+    BIG, PLANE, CAN, BOAT, HEAD, AT, IN, LOOK, SEE, FLASH, STAR, RIVER,
+    SOUTH, EAST, WEST, NORTH, THUMB, FISH, SHARP, SPEAK, FROG, CURVE, WINTER,
+    HAS, COLOR, LISTEN, NONE, SOUND, GO, COMING, MANY, FEW, COW, CAT, DUCK,
+    APPLE, BASKET, APRICOT, PEACH, BOOK, BAG, RULER, WORK, HOMEWORK, NOTEBOOK
 }
 
-/** 10 关识字内容，按小学一年级识字顺序：天 地 人 你 我 他 一 二 三 四。 */
+/**
+ * 100 关识字内容，按一年级识字顺序：
+ * 天地人你我他 → 一二三四 → 五到十 → 上下口耳目手足站坐 → 日月水火山石田禾云雨风花鸟虫
+ * → 秋气了树叶片大飞会个的船两头在里看见闪星江南可鱼东西北尖说春青蛙夏弯冬
+ * → 远有色近听无声去来多少黄牛猫边鸭苹果杏桃书包尺作业本
+ */
 object Lessons {
+
+    private val C_SKY = Tone(0xFFEAF4FF.toInt(), 0xFF4A90D9.toInt(), 0xFF2F6FB5.toInt())
+    private val C_LEAF = Tone(0xFFECF7EE.toInt(), 0xFF3E9B64.toInt(), 0xFF2C7A4C.toInt())
+    private val C_RED = Tone(0xFFFDECE7.toInt(), 0xFFE8563A.toInt(), 0xFFC9452A.toInt())
+    private val C_INDIGO = Tone(0xFFEAF0FF.toInt(), 0xFF5B7BE8.toInt(), 0xFF3F5BCB.toInt())
+    private val C_AMBER = Tone(0xFFFDF0E4.toInt(), 0xFFE08A34.toInt(), 0xFFBF6C1D.toInt())
+    private val C_VIOLET = Tone(0xFFF1ECFB.toInt(), 0xFF8B6FD6.toInt(), 0xFF6F52BC.toInt())
+    private val C_TEAL = Tone(0xFFE8F6F3.toInt(), 0xFF2FA39A.toInt(), 0xFF1E837B.toInt())
+    private val C_ROSE = Tone(0xFFFDECEF.toInt(), 0xFFD9607E.toInt(), 0xFFBC4764.toInt())
+    private val C_GOLD = Tone(0xFFFBF4DC.toInt(), 0xFFC79A2B.toInt(), 0xFFA67E17.toInt())
+    private val C_GRASS = Tone(0xFFEAF5E6.toInt(), 0xFF4E9E5B.toInt(), 0xFF397F45.toInt())
+    private val C_SUN = Tone(0xFFFDF3E0.toInt(), 0xFFE0A030.toInt(), 0xFFBC7F1B.toInt())
+    private val C_WATER = Tone(0xFFE6F3FC.toInt(), 0xFF3F8FD0.toInt(), 0xFF2C6FAE.toInt())
+
     val list = listOf(
         Lesson(
             char = "天",
@@ -34,7 +63,7 @@ object Lessons {
             strokeCount = 4,
             audio = "learn_tian",
             shape = CharShape.SKY,
-            tint = Tone(0xFFEAF4FF.toInt(), 0xFF4A90D9.toInt(), 0xFF2F6FB5.toInt())
+            tint = C_SKY
         ),
         Lesson(
             char = "地",
@@ -46,7 +75,7 @@ object Lessons {
             strokeCount = 6,
             audio = "learn_di",
             shape = CharShape.EARTH,
-            tint = Tone(0xFFECF7EE.toInt(), 0xFF3E9B64.toInt(), 0xFF2C7A4C.toInt())
+            tint = C_LEAF
         ),
         Lesson(
             char = "人",
@@ -58,7 +87,7 @@ object Lessons {
             strokeCount = 2,
             audio = "learn_ren",
             shape = CharShape.PERSON,
-            tint = Tone(0xFFFDECE7.toInt(), 0xFFE8563A.toInt(), 0xFFC9452A.toInt())
+            tint = C_RED
         ),
         Lesson(
             char = "你",
@@ -70,7 +99,7 @@ object Lessons {
             strokeCount = 7,
             audio = "learn_ni",
             shape = CharShape.YOU,
-            tint = Tone(0xFFEAF0FF.toInt(), 0xFF5B7BE8.toInt(), 0xFF3F5BCB.toInt())
+            tint = C_INDIGO
         ),
         Lesson(
             char = "我",
@@ -82,7 +111,7 @@ object Lessons {
             strokeCount = 7,
             audio = "learn_wo",
             shape = CharShape.ME,
-            tint = Tone(0xFFFDF0E4.toInt(), 0xFFE08A34.toInt(), 0xFFBF6C1D.toInt())
+            tint = C_AMBER
         ),
         Lesson(
             char = "他",
@@ -94,7 +123,7 @@ object Lessons {
             strokeCount = 5,
             audio = "learn_ta",
             shape = CharShape.OTHER,
-            tint = Tone(0xFFF1ECFB.toInt(), 0xFF8B6FD6.toInt(), 0xFF6F52BC.toInt())
+            tint = C_VIOLET
         ),
         Lesson(
             char = "一",
@@ -106,7 +135,7 @@ object Lessons {
             strokeCount = 1,
             audio = "learn_yi",
             shape = CharShape.ONE,
-            tint = Tone(0xFFE8F6F3.toInt(), 0xFF2FA39A.toInt(), 0xFF1E837B.toInt())
+            tint = C_TEAL
         ),
         Lesson(
             char = "二",
@@ -118,7 +147,7 @@ object Lessons {
             strokeCount = 2,
             audio = "learn_er",
             shape = CharShape.TWO,
-            tint = Tone(0xFFFDECEF.toInt(), 0xFFD9607E.toInt(), 0xFFBC4764.toInt())
+            tint = C_ROSE
         ),
         Lesson(
             char = "三",
@@ -130,7 +159,7 @@ object Lessons {
             strokeCount = 3,
             audio = "learn_san",
             shape = CharShape.THREE,
-            tint = Tone(0xFFFBF4DC.toInt(), 0xFFC79A2B.toInt(), 0xFFA67E17.toInt())
+            tint = C_GOLD
         ),
         Lesson(
             char = "四",
@@ -142,7 +171,1087 @@ object Lessons {
             strokeCount = 5,
             audio = "learn_si",
             shape = CharShape.FOUR,
-            tint = Tone(0xFFEAF5E6.toInt(), 0xFF4E9E5B.toInt(), 0xFF397F45.toInt())
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "五",
+            pinyin = "wǔ",
+            meaning = "数字五。一只小手张开，正好五根手指。",
+            mnemonic = "横竖横折再一横，五指张开就是五。",
+            structure = "独体字",
+            breakdown = listOf("一", "竖", "横折", "一"),
+            strokeCount = 4,
+            audio = "learn_wu",
+            shape = CharShape.FIVE,
+            tint = C_TEAL
+        ),
+        Lesson(
+            char = "六",
+            pinyin = "liù",
+            meaning = "数字六。六个气球飘上天，就是六。",
+            mnemonic = "一点一横下面八，六个气球笑哈哈。",
+            structure = "独体字",
+            breakdown = listOf("亠", "八"),
+            strokeCount = 4,
+            audio = "learn_liu",
+            shape = CharShape.SIX,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "七",
+            pinyin = "qī",
+            meaning = "数字七。七色彩虹挂天边，就是七。",
+            mnemonic = "一横一弯钩，像小镰刀，就是七。",
+            structure = "独体字",
+            breakdown = listOf("横", "竖弯钩"),
+            strokeCount = 2,
+            audio = "learn_qi",
+            shape = CharShape.SEVEN,
+            tint = C_ROSE
+        ),
+        Lesson(
+            char = "八",
+            pinyin = "bā",
+            meaning = "数字八。小手指张开，左右各八根。",
+            mnemonic = "一撇一捺分开站，像小八字胡，就是八。",
+            structure = "独体字",
+            breakdown = listOf("撇", "捺"),
+            strokeCount = 2,
+            audio = "learn_ba",
+            shape = CharShape.EIGHT,
+            tint = C_INDIGO
+        ),
+        Lesson(
+            char = "九",
+            pinyin = "jiǔ",
+            meaning = "数字九。九个星星亮晶晶，就是九。",
+            mnemonic = "一撇一弯钩，像个气球线，就是九。",
+            structure = "独体字",
+            breakdown = listOf("撇", "横折弯钩"),
+            strokeCount = 2,
+            audio = "learn_jiu",
+            shape = CharShape.NINE,
+            tint = C_GOLD
+        ),
+        Lesson(
+            char = "十",
+            pinyin = "shí",
+            meaning = "数字十。两只小手，一共十根手指。",
+            mnemonic = "一横一竖交叉站，像个小十字，就是十。",
+            structure = "独体字",
+            breakdown = listOf("一横", "一竖"),
+            strokeCount = 2,
+            audio = "learn_shi",
+            shape = CharShape.TEN,
+            tint = C_RED
+        ),
+        Lesson(
+            char = "上",
+            pinyin = "shàng",
+            meaning = "上面的上。抬头看一看，上面是蓝天。",
+            mnemonic = "一竖站在横线上，上面还有一短横。",
+            structure = "独体字",
+            breakdown = listOf("竖", "短横", "长横"),
+            strokeCount = 3,
+            audio = "learn_shang",
+            shape = CharShape.UP,
+            tint = C_SKY
+        ),
+        Lesson(
+            char = "下",
+            pinyin = "xià",
+            meaning = "下面的下。低头看一看，下面是小草。",
+            mnemonic = "一横下面挂竖线，右边藏着小点。",
+            structure = "独体字",
+            breakdown = listOf("横", "竖", "点"),
+            strokeCount = 3,
+            audio = "learn_xia",
+            shape = CharShape.DOWN,
+            tint = C_INDIGO
+        ),
+        Lesson(
+            char = "口",
+            pinyin = "kǒu",
+            meaning = "嘴巴的口。张开口，能说话，能唱歌。",
+            mnemonic = "四四方方一个框，开口说话就是口。",
+            structure = "独体字",
+            breakdown = listOf("竖", "横折", "横"),
+            strokeCount = 3,
+            audio = "learn_kou",
+            shape = CharShape.MOUTH,
+            tint = C_RED
+        ),
+        Lesson(
+            char = "耳",
+            pinyin = "ěr",
+            meaning = "耳朵的耳。竖起小耳朵，听听好声音。",
+            mnemonic = "两竖夹着三横，像两只小耳朵。",
+            structure = "独体字",
+            breakdown = listOf("一", "两竖", "三横"),
+            strokeCount = 6,
+            audio = "learn_er2",
+            shape = CharShape.EAR,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "目",
+            pinyin = "mù",
+            meaning = "眼睛的目。目就是眼睛，能看大世界。",
+            mnemonic = "一个方框里面两横，像一只大眼睛。",
+            structure = "独体字",
+            breakdown = listOf("外框", "两横", "底横"),
+            strokeCount = 5,
+            audio = "learn_mu",
+            shape = CharShape.EYES,
+            tint = C_INDIGO
+        ),
+        Lesson(
+            char = "手",
+            pinyin = "shǒu",
+            meaning = "小手的字。伸伸小手，十指能画画。",
+            mnemonic = "撇撇横横竖钩，像一只张开的手。",
+            structure = "独体字",
+            breakdown = listOf("撇", "两横", "竖钩"),
+            strokeCount = 4,
+            audio = "learn_shou",
+            shape = CharShape.HAND,
+            tint = C_TEAL
+        ),
+        Lesson(
+            char = "足",
+            pinyin = "zú",
+            meaning = "小脚的意思。小脚丫，走一走，跳一跳。",
+            mnemonic = "上面一个口，下面一个小人迈步走。",
+            structure = "上下结构",
+            breakdown = listOf("口", "止"),
+            strokeCount = 7,
+            audio = "learn_zu",
+            shape = CharShape.FOOT,
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "站",
+            pinyin = "zhàn",
+            meaning = "站立的意思。站得直直的，像小士兵。",
+            mnemonic = "左边一个立，右边一个占，就是站。",
+            structure = "左右结构",
+            breakdown = listOf("立", "占"),
+            strokeCount = 10,
+            audio = "learn_zhan",
+            shape = CharShape.STAND,
+            tint = C_INDIGO
+        ),
+        Lesson(
+            char = "坐",
+            pinyin = "zuò",
+            meaning = "坐下的字。坐下来，认认真真听老师。",
+            mnemonic = "两个小人坐在土堆上，就是坐。",
+            structure = "上下结构",
+            breakdown = listOf("从", "土"),
+            strokeCount = 7,
+            audio = "learn_zuo",
+            shape = CharShape.SIT,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "日",
+            pinyin = "rì",
+            meaning = "太阳的日。红红的太阳，就是日。",
+            mnemonic = "方方正正一个框，中间一横是太阳。",
+            structure = "独体字",
+            breakdown = listOf("口", "一"),
+            strokeCount = 4,
+            audio = "learn_ri",
+            shape = CharShape.SUN,
+            tint = C_SUN
+        ),
+        Lesson(
+            char = "月",
+            pinyin = "yuè",
+            meaning = "月亮的月。晚上，弯弯的月亮挂天上。",
+            mnemonic = "瘦瘦长长的月亮框，里面藏着两横。",
+            structure = "独体字",
+            breakdown = listOf("月牙框", "两横"),
+            strokeCount = 4,
+            audio = "learn_yue",
+            shape = CharShape.MOON,
+            tint = C_VIOLET
+        ),
+        Lesson(
+            char = "水",
+            pinyin = "shuǐ",
+            meaning = "河水的水。清清的水，能解渴，能浇花。",
+            mnemonic = "中间一竖钩，两边水花溅，就是水。",
+            structure = "独体字",
+            breakdown = listOf("竖钩", "横撇", "撇", "捺"),
+            strokeCount = 4,
+            audio = "learn_shui",
+            shape = CharShape.WATER,
+            tint = C_WATER
+        ),
+        Lesson(
+            char = "火",
+            pinyin = "huǒ",
+            meaning = "火苗的火。红红的火，能取暖，能做饭。",
+            mnemonic = "中间一个人，两边小火苗，就是火。",
+            structure = "独体字",
+            breakdown = listOf("点", "短撇", "人"),
+            strokeCount = 4,
+            audio = "learn_huo",
+            shape = CharShape.FIRE,
+            tint = C_RED
+        ),
+        Lesson(
+            char = "山",
+            pinyin = "shān",
+            meaning = "高山的山。三座山峰挨在一起，就是山。",
+            mnemonic = "中间一峰高，两边两峰矮，就是山。",
+            structure = "独体字",
+            breakdown = listOf("三座山峰"),
+            strokeCount = 3,
+            audio = "learn_shan",
+            shape = CharShape.MOUNTAIN,
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "石",
+            pinyin = "shí",
+            meaning = "石头的石。石头硬硬的，可以搭房子。",
+            mnemonic = "上面一横加一撇，下面一个口，就是石。",
+            structure = "半包围结构",
+            breakdown = listOf("厂", "口"),
+            strokeCount = 5,
+            audio = "learn_shi2",
+            shape = CharShape.STONE,
+            tint = C_TEAL
+        ),
+        Lesson(
+            char = "田",
+            pinyin = "tián",
+            meaning = "田地的田。田里种庄稼，分成四小块。",
+            mnemonic = "一个大方框，里面一个十字，就是田。",
+            structure = "独体字",
+            breakdown = listOf("口", "十"),
+            strokeCount = 5,
+            audio = "learn_tian2",
+            shape = CharShape.FIELD,
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "禾",
+            pinyin = "hé",
+            meaning = "禾苗的禾。绿绿的禾苗，秋天变稻谷。",
+            mnemonic = "一撇像稻穗，下面一个木，就是禾。",
+            structure = "独体字",
+            breakdown = listOf("丿", "木"),
+            strokeCount = 5,
+            audio = "learn_he",
+            shape = CharShape.GRAIN,
+            tint = C_GOLD
+        ),
+        Lesson(
+            char = "云",
+            pinyin = "yún",
+            meaning = "白云的云。天上的云，白白软软的。",
+            mnemonic = "两横下面一个厶，像飘在空中的云。",
+            structure = "独体字",
+            breakdown = listOf("二", "厶"),
+            strokeCount = 4,
+            audio = "learn_yun",
+            shape = CharShape.CLOUD,
+            tint = C_SKY
+        ),
+        Lesson(
+            char = "雨",
+            pinyin = "yǔ",
+            meaning = "下雨的雨。哗啦啦，雨点从云里落下来。",
+            mnemonic = "一横下面一个框，里面四点像雨滴。",
+            structure = "独体字",
+            breakdown = listOf("一横", "雨框", "四点"),
+            strokeCount = 8,
+            audio = "learn_yu",
+            shape = CharShape.RAIN,
+            tint = C_WATER
+        ),
+        Lesson(
+            char = "风",
+            pinyin = "fēng",
+            meaning = "大风的风。风一吹，树叶沙沙响。",
+            mnemonic = "几字里面一个叉，像风车转呀转。",
+            structure = "半包围结构",
+            breakdown = listOf("几", "乂"),
+            strokeCount = 4,
+            audio = "learn_feng",
+            shape = CharShape.WIND,
+            tint = C_TEAL
+        ),
+        Lesson(
+            char = "花",
+            pinyin = "huā",
+            meaning = "花朵的花。春天到，花儿开得真漂亮。",
+            mnemonic = "上面草字头，下面一个化，就是花。",
+            structure = "上下结构",
+            breakdown = listOf("艹", "化"),
+            strokeCount = 7,
+            audio = "learn_hua",
+            shape = CharShape.FLOWER,
+            tint = C_ROSE
+        ),
+        Lesson(
+            char = "鸟",
+            pinyin = "niǎo",
+            meaning = "小鸟的鸟。小鸟张开翅膀，飞上蓝天。",
+            mnemonic = "一撇像鸟嘴，中间一点是眼睛。",
+            structure = "独体字",
+            breakdown = listOf("鸟头", "鸟身", "底横"),
+            strokeCount = 5,
+            audio = "learn_niao",
+            shape = CharShape.BIRD,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "虫",
+            pinyin = "chóng",
+            meaning = "小虫的虫。小虫爬呀爬，草叶上找家。",
+            mnemonic = "一个口字中间穿一竖，底下提一点。",
+            structure = "独体字",
+            breakdown = listOf("口", "竖", "提点"),
+            strokeCount = 6,
+            audio = "learn_chong",
+            shape = CharShape.INSECT,
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "秋",
+            pinyin = "qiū",
+            meaning = "秋天的秋。秋天到，树叶黄，果子香。",
+            mnemonic = "左边禾苗，右边火苗，秋天丰收啦。",
+            structure = "左右结构",
+            breakdown = listOf("禾", "火"),
+            strokeCount = 9,
+            audio = "learn_qiu",
+            shape = CharShape.AUTUMN,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "气",
+            pinyin = "qì",
+            meaning = "空气的气。气球鼓鼓，里面装着气。",
+            mnemonic = "一撇三横一弯钩，像风轻轻飘。",
+            structure = "独体字",
+            breakdown = listOf("一撇", "三横", "弯钩"),
+            strokeCount = 4,
+            audio = "learn_qi2",
+            shape = CharShape.BALLOON,
+            tint = C_ROSE
+        ),
+        Lesson(
+            char = "了",
+            pinyin = "le",
+            meaning = "「好了」的了。学会了，就笑一笑。",
+            mnemonic = "横撇加竖钩，两笔写完就了啦。",
+            structure = "独体字",
+            breakdown = listOf("横撇", "竖钩"),
+            strokeCount = 2,
+            audio = "learn_le",
+            shape = CharShape.DONE,
+            tint = C_TEAL
+        ),
+        Lesson(
+            char = "树",
+            pinyin = "shù",
+            meaning = "大树的树。大树底下好乘凉。",
+            mnemonic = "左边一个木，中间又，右边一寸，就是树。",
+            structure = "左中右结构",
+            breakdown = listOf("木", "又", "寸"),
+            strokeCount = 9,
+            audio = "learn_shu",
+            shape = CharShape.TREE,
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "叶",
+            pinyin = "yè",
+            meaning = "树叶的叶。一片片绿叶，在风中跳舞。",
+            mnemonic = "左边一个口，右边一个十，就是叶。",
+            structure = "左右结构",
+            breakdown = listOf("口", "十"),
+            strokeCount = 5,
+            audio = "learn_ye",
+            shape = CharShape.LEAF,
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "片",
+            pinyin = "piàn",
+            meaning = "一片两片的片。一片叶子，轻轻飘下来。",
+            mnemonic = "竖撇横竖横折，薄薄一片像树叶。",
+            structure = "独体字",
+            breakdown = listOf("竖撇", "横", "竖", "横折"),
+            strokeCount = 4,
+            audio = "learn_pian",
+            shape = CharShape.PIECE,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "大",
+            pinyin = "dà",
+            meaning = "大小的字。张开双臂，大大的就是大。",
+            mnemonic = "一个人张开双手双脚，就是大。",
+            structure = "独体字",
+            breakdown = listOf("一", "人"),
+            strokeCount = 3,
+            audio = "learn_da",
+            shape = CharShape.BIG,
+            tint = C_RED
+        ),
+        Lesson(
+            char = "飞",
+            pinyin = "fēi",
+            meaning = "飞翔的飞。小鸟张开翅膀，飞上蓝天。",
+            mnemonic = "像一只小鸟斜着翅膀，飞呀飞。",
+            structure = "独体字",
+            breakdown = listOf("横斜钩", "撇", "点"),
+            strokeCount = 3,
+            audio = "learn_fei",
+            shape = CharShape.PLANE,
+            tint = C_INDIGO
+        ),
+        Lesson(
+            char = "会",
+            pinyin = "huì",
+            meaning = "「我会」的会。我会自己穿衣服啦。",
+            mnemonic = "人在云上面，像站在云上开会。",
+            structure = "上下结构",
+            breakdown = listOf("人", "云"),
+            strokeCount = 6,
+            audio = "learn_hui",
+            shape = CharShape.CAN,
+            tint = C_ROSE
+        ),
+        Lesson(
+            char = "个",
+            pinyin = "gè",
+            meaning = "一个的个。一个人，一个苹果。",
+            mnemonic = "上面一个人，下面一竖，就是一的个。",
+            structure = "独体字",
+            breakdown = listOf("人", "丨"),
+            strokeCount = 3,
+            audio = "learn_ge",
+            shape = CharShape.ONE,
+            tint = C_TEAL
+        ),
+        Lesson(
+            char = "的",
+            pinyin = "de",
+            meaning = "「我的」的。我的苹果，红红的。",
+            mnemonic = "左边一个白，右边一个勺，组成了的。",
+            structure = "左右结构",
+            breakdown = listOf("白", "勺"),
+            strokeCount = 8,
+            audio = "learn_de",
+            shape = CharShape.ME,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "船",
+            pinyin = "chuán",
+            meaning = "小船的船。小船漂呀漂，划过大河。",
+            mnemonic = "左边舟字旁，右边几和口，就是船。",
+            structure = "左右结构",
+            breakdown = listOf("舟", "几", "口"),
+            strokeCount = 11,
+            audio = "learn_chuan",
+            shape = CharShape.BOAT,
+            tint = C_WATER
+        ),
+        Lesson(
+            char = "两",
+            pinyin = "liǎng",
+            meaning = "两个的两。左边一个，右边一个，就是两。",
+            mnemonic = "一横下面两个人，手拉手就是两。",
+            structure = "独体字",
+            breakdown = listOf("一", "冂", "从"),
+            strokeCount = 7,
+            audio = "learn_liang",
+            shape = CharShape.TWO,
+            tint = C_ROSE
+        ),
+        Lesson(
+            char = "头",
+            pinyin = "tóu",
+            meaning = "小脑袋的头。点点小头，点点头。",
+            mnemonic = "两个小点加一个大，就是头。",
+            structure = "独体字",
+            breakdown = listOf("两点", "大"),
+            strokeCount = 5,
+            audio = "learn_tou",
+            shape = CharShape.HEAD,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "在",
+            pinyin = "zài",
+            meaning = "「在」哪里。小猫在草地上玩。",
+            mnemonic = "一横一撇又一竖，下面有土就是在。",
+            structure = "半包围结构",
+            breakdown = listOf("横撇", "竖", "土"),
+            strokeCount = 6,
+            audio = "learn_zai",
+            shape = CharShape.AT,
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "里",
+            pinyin = "lǐ",
+            meaning = "里面的里。小猫躲进盒子里。",
+            mnemonic = "上面一个日，下面一个土，就是里。",
+            structure = "独体字",
+            breakdown = listOf("日", "土"),
+            strokeCount = 7,
+            audio = "learn_li",
+            shape = CharShape.IN,
+            tint = C_VIOLET
+        ),
+        Lesson(
+            char = "看",
+            pinyin = "kàn",
+            meaning = "看一看的看。用眼睛看，用小手遮阳。",
+            mnemonic = "手搭在眼睛上，遮住太阳就是看。",
+            structure = "上下结构",
+            breakdown = listOf("手", "目"),
+            strokeCount = 9,
+            audio = "learn_kan",
+            shape = CharShape.LOOK,
+            tint = C_INDIGO
+        ),
+        Lesson(
+            char = "见",
+            pinyin = "jiàn",
+            meaning = "看见的见。看见小鸟，看见蓝天。",
+            mnemonic = "一个框下面两条腿，像眼睛看见啦。",
+            structure = "独体字",
+            breakdown = listOf("冂", "儿"),
+            strokeCount = 4,
+            audio = "learn_jian",
+            shape = CharShape.SEE,
+            tint = C_TEAL
+        ),
+        Lesson(
+            char = "闪",
+            pinyin = "shǎn",
+            meaning = "一闪一闪的闪。星星一闪一闪亮晶晶。",
+            mnemonic = "门里面一个人，转眼就不见，就是闪。",
+            structure = "半包围结构",
+            breakdown = listOf("门", "人"),
+            strokeCount = 5,
+            audio = "learn_shan2",
+            shape = CharShape.FLASH,
+            tint = C_GOLD
+        ),
+        Lesson(
+            char = "星",
+            pinyin = "xīng",
+            meaning = "星星的星。夜空里，星星眨眼睛。",
+            mnemonic = "上面一个日，下面一个生，就是星。",
+            structure = "上下结构",
+            breakdown = listOf("日", "生"),
+            strokeCount = 9,
+            audio = "learn_xing",
+            shape = CharShape.STAR,
+            tint = C_VIOLET
+        ),
+        Lesson(
+            char = "江",
+            pinyin = "jiāng",
+            meaning = "长江的江。大江水哗哗流，奔向大海。",
+            mnemonic = "左边三点水，右边一个工，就是江。",
+            structure = "左右结构",
+            breakdown = listOf("氵", "工"),
+            strokeCount = 6,
+            audio = "learn_jiang",
+            shape = CharShape.RIVER,
+            tint = C_WATER
+        ),
+        Lesson(
+            char = "南",
+            pinyin = "nán",
+            meaning = "南方的南。大雁南飞，飞到温暖的南方。",
+            mnemonic = "十字下面一个框，框里藏着羊角。",
+            structure = "上下结构",
+            breakdown = listOf("十", "冂", "羊角"),
+            strokeCount = 9,
+            audio = "learn_nan",
+            shape = CharShape.SOUTH,
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "可",
+            pinyin = "kě",
+            meaning = "「可以」的可。竖起大拇指，真可以！",
+            mnemonic = "一横一个口，右边竖钩，就是可。",
+            structure = "半包围结构",
+            breakdown = listOf("一", "口", "竖钩"),
+            strokeCount = 5,
+            audio = "learn_ke",
+            shape = CharShape.THUMB,
+            tint = C_RED
+        ),
+        Lesson(
+            char = "鱼",
+            pinyin = "yú",
+            meaning = "小鱼的鱼。小鱼水里游，尾巴摆呀摆。",
+            mnemonic = "上面一个鱼头，下面一横托尾巴。",
+            structure = "独体字",
+            breakdown = listOf("鱼头", "鱼身", "底横"),
+            strokeCount = 8,
+            audio = "learn_yu2",
+            shape = CharShape.FISH,
+            tint = C_WATER
+        ),
+        Lesson(
+            char = "东",
+            pinyin = "dōng",
+            meaning = "东边的东。太阳从东边升起。",
+            mnemonic = "一横中间穿个日，下面两点像小脚。",
+            structure = "独体字",
+            breakdown = listOf("一", "撇折", "小"),
+            strokeCount = 5,
+            audio = "learn_dong",
+            shape = CharShape.EAST,
+            tint = C_SUN
+        ),
+        Lesson(
+            char = "西",
+            pinyin = "xī",
+            meaning = "西边的西。太阳从西边落下。",
+            mnemonic = "一个方框里面两竖，夕阳躲进山。",
+            structure = "独体字",
+            breakdown = listOf("一横", "方框", "两竖"),
+            strokeCount = 6,
+            audio = "learn_xi",
+            shape = CharShape.WEST,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "北",
+            pinyin = "běi",
+            meaning = "北方的北。北风呼呼吹，雪花飘呀飘。",
+            mnemonic = "两个人背靠背站着，就是北。",
+            structure = "左右结构",
+            breakdown = listOf("两人相背"),
+            strokeCount = 5,
+            audio = "learn_bei",
+            shape = CharShape.NORTH,
+            tint = C_SKY
+        ),
+        Lesson(
+            char = "尖",
+            pinyin = "jiān",
+            meaning = "尖尖的尖。铅笔尖尖，能写字画画。",
+            mnemonic = "上面一个小，下面一个大，上小下大就是尖。",
+            structure = "上下结构",
+            breakdown = listOf("小", "大"),
+            strokeCount = 6,
+            audio = "learn_jian2",
+            shape = CharShape.SHARP,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "说",
+            pinyin = "shuō",
+            meaning = "说话的说。张开小嘴，大声说话。",
+            mnemonic = "左边言字旁，右边一个兑，就是说。",
+            structure = "左右结构",
+            breakdown = listOf("讠", "兑"),
+            strokeCount = 9,
+            audio = "learn_shuo",
+            shape = CharShape.SPEAK,
+            tint = C_INDIGO
+        ),
+        Lesson(
+            char = "春",
+            pinyin = "chūn",
+            meaning = "春天的春。春风吹，花儿开，小草绿。",
+            mnemonic = "三人一起晒太阳，就是春天来了。",
+            structure = "上下结构",
+            breakdown = listOf("三", "人", "日"),
+            strokeCount = 9,
+            audio = "learn_chun",
+            shape = CharShape.SPRING,
+            tint = C_ROSE
+        ),
+        Lesson(
+            char = "青",
+            pinyin = "qīng",
+            meaning = "青草青山的青。青青的，绿绿的。",
+            mnemonic = "上面一个丰，下面一个月，就是青。",
+            structure = "上下结构",
+            breakdown = listOf("丰", "月"),
+            strokeCount = 8,
+            audio = "learn_qing",
+            shape = CharShape.FIELD,
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "蛙",
+            pinyin = "wā",
+            meaning = "青蛙的蛙。青蛙呱呱叫，会捉害虫。",
+            mnemonic = "左边虫字旁，右边两个土，就是蛙。",
+            structure = "左右结构",
+            breakdown = listOf("虫", "土", "土"),
+            strokeCount = 12,
+            audio = "learn_wa",
+            shape = CharShape.FROG,
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "夏",
+            pinyin = "xià",
+            meaning = "夏天的夏。夏天热，吃西瓜，扇扇子。",
+            mnemonic = "头顶大太阳，下面是夏天。",
+            structure = "上下结构",
+            breakdown = listOf("一横", "自", "折文"),
+            strokeCount = 10,
+            audio = "learn_xia2",
+            shape = CharShape.SUN,
+            tint = C_SUN
+        ),
+        Lesson(
+            char = "弯",
+            pinyin = "wān",
+            meaning = "弯弯的弯。弯弯的月亮，弯弯的小河。",
+            mnemonic = "上面一点一横，下面一张弓，弯弯的。",
+            structure = "上下结构",
+            breakdown = listOf("亦", "弓"),
+            strokeCount = 9,
+            audio = "learn_wan",
+            shape = CharShape.CURVE,
+            tint = C_VIOLET
+        ),
+        Lesson(
+            char = "冬",
+            pinyin = "dōng",
+            meaning = "冬天的冬。冬天到，雪花飘，堆雪人。",
+            mnemonic = "上面折文像雪花，下面两点是冰。",
+            structure = "上下结构",
+            breakdown = listOf("夂", "冫"),
+            strokeCount = 5,
+            audio = "learn_dong2",
+            shape = CharShape.WINTER,
+            tint = C_SKY
+        ),
+        Lesson(
+            char = "远",
+            pinyin = "yuǎn",
+            meaning = "很远的远。远山远远的，看不清。",
+            mnemonic = "走之旁，里面一个元，走得很远。",
+            structure = "半包围结构",
+            breakdown = listOf("元", "辶"),
+            strokeCount = 7,
+            audio = "learn_yuan",
+            shape = CharShape.MOUNTAIN,
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "有",
+            pinyin = "yǒu",
+            meaning = "「有」的。我有一个红苹果。",
+            mnemonic = "上面一横一撇，下面一个月，就是有。",
+            structure = "半包围结构",
+            breakdown = listOf("横撇", "月"),
+            strokeCount = 6,
+            audio = "learn_you",
+            shape = CharShape.HAS,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "色",
+            pinyin = "sè",
+            meaning = "颜色的色。红黄蓝绿，五颜六色。",
+            mnemonic = "上面刀字头，下面一个巴，就是色。",
+            structure = "上下结构",
+            breakdown = listOf("刀字头", "巴"),
+            strokeCount = 6,
+            audio = "learn_se",
+            shape = CharShape.COLOR,
+            tint = C_ROSE
+        ),
+        Lesson(
+            char = "近",
+            pinyin = "jìn",
+            meaning = "很近的近。花就在眼前，离我们很近。",
+            mnemonic = "走之旁，里面一个斤，走近啦。",
+            structure = "半包围结构",
+            breakdown = listOf("斤", "辶"),
+            strokeCount = 7,
+            audio = "learn_jin",
+            shape = CharShape.NEAR,
+            tint = C_ROSE
+        ),
+        Lesson(
+            char = "听",
+            pinyin = "tīng",
+            meaning = "听话的听。认真听，老师讲得真好听。",
+            mnemonic = "左边一个口，右边一个斤，用耳听。",
+            structure = "左右结构",
+            breakdown = listOf("口", "斤"),
+            strokeCount = 7,
+            audio = "learn_ting",
+            shape = CharShape.LISTEN,
+            tint = C_INDIGO
+        ),
+        Lesson(
+            char = "无",
+            pinyin = "wú",
+            meaning = "「没有」的无。盒子里空空，什么都没有。",
+            mnemonic = "两横下面两条腿，像在说没有。",
+            structure = "独体字",
+            breakdown = listOf("二", "儿"),
+            strokeCount = 4,
+            audio = "learn_wu2",
+            shape = CharShape.NONE,
+            tint = C_INDIGO
+        ),
+        Lesson(
+            char = "声",
+            pinyin = "shēng",
+            meaning = "声音的声。小喇叭，声音亮。",
+            mnemonic = "上面一个士，下面一个尸，声音传出去。",
+            structure = "上下结构",
+            breakdown = listOf("士", "尸"),
+            strokeCount = 7,
+            audio = "learn_sheng",
+            shape = CharShape.SOUND,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "去",
+            pinyin = "qù",
+            meaning = "「去」哪里。小手指一指，我们出发啦。",
+            mnemonic = "上面一个土，下面一个厶，就是去。",
+            structure = "上下结构",
+            breakdown = listOf("土", "厶"),
+            strokeCount = 5,
+            audio = "learn_qu",
+            shape = CharShape.GO,
+            tint = C_RED
+        ),
+        Lesson(
+            char = "来",
+            pinyin = "lái",
+            meaning = "「过来」的来。来呀来，一起做游戏。",
+            mnemonic = "一横下面一个米，好朋友走过来。",
+            structure = "独体字",
+            breakdown = listOf("一", "米"),
+            strokeCount = 7,
+            audio = "learn_lai",
+            shape = CharShape.COMING,
+            tint = C_TEAL
+        ),
+        Lesson(
+            char = "多",
+            pinyin = "duō",
+            meaning = "很多的多。天上星星多，一颗又一颗。",
+            mnemonic = "两个夕字叠一起，一个晚上接一个晚上。",
+            structure = "上下结构",
+            breakdown = listOf("夕", "夕"),
+            strokeCount = 6,
+            audio = "learn_duo",
+            shape = CharShape.MANY,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "少",
+            pinyin = "shǎo",
+            meaning = "很少的少。糖果少少的，要省着吃。",
+            mnemonic = "中间一个小，上面一撇，就是少。",
+            structure = "独体字",
+            breakdown = listOf("小", "撇"),
+            strokeCount = 4,
+            audio = "learn_shao",
+            shape = CharShape.FEW,
+            tint = C_INDIGO
+        ),
+        Lesson(
+            char = "黄",
+            pinyin = "huáng",
+            meaning = "黄色的黄。黄黄的树叶，飘呀飘。",
+            mnemonic = "草头下面一个由，两脚分开黄澄澄。",
+            structure = "上中下结构",
+            breakdown = listOf("廿", "由", "八"),
+            strokeCount = 11,
+            audio = "learn_huang",
+            shape = CharShape.AUTUMN,
+            tint = C_GOLD
+        ),
+        Lesson(
+            char = "牛",
+            pinyin = "niú",
+            meaning = "小牛的牛。小牛哞哞叫，帮农民耕田。",
+            mnemonic = "一撇两横一竖，像牛角翘起来。",
+            structure = "独体字",
+            breakdown = listOf("撇", "两横", "竖"),
+            strokeCount = 4,
+            audio = "learn_niu",
+            shape = CharShape.COW,
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "猫",
+            pinyin = "māo",
+            meaning = "小猫的猫。小猫喵喵叫，最爱捉老鼠。",
+            mnemonic = "左边反犬旁，右边一个苗，就是猫。",
+            structure = "左右结构",
+            breakdown = listOf("犭", "苗"),
+            strokeCount = 11,
+            audio = "learn_mao",
+            shape = CharShape.CAT,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "边",
+            pinyin = "biān",
+            meaning = "路边的边。小树站在路边，向我们招手。",
+            mnemonic = "走之旁，里面一个力，走到边上啦。",
+            structure = "半包围结构",
+            breakdown = listOf("力", "辶"),
+            strokeCount = 5,
+            audio = "learn_bian",
+            shape = CharShape.TREE,
+            tint = C_GRASS
+        ),
+        Lesson(
+            char = "鸭",
+            pinyin = "yā",
+            meaning = "小鸭的鸭。小鸭嘎嘎叫，摇摇摆摆去游泳。",
+            mnemonic = "左边一个甲，右边一个鸟，就是鸭。",
+            structure = "左右结构",
+            breakdown = listOf("甲", "鸟"),
+            strokeCount = 10,
+            audio = "learn_ya",
+            shape = CharShape.DUCK,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "苹",
+            pinyin = "píng",
+            meaning = "苹果的苹。红红的苹果，又香又甜。",
+            mnemonic = "上面草字头，下面一个平，就是苹。",
+            structure = "上下结构",
+            breakdown = listOf("艹", "平"),
+            strokeCount = 8,
+            audio = "learn_ping",
+            shape = CharShape.APPLE,
+            tint = C_RED
+        ),
+        Lesson(
+            char = "果",
+            pinyin = "guǒ",
+            meaning = "水果的果。果园里，果子挂满树。",
+            mnemonic = "田字上面一个木，树上结果子。",
+            structure = "独体字",
+            breakdown = listOf("田", "木"),
+            strokeCount = 8,
+            audio = "learn_guo",
+            shape = CharShape.BASKET,
+            tint = C_SUN
+        ),
+        Lesson(
+            char = "杏",
+            pinyin = "xìng",
+            meaning = "杏子的杏。黄黄的杏子，酸甜可口。",
+            mnemonic = "上面一个木，下面一个口，就是杏。",
+            structure = "上下结构",
+            breakdown = listOf("木", "口"),
+            strokeCount = 7,
+            audio = "learn_xing2",
+            shape = CharShape.APRICOT,
+            tint = C_GOLD
+        ),
+        Lesson(
+            char = "桃",
+            pinyin = "táo",
+            meaning = "桃子的桃。粉粉的桃子，小猴子最爱吃。",
+            mnemonic = "左边一个木，右边一个兆，就是桃。",
+            structure = "左右结构",
+            breakdown = listOf("木", "兆"),
+            strokeCount = 10,
+            audio = "learn_tao",
+            shape = CharShape.PEACH,
+            tint = C_ROSE
+        ),
+        Lesson(
+            char = "书",
+            pinyin = "shū",
+            meaning = "书本的书。打开小书本，学到新知识。",
+            mnemonic = "横折横折竖加点，就是书。",
+            structure = "独体字",
+            breakdown = listOf("横折", "横折", "竖", "点"),
+            strokeCount = 4,
+            audio = "learn_shu2",
+            shape = CharShape.BOOK,
+            tint = C_INDIGO
+        ),
+        Lesson(
+            char = "包",
+            pinyin = "bāo",
+            meaning = "书包的包。背上小书包，高高兴兴上学去。",
+            mnemonic = "外面一个勹，里面一个巳，包起来啦。",
+            structure = "半包围结构",
+            breakdown = listOf("勹", "巳"),
+            strokeCount = 5,
+            audio = "learn_bao",
+            shape = CharShape.BAG,
+            tint = C_RED
+        ),
+        Lesson(
+            char = "尺",
+            pinyin = "chǐ",
+            meaning = "尺子的尺。小尺子，量一量，有多长。",
+            mnemonic = "尸字下面加一捺，像一把小尺子。",
+            structure = "半包围结构",
+            breakdown = listOf("尸", "捺"),
+            strokeCount = 4,
+            audio = "learn_chi",
+            shape = CharShape.RULER,
+            tint = C_TEAL
+        ),
+        Lesson(
+            char = "作",
+            pinyin = "zuò",
+            meaning = "做作业的作。认真写作业，做个好孩子。",
+            mnemonic = "左边单人旁，右边一个乍，就是作。",
+            structure = "左右结构",
+            breakdown = listOf("亻", "乍"),
+            strokeCount = 7,
+            audio = "learn_zuo2",
+            shape = CharShape.WORK,
+            tint = C_AMBER
+        ),
+        Lesson(
+            char = "业",
+            pinyin = "yè",
+            meaning = "作业的业。写完作业，再去玩耍。",
+            mnemonic = "两竖中间两点一横，就是业。",
+            structure = "独体字",
+            breakdown = listOf("两竖", "两点", "一横"),
+            strokeCount = 5,
+            audio = "learn_ye2",
+            shape = CharShape.HOMEWORK,
+            tint = C_TEAL
+        ),
+        Lesson(
+            char = "本",
+            pinyin = "běn",
+            meaning = "本子的本。一个本子，写满小秘密。",
+            mnemonic = "木字下面加一横，就是本。",
+            structure = "独体字",
+            breakdown = listOf("木", "一"),
+            strokeCount = 5,
+            audio = "learn_ben",
+            shape = CharShape.NOTEBOOK,
+            tint = C_INDIGO
         )
     )
 }

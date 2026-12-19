@@ -21,16 +21,27 @@ data class HanziGlyph(
 
 object HanziData {
 
-    private val NAME = mapOf(
-        "天" to "tian", "地" to "di", "人" to "ren",
-        "你" to "ni", "我" to "wo", "他" to "ta",
-        "一" to "yi", "二" to "er", "三" to "san", "四" to "si"
-    )
+    /** 汉字 -> 笔顺文件名（由 assets/hanzi/convert.py 根据 Lessons.kt 自动生成）。 */
+    private var nameIndex: Map<String, String>? = null
     private val cache = HashMap<String, HanziGlyph?>()
+
+    private fun index(context: Context): Map<String, String> {
+        nameIndex?.let { return it }
+        val map = try {
+            val text = context.assets.open("hanzi/index.json")
+                .bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val obj = JSONObject(text)
+            obj.keys().asSequence().associateWith { obj.getString(it) }
+        } catch (e: Exception) {
+            emptyMap()
+        }
+        nameIndex = map
+        return map
+    }
 
     fun load(context: Context, char: String): HanziGlyph? {
         if (cache.containsKey(char)) return cache[char]
-        val name = NAME[char]
+        val name = index(context)[char]
         val glyph = if (name == null) null else try {
             val text = context.assets.open("hanzi/$name.json")
                 .bufferedReader(Charsets.UTF_8).use { it.readText() }

@@ -44,7 +44,7 @@ class MainActivity : Activity() {
         val row = findViewById<LinearLayout>(R.id.cardRow)
         val modules = listOf(
             Module("识", "识字", "认字 · 笔顺 · 闯关", Tones.brand, LiteracyHomeActivity::class.java,
-                preview = Lessons.list.map { it.char }),
+                preview = Lessons.list.take(4).map { it.char }),
             Module("A", "英语", "字母 · 单词", Tones.indigo, null),
             Module("曲", "歌曲", "儿歌 · 律动", Tones.jade, null),
             Module("设", "设置", "音量 · 亮度", Tones.amber, null)
