@@ -297,4 +297,4 @@ A shell "dumpsys activity activities | grep mResumedActivity"
 | 12-19 22:05 | `f4af6f3` | fix | 六项体验修正：分页保留焦点、小猫眼泪移到脸颊、老师 logo 与 TV banner、首页副标题内联、下一关固定延时推进、学习模式加「下一关」。 |
 | 12-19 22:48 | `aa5b3d5` | feat | 设置页护眼亮度（应用内遮罩）+ versionCode 升 2 刷新老师 logo 缓存。注意：窗口 screenBrightness 被电视忽略；桌面图标缓存需升版本并重启桌面。 |
 | 12-20 00:41 | `64e7f7d` | feat | 英语第一关 `apple`：`EnglishLessons`/`EnglishStageView`/`EnglishLessonActivity` + 布局 + `gen_english_audio.py`（14 语音 + 4 音效）+ 主界面入口。真机修正：跳过键须连带吞 ACTION_UP 与连发 DOWN；词卡 apple/苹果胶囊间距；露西收尾挥手手位。截图 v13。 |
-| 12-20 00:52 | 本次提交 | docs | 新增开发记录与维护手册（本文档）；将 `app/src/main/assets/audio/` 加入 `.gitignore`，并用 `filter-branch` 从全部历史清除音频后首次推送远程（远程不含任何 mp3）。**注意：提交哈希已因重写历史变化，以 `git log` 为准。** |
+| 12-20 00:52 | `193d97b` | docs | 新增开发记录与维护手册（本文档）；将 `app/src/main/assets/audio/` 加入 `.gitignore`，并用 `filter-branch` 从全部历史清除音频后首次推送远程（远程不含任何 mp3）。**注意：提交哈希已因重写历史变化，以 `git log` 为准。** |
