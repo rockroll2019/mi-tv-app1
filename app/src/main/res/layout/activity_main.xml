@@ -1,75 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:padding="48dp">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingStart="44dp"
+    android:paddingEnd="44dp"
+    android:paddingTop="30dp"
+    android:paddingBottom="20dp">
 
-    <TextView android:id="@+id/title"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="小朋友，选一个开始吧！" android:textSize="40sp" android:textStyle="bold"
-        android:textColor="@color/text_dark"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent" android:layout_marginTop="24dp" />
+    <LinearLayout
+        android:id="@+id/headerRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <LinearLayout android:id="@+id/cardRow"
-        android:layout_width="0dp" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center" android:weightSum="4"
-        app:layout_constraintTop_toBottomOf="@id/title" app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" android:layout_marginTop="64dp">
+        <FrameLayout
+            android:id="@+id/brandMark"
+            android:layout_width="58dp"
+            android:layout_height="58dp">
 
-        <FrameLayout android:id="@+id/cardLiteracy" android:layout_width="0dp" android:layout_height="260dp"
-            android:layout_weight="1" android:layout_margin="12dp" android:background="@drawable/glass_bg"
-            android:focusable="true" android:clickable="true">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-                android:orientation="vertical" android:gravity="center">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="识" android:textSize="90sp" android:textColor="@color/accent_pink" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="识字" android:textSize="30sp" android:textColor="@color/text_dark" android:layout_marginTop="8dp" />
-            </LinearLayout>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="识"
+                android:textColor="#FFFFFFFF"
+                android:textSize="27sp"
+                android:textStyle="bold" />
         </FrameLayout>
 
-        <FrameLayout android:id="@+id/cardEnglish" android:layout_width="0dp" android:layout_height="260dp"
-            android:layout_weight="1" android:layout_margin="12dp" android:background="@drawable/glass_bg"
-            android:focusable="true" android:clickable="true">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-                android:orientation="vertical" android:gravity="center">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="A" android:textSize="90sp" android:textColor="@color/accent_blue" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="英语" android:textSize="30sp" android:textColor="@color/text_dark" android:layout_marginTop="8dp" />
-            </LinearLayout>
-        </FrameLayout>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:orientation="vertical">
 
-        <FrameLayout android:id="@+id/cardSong" android:layout_width="0dp" android:layout_height="260dp"
-            android:layout_weight="1" android:layout_margin="12dp" android:background="@drawable/glass_bg"
-            android:focusable="true" android:clickable="true">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-                android:orientation="vertical" android:gravity="center">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="曲" android:textSize="90sp" android:textColor="@color/accent_green" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="歌曲" android:textSize="30sp" android:textColor="@color/text_dark" android:layout_marginTop="8dp" />
-            </LinearLayout>
-        </FrameLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="宝宝识字"
+                android:textColor="@color/ink"
+                android:textSize="32sp"
+                android:textStyle="bold" />
 
-        <FrameLayout android:id="@+id/cardSetting" android:layout_width="0dp" android:layout_height="260dp"
-            android:layout_weight="1" android:layout_margin="12dp" android:background="@drawable/glass_bg"
-            android:focusable="true" android:clickable="true">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-                android:orientation="vertical" android:gravity="center">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="设" android:textSize="90sp" android:textColor="@color/accent_purple" android:textStyle="bold" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="设置" android:textSize="30sp" android:textColor="@color/text_dark" android:layout_marginTop="8dp" />
-            </LinearLayout>
-        </FrameLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="小朋友，今天想学点什么呢？"
+                android:textColor="@color/ink2"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/totalStars"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingTop="9dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="9dp"
+            android:text="★ 0"
+            android:textColor="@color/amber_deep"
+            android:textSize="17sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <TextView android:id="@+id/hint"
-        android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="用遥控器方向键选择，按确定键进入"
-        android:textSize="22sp" android:textColor="@color/text_muted"
-        app:layout_constraintTop_toBottomOf="@id/cardRow" app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" android:layout_marginTop="48dp" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <LinearLayout
+        android:id="@+id/cardRow"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="22dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="遥控器：方向键 选择 · 确定 进入"
+            android:textColor="@color/ink3"
+            android:textSize="14sp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/footerTag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="识字 3 关 · 边学边闯关"
+            android:textColor="@color/ink3"
+            android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>

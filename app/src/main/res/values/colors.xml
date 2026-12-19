@@ -1,19 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg_top">#FFF3E8DC</color>
-    <color name="bg_bottom">#FFDCE8F5</color>
-    <color name="glass_bg">#B3FFFFFF</color>
-    <color name="glass_border">#80FFFFFF</color>
-    <color name="text_dark">#FF3A3A4A</color>
-    <color name="text_muted">#FF8A8AA0</color>
-    <color name="accent_pink">#FFF07E9E</color>
-    <color name="accent_blue">#FF7EB6F0</color>
-    <color name="accent_green">#FF67C99A</color>
-    <color name="accent_orange">#FFF2A35E</color>
-    <color name="accent_purple">#FFB08DE0</color>
-    <color name="focus_ring">#FFFFFFFF</color>
-    <color name="correct">#FF4DB380</color>
-    <color name="wrong">#FFE8715E</color>
-    <color name="retry">#FFF2A35E</color>
-    <color name="next">#FF6E9EF0</color>
+    <!-- 墨色文字层级 -->
+    <color name="ink">#FF1F2430</color>
+    <color name="ink2">#FF5C6376</color>
+    <color name="ink3">#FF9AA1B2</color>
+
+    <!-- 纸面与卡片 -->
+    <color name="paper">#FFFAF6EE</color>
+    <color name="card">#FFFFFFFF</color>
+    <color name="line">#FFE9E3D8</color>
+
+    <!-- 品牌朱砂 -->
+    <color name="brand">#FFE8563A</color>
+    <color name="brand_deep">#FFC9452A</color>
+    <color name="brand_soft">#FFFDECE7</color>
+
+    <!-- 学习模式 · 青瓷 -->
+    <color name="jade">#FF1FA37E</color>
+    <color name="jade_deep">#FF178665</color>
+    <color name="jade_soft">#FFE3F4EE</color>
+
+    <!-- 闯关模式 · 靛蓝 -->
+    <color name="indigo">#FF4868E0</color>
+    <color name="indigo_deep">#FF3A56C4</color>
+    <color name="indigo_soft">#FFE9EEFC</color>
+
+    <!-- 星星 / 提示 · 杏黄 -->
+    <color name="amber">#FFE8A33D</color>
+    <color name="amber_deep">#FFC98524</color>
+    <color name="amber_soft">#FFFCF2E0</color>
+
+    <!-- 答错 · 绯红 -->
+    <color name="rose">#FFE05572</color>
+    <color name="rose_deep">#FFC5405C</color>
+    <color name="rose_soft">#FFFCEBEF</color>
+
+    <color name="white">#FFFFFFFF</color>
 </resources>
