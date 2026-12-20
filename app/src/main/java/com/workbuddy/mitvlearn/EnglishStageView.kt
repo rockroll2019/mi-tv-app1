@@ -23,10 +23,15 @@ import kotlin.math.sqrt
 /**
  * 英语情景单词舞台（纯 Canvas 矢量绘制，无位图素材）。
  *
+ * 按关卡图画类型 [WordArt] 分四类场景：
+ *   - 水果（apple…peach）：果园 / 香蕉树 / 葡萄架，露西指水果、接住、咬一口、举起挥手；
+ *   - 颜色（red…white）：三个同色气球 + 同色点缀（花 / 蝴蝶 / 云 / 灌木 / 阳光）；
+ *   - 彩虹：雨后大彩虹从两端向中间画出，云朵托住彩虹脚；
+ *   - 动物（cat…panda）：草地或池塘（fish / duck），小动物跳一跳、摇尾巴、扇翅膀。
+ *
  * 两个阶段：
- *  1. WORD：左侧单词卡（英文 + 中文 / 闯关模式隐藏中文）+ 右侧代码绘制苹果；支持 6 秒跟读倒计时环。
- *  2. DRAMA：纸艺果园短剧 —— 露西（Lucy）在苹果树下指苹果、接苹果、咬一口、举手开心，
- *     全部由骨骼姿态（手部 IK）、关键帧与过程动画驱动。
+ *  1. WORD：左侧单词卡（英文 + 中文 / 闯关模式隐藏中文）+ 右侧代码绘制词图；支持 3 秒跟读倒计时环。
+ *  2. DRAMA：约 24 秒的纸艺短剧，全部由骨骼姿态（手部 IK）、关键帧与过程动画驱动。
  *
  * 设计坐标固定 1600×600，绘制时按 View 实际宽高缩放。
  */
@@ -110,6 +115,11 @@ class EnglishStageView @JvmOverloads constructor(
 
     var phase: Phase = Phase.WORD
         private set
+
+    /** 当前关卡的单词 / 中文 / 水果类型（showWord 时传入）。 */
+    private var word = "apple"
+    private var zhText = "苹果"
+    private var art = WordArt.APPLE
 
     private var showChinese = true
     private var quizMode = false
@@ -238,8 +248,11 @@ class EnglishStageView @JvmOverloads constructor(
 
     // ---------------- 对外控制 ----------------
 
-    fun showWord(showZh: Boolean, quiz: Boolean) {
+    fun showWord(word: String, translation: String, art: WordArt, showZh: Boolean, quiz: Boolean) {
         resetClockPause()
+        this.word = word
+        this.zhText = translation
+        this.art = art
         showChinese = showZh
         quizMode = quiz
         phase = Phase.WORD
@@ -407,7 +420,13 @@ class EnglishStageView @JvmOverloads constructor(
         c.save()
         c.translate(shakeX, 0f)
         c.scale(1f + pulse, 1f + pulse, 332f, 262f)
-        drawTextCenter(c, "apple", 332f, 264f, 148f, C_INK)
+        val wordSize = when {
+            word.length >= 10 -> 86f
+            word.length >= 8 -> 102f
+            word.length >= 6 -> 126f
+            else -> 148f
+        }
+        drawTextCenter(c, word, 332f, 264f, wordSize, C_INK)
         c.restore()
 
         // 中文翻译 / 闯关提示胶囊
@@ -419,7 +438,7 @@ class EnglishStageView @JvmOverloads constructor(
                 val u = ct / 380f
                 pop = 0.55f + 0.45f * easeOutBack(u) + 0.10f * sin(u * PI).toFloat()
             }
-            val label = "苹果"
+            val label = zhText
             c.save()
             c.scale(pop, pop, 332f, pillCy)
             textPaint.textSize = 58f
@@ -475,16 +494,10 @@ class EnglishStageView @JvmOverloads constructor(
             drawTextCenter(c, hint, 332f, 545f, 22f, hintColor, bold = false)
         }
 
-        // 右侧苹果
+        // 右侧图（水果 / 颜料滴 / 彩虹 / 小动物，含落影）
         val bob = sin(wt * 0.0022f).toFloat() * 7f
         val rot = sin(wt * 0.0014f).toFloat() * 2.6f
-        fill.color = 0x28A9763F
-        oval.set(cxPic - 104f, 490f + bob * 0.3f - 18f, cxPic + 104f, 490f + bob * 0.3f + 18f)
-        c.drawOval(oval, fill)
-        drawApple(
-            c, cxPic, 302f + bob, 138f * (1f + pulse), rotDeg = rot, bitten = false,
-            leafSway = sin(wt * 0.003f).toFloat(), alpha = 255
-        )
+        drawWordIcon(c, cxPic, 302f + bob, 1f + pulse, rot, wt)
         // 苹果周围闪烁星点
         for (i in 0 until 4) {
             val px = STAR_POS[i * 3]
@@ -610,8 +623,8 @@ class EnglishStageView @JvmOverloads constructor(
         drawButterfly(c, 350f + sin(t * 0.9f).toFloat() * 60f, 420f + sin(t * 1.7f).toFloat() * 24f, t, 0xFFFFD166.toInt())
         drawButterfly(c, 1480f + cos(t * 0.7f).toFloat() * 50f, 395f + sin(t * 1.3f + 1f).toFloat() * 20f, t, 0xFFFF9FB2.toInt())
 
-        // 苹果树（含树上的苹果）
-        drawTree(c, t)
+        // 场景主体：果树 / 颜色气球 / 彩虹 / 小动物
+        drawSceneFeature(c, t)
 
         // 飞鸟（尾声掠过）
         if (t > 15.2f) {
@@ -631,19 +644,19 @@ class EnglishStageView @JvmOverloads constructor(
         oval.set(rootX - 82f * shadowScale, 553f - 15f, rootX + 82f * shadowScale, 553f + 16f)
         c.drawOval(oval, fill)
 
-        // 下落的苹果（在落影之后、人物之前）
-        if (t >= 6.65f && t < 7.35f) {
+        // 下落的目标水果（仅水果关；在落影之后、人物之前）
+        if (isFruitArt() && t >= 6.65f && t < 7.35f) {
             val u = ((t - 6.65f) / 0.70f).coerceIn(0f, 1f)
             val ax = 842f + (528f - 842f) * (u * 0.55f + 0.45f * u * u)
             val ay = 292f + (406f - 292f) * (u * u)
-            drawApple(c, ax, ay, 34f, rotDeg = 240f * u, bitten = false, leafSway = sin(t * 18f).toFloat() * 0.5f)
+            drawFruit(c, ax, ay, 34f, art, rotDeg = 240f * u, bitten = false, leafSway = sin(t * 18f).toFloat() * 0.5f)
         }
 
         // 露西
         drawLucy(c, t, rootX, rootY)
 
         // 特效层
-        drawDramaFx(c, t, rootX, rootY)
+        if (isFruitArt()) drawDramaFx(c, t, rootX, rootY) else drawShowFx(c, t, rootX, rootY)
 
         // 开场由暖白淡入
         val fade = 1f - smooth((t / 0.38f).coerceIn(0f, 1f))
@@ -818,9 +831,31 @@ class EnglishStageView @JvmOverloads constructor(
         c.drawPath(path, stroke)
     }
 
-    // ---------------- 苹果树 ----------------
+    // ---------------- 果园场景：果树 / 香蕉树 / 葡萄架 ----------------
 
-    private fun drawTree(c: Canvas, t: Float) {
+    private fun drawOrchardTree(c: Canvas, t: Float) {
+        when (art) {
+            WordArt.BANANA -> drawBananaTree(c, t)
+            WordArt.GRAPE -> drawGrapeTrellis(c, t)
+            else -> drawFruitTree(c, t)
+        }
+    }
+
+    /** 目标水果挂在枝头时的晃动角度（2.95~4.55s 指向时、6.12~6.65s 掉落前）。 */
+    private fun targetWobble(t: Float): Float = when {
+        t in 2.95f..4.55f -> {
+            val u = (t - 2.95f) / 1.6f
+            8f * sin((t - 2.95f) * 17f) * (1f - smooth(u))
+        }
+        t in 6.12f..6.65f -> {
+            val u = (t - 6.12f) / 0.53f
+            19f * sin((t - 6.12f) * 33f) * u
+        }
+        else -> sin(t * 1.35f).toFloat() * 2.4f
+    }
+
+    /** 苹果 / 橙子 / 梨 / 桃 共用同一棵果树结构，树冠与果实按 art 变化。 */
+    private fun drawFruitTree(c: Canvas, t: Float) {
         // 树影
         fill.color = 0x302F6B3A
         oval.set(770f, 538f, 1480f, 592f)
@@ -890,40 +925,285 @@ class EnglishStageView @JvmOverloads constructor(
         c.drawLine(905f, 272f, 856f, 268f, stroke)
         c.drawLine(856f, 268f, 842f, 276f, stroke)
 
-        // 树冠：深 / 中 / 亮 三层，轻微摇摆
-        drawClusters(c, CANOPY_DARK, 0xFF3F8A55.toInt(), t, 0f)
-        drawClusters(c, CANOPY_MID, 0xFF57AC68.toInt(), t, 1.5f)
-        drawClusters(c, CANOPY_LIGHT, 0xFF80CC81.toInt(), t, 3.1f)
+        // 树冠：深 / 中 / 亮 三层，轻微摇摆（配色按水果变化）
+        val (leafDark, leafMid, leafLight) = when (art) {
+            WordArt.ORANGE -> Triple(0xFF327446.toInt(), 0xFF469455.toInt(), 0xFF74BC74.toInt())
+            WordArt.PEAR -> Triple(0xFF3F8A55.toInt(), 0xFF5FAE63.toInt(), 0xFF8ED08B.toInt())
+            WordArt.PEACH -> Triple(0xFF4A8C58.toInt(), 0xFF66AF6B.toInt(), 0xFF93CF8C.toInt())
+            else -> Triple(0xFF3F8A55.toInt(), 0xFF57AC68.toInt(), 0xFF80CC81.toInt())
+        }
+        drawClusters(c, CANOPY_DARK, leafDark, t, 0f)
+        drawClusters(c, CANOPY_MID, leafMid, t, 1.5f)
+        drawClusters(c, CANOPY_LIGHT, leafLight, t, 3.1f)
 
-        // 树上普通苹果（随风轻摆）
+        // 桃树：树冠上点缀粉色桃花
+        if (art == WordArt.PEACH) {
+            val blossoms = floatArrayOf(
+                905f, 196f, 985f, 140f, 1095f, 112f, 1215f, 140f, 1330f, 188f,
+                1030f, 232f, 1140f, 196f, 1260f, 240f, 1385f, 268f, 960f, 262f
+            )
+            for (i in 0 until blossoms.size / 2) {
+                val bx = blossoms[i * 2] + sin(t * 1.1f + i).toFloat() * 2f
+                val by = blossoms[i * 2 + 1] + cos(t * 0.9f + i * 1.4f).toFloat() * 1.6f
+                drawBlossom(c, bx, by, 13f + (i % 3) * 2.4f, 0xFFF8B9CD.toInt())
+            }
+        }
+
+        // 树上普通果实（随风轻摆）
         for (i in 0 until TREE_APPLES.size / 3) {
             val ax = TREE_APPLES[i * 3] + sin(t * 1.4f + i).toFloat() * 2.2f
             val ay = TREE_APPLES[i * 3 + 1] + cos(t * 1.2f + i * 1.3f).toFloat() * 1.8f
             val ar = TREE_APPLES[i * 3 + 2]
-            drawApple(
-                c, ax, ay, ar,
+            drawFruit(
+                c, ax, ay, ar, art,
                 rotDeg = sin(t * 1.15f + i * 0.7f).toFloat() * 4.5f,
                 bitten = false,
                 leafSway = sin(t * 1.8f + i).toFloat() * 0.4f
             )
         }
 
-        // 目标苹果：在 6.65s 掉落之前挂在枝头
+        // 目标水果：在 6.65s 掉落之前挂在枝头
         if (t < 6.65f) {
-            val wob = when {
-                t in 2.95f..4.55f -> {
-                    val u = (t - 2.95f) / 1.6f
-                    8f * sin((t - 2.95f) * 17f) * (1f - smooth(u))
-                }
-                t in 6.12f..6.65f -> {
-                    val u = (t - 6.12f) / 0.53f
-                    19f * sin((t - 6.12f) * 33f) * u
-                }
-                else -> sin(t * 1.35f).toFloat() * 2.4f
-            }
-            drawApple(
-                c, 842f, 292f, 34f, rotDeg = wob, bitten = false,
+            val wob = targetWobble(t)
+            drawFruit(
+                c, 842f, 292f, 34f, art, rotDeg = wob, bitten = false,
                 leafSway = sin(t * 2f).toFloat() * 0.35f + wob * 0.02f
+            )
+        }
+    }
+
+    /** 树冠上的五瓣小花（桃树用）。 */
+    private fun drawBlossom(c: Canvas, cx: Float, cy: Float, r: Float, color: Int) {
+        fill.color = color
+        for (p in 0 until 5) {
+            val a = p * (2 * PI / 5) - PI / 2
+            c.drawCircle(cx + cos(a).toFloat() * r * 0.62f, cy + sin(a).toFloat() * r * 0.62f, r * 0.56f, fill)
+        }
+        fill.color = 0xFFFFE7A0.toInt()
+        c.drawCircle(cx, cy, r * 0.30f, fill)
+    }
+
+    /** 香蕉树：粗壮假茎 + 顶部大宽叶 + 香蕉串；目标香蕉挂在左叶下 842,292。 */
+    private fun drawBananaTree(c: Canvas, t: Float) {
+        // 树影
+        fill.color = 0x302F6B3A
+        oval.set(780f, 538f, 1470f, 592f)
+        c.drawOval(oval, fill)
+
+        // 树根
+        stroke.color = 0xFF7FA347.toInt()
+        stroke.strokeWidth = 24f
+        c.drawLine(1118f, 558f, 1046f, 578f, stroke)
+        c.drawLine(1126f, 560f, 1204f, 582f, stroke)
+        c.drawLine(1120f, 560f, 1132f, 586f, stroke)
+
+        // 假茎（绿色粗茎，带浅色受光面与叶鞘纹）
+        stroke.color = 0xFF7FA347.toInt()
+        stroke.strokeWidth = 80f
+        path.reset()
+        path.moveTo(1124f, 566f)
+        path.cubicTo(1104f, 500f, 1130f, 418f, 1118f, 322f)
+        c.drawPath(path, stroke)
+        stroke.color = 0xFFA9C96A.toInt()
+        stroke.strokeWidth = 16f
+        path.reset()
+        path.moveTo(1100f, 548f)
+        path.cubicTo(1082f, 490f, 1106f, 416f, 1098f, 340f)
+        c.drawPath(path, stroke)
+        stroke.color = 0x66567C30
+        stroke.strokeWidth = 16f
+        path.reset()
+        path.moveTo(1152f, 544f)
+        path.cubicTo(1132f, 486f, 1154f, 414f, 1140f, 338f)
+        c.drawPath(path, stroke)
+        stroke.color = 0x77567C30
+        stroke.strokeWidth = 4f
+        c.drawLine(1094f, 486f, 1148f, 468f, stroke)
+        c.drawLine(1092f, 430f, 1150f, 410f, stroke)
+        c.drawLine(1090f, 374f, 1146f, 356f, stroke)
+        c.drawLine(1094f, 322f, 1144f, 306f, stroke)
+
+        // 顶部大宽叶（从茎顶向四周散开，深 / 中 / 亮三层叠加）
+        val topX = 1118f
+        val topY = 306f
+        val leafAngles = floatArrayOf(-166f, -140f, -110f, -76f, -46f, -18f)
+        val leafLens = floatArrayOf(240f, 290f, 318f, 308f, 280f, 224f)
+        val leafWidths = floatArrayOf(62f, 74f, 82f, 80f, 72f, 58f)
+        for (i in 0 until leafAngles.size) {
+            val ang = leafAngles[i] + sin(t * 1.15f + i * 1.3f).toFloat() * 3.6f
+            drawBananaLeaf(c, topX, topY, ang, leafLens[i], leafWidths[i], 0xFF3F8A55.toInt())
+        }
+        for (i in 0 until leafAngles.size) {
+            val ang = leafAngles[i] + sin(t * 1.15f + i * 1.3f).toFloat() * 3.6f
+            drawBananaLeaf(c, topX, topY, ang, leafLens[i] * 0.88f, leafWidths[i] * 0.68f, 0xFF57AC68.toInt())
+        }
+        for (i in 0 until leafAngles.size) {
+            val ang = leafAngles[i] + sin(t * 1.15f + i * 1.3f).toFloat() * 3.6f
+            drawBananaLeaf(c, topX, topY, ang, leafLens[i] * 0.62f, leafWidths[i] * 0.34f, 0xFF80CC81.toInt())
+        }
+        // 茎顶嫩芯
+        stroke.color = 0xFF8CC46A.toInt()
+        stroke.strokeWidth = 14f
+        c.drawLine(topX, topY + 12f, topX + 4f, topY - 42f, stroke)
+
+        // 树上香蕉串（茎顶偏右垂挂）
+        stroke.color = 0xFF6B8F3A.toInt()
+        stroke.strokeWidth = 8f
+        path.reset()
+        path.moveTo(1124f, 318f)
+        path.quadTo(1148f, 350f, 1116f, 400f)
+        c.drawPath(path, stroke)
+        for (i in 0 until 5) {
+            val bx = 1116f + (i - 2) * 12f + sin(t * 1.2f + i).toFloat() * 1.6f
+            val by = 388f + (i % 3) * 14f + cos(t * 1.0f + i * 1.3f).toFloat() * 1.4f
+            drawFruit(
+                c, bx, by, 27f, WordArt.BANANA,
+                rotDeg = 76f + (i - 2) * 12f + sin(t * 1.4f + i * 0.8f).toFloat() * 3f,
+                bitten = false, leafSway = sin(t * 1.6f + i).toFloat() * 0.4f
+            )
+        }
+
+        // 挂目标香蕉的细茎
+        stroke.color = 0xFF6B8F3A.toInt()
+        stroke.strokeWidth = 6f
+        path.reset()
+        path.moveTo(902f, 244f)
+        path.quadTo(862f, 250f, 846f, 274f)
+        c.drawPath(path, stroke)
+
+        if (t < 6.65f) {
+            val wob = targetWobble(t)
+            drawFruit(
+                c, 842f, 292f, 36f, WordArt.BANANA, rotDeg = 6f + wob * 0.8f, bitten = false,
+                leafSway = sin(t * 2f).toFloat() * 0.35f
+            )
+        }
+    }
+
+    private fun drawBananaLeaf(c: Canvas, bx: Float, by: Float, angleDeg: Float, len: Float, width: Float, color: Int) {
+        c.save()
+        c.translate(bx, by)
+        c.rotate(angleDeg)
+        path.reset()
+        path.moveTo(0f, 0f)
+        path.cubicTo(len * 0.20f, -width * 1.02f, len * 0.72f, -width * 0.92f, len, -width * 0.06f)
+        path.cubicTo(len * 0.74f, width * 0.78f, len * 0.24f, width * 0.86f, 0f, 0f)
+        path.close()
+        fill.color = color
+        c.drawPath(path, fill)
+        // 中脉
+        stroke.color = withAlpha(0xFF2F6E44.toInt(), 120)
+        stroke.strokeWidth = max(3f, width * 0.075f)
+        path.reset()
+        path.moveTo(len * 0.05f, 0f)
+        path.quadTo(len * 0.52f, -width * 0.10f, len * 0.95f, -width * 0.04f)
+        c.drawPath(path, stroke)
+        c.restore()
+    }
+
+    /** 葡萄架：木柱 + 横梁 + 藤蔓叶团 + 垂挂葡萄串；目标葡萄串挂在架下 842,292。 */
+    private fun drawGrapeTrellis(c: Canvas, t: Float) {
+        // 树影
+        fill.color = 0x302F6B3A
+        oval.set(760f, 538f, 1480f, 592f)
+        c.drawOval(oval, fill)
+
+        // 立柱
+        stroke.color = C_TRUNK
+        stroke.strokeWidth = 24f
+        c.drawLine(800f, 560f, 800f, 224f, stroke)
+        c.drawLine(1392f, 560f, 1392f, 224f, stroke)
+        stroke.color = 0x66C08A61
+        stroke.strokeWidth = 7f
+        c.drawLine(793f, 540f, 793f, 240f, stroke)
+        c.drawLine(1385f, 540f, 1385f, 240f, stroke)
+        // 斜撑
+        stroke.color = C_TRUNK_DARK
+        stroke.strokeWidth = 12f
+        c.drawLine(800f, 284f, 866f, 226f, stroke)
+        c.drawLine(1392f, 284f, 1326f, 226f, stroke)
+        // 横梁
+        stroke.color = C_TRUNK
+        stroke.strokeWidth = 22f
+        c.drawLine(766f, 220f, 1426f, 220f, stroke)
+        stroke.color = 0x66C08A61
+        stroke.strokeWidth = 6f
+        c.drawLine(776f, 214f, 1416f, 214f, stroke)
+        // 柱根
+        stroke.color = C_TRUNK
+        stroke.strokeWidth = 18f
+        c.drawLine(800f, 558f, 764f, 574f, stroke)
+        c.drawLine(1392f, 558f, 1430f, 576f, stroke)
+
+        // 藤条
+        stroke.color = 0xFF4E965A.toInt()
+        stroke.strokeWidth = 8f
+        path.reset()
+        path.moveTo(786f, 212f)
+        path.cubicTo(880f, 250f, 950f, 168f, 1040f, 206f)
+        path.cubicTo(1130f, 244f, 1200f, 164f, 1290f, 204f)
+        path.cubicTo(1340f, 226f, 1380f, 226f, 1414f, 196f)
+        c.drawPath(path, stroke)
+
+        // 叶团（沿横梁铺开，深浅三层）
+        val leaves = floatArrayOf(
+            // x, y, r, tone(0深/1中/2亮), phase
+            800f, 204f, 46f, 0f, 0.2f,
+            872f, 182f, 52f, 1f, 0.9f,
+            952f, 208f, 50f, 0f, 1.7f,
+            1028f, 176f, 54f, 1f, 2.4f,
+            1108f, 204f, 52f, 2f, 3.1f,
+            1186f, 178f, 54f, 0f, 3.9f,
+            1262f, 206f, 50f, 1f, 4.6f,
+            1338f, 182f, 52f, 2f, 5.3f,
+            1404f, 204f, 44f, 0f, 6.0f,
+            836f, 158f, 34f, 2f, 0.6f,
+            1000f, 152f, 38f, 2f, 1.3f,
+            1152f, 148f, 40f, 1f, 2.1f,
+            1302f, 154f, 36f, 2f, 2.8f
+        )
+        for (i in 0 until leaves.size / 5) {
+            val lx = leaves[i * 5] + sin(t * 1.2f + leaves[i * 5 + 4]).toFloat() * 2.4f
+            val ly = leaves[i * 5 + 1] + cos(t * 1.0f + leaves[i * 5 + 4] * 1.3f).toFloat() * 1.8f
+            val lr = leaves[i * 5 + 2]
+            fill.color = when (leaves[i * 5 + 3].toInt()) {
+                0 -> 0xFF3F8A55.toInt()
+                1 -> 0xFF57AC68.toInt()
+                else -> 0xFF80CC81.toInt()
+            }
+            c.drawCircle(lx, ly, lr, fill)
+        }
+
+        // 垂挂的普通葡萄串
+        val bunches = floatArrayOf(
+            986f, 290f, 26f, 0.4f,
+            1138f, 296f, 28f, 1.5f,
+            1284f, 284f, 26f, 2.6f,
+            1376f, 302f, 22f, 3.4f
+        )
+        for (i in 0 until bunches.size / 4) {
+            val gx = bunches[i * 4] + sin(t * 1.3f + bunches[i * 4 + 3]).toFloat() * 2.6f
+            val gy = bunches[i * 4 + 1] + cos(t * 1.1f + i).toFloat() * 1.6f
+            val gr = bunches[i * 4 + 2]
+            stroke.color = 0xFF6B8F3A.toInt()
+            stroke.strokeWidth = 4f
+            c.drawLine(gx, 224f, gx, gy - gr * 0.9f, stroke)
+            drawFruit(
+                c, gx, gy, gr, WordArt.GRAPE,
+                rotDeg = sin(t * 1.2f + i * 0.7f).toFloat() * 3.4f,
+                bitten = false, leafSway = sin(t * 1.6f + i).toFloat() * 0.35f
+            )
+        }
+
+        // 目标葡萄串挂在架下
+        stroke.color = 0xFF6B8F3A.toInt()
+        stroke.strokeWidth = 5f
+        c.drawLine(842f, 224f, 842f, 262f, stroke)
+        if (t < 6.65f) {
+            val wob = targetWobble(t)
+            drawFruit(
+                c, 842f, 292f, 36f, WordArt.GRAPE, rotDeg = wob * 0.7f, bitten = false,
+                leafSway = sin(t * 2f).toFloat() * 0.35f
             )
         }
     }
@@ -962,47 +1242,89 @@ class EnglishStageView @JvmOverloads constructor(
         // 姿态参数
         val walkW = smooth(t, 0.08f, 0.25f) * (1f - smooth(t, 1.45f, 1.9f))
         val wp = t * 10.5f
+        val fruitStory = isFruitArt()
 
-        // 手持苹果（7.35s 接住之后）
-        val heldX = kf(
-            t,
-            7.35f to 40f, 11.40f to 40f, 16.35f to 40f,
-            16.75f to 92f, 20.85f to 92f, 21.25f to 88f, 30f to 88f
-        )
-        val heldY = kf(
-            t,
-            7.35f to -146f, 7.62f to -188f, 7.90f to -198f, 10.90f to -198f,
-            11.40f to -190f, 11.85f to -148f, 16.35f to -148f,
-            16.75f to -208f, 20.85f to -208f, 21.25f to -202f, 30f to -202f
-        )
+        // 手持物（仅水果关：7.35s 接住之后拿着水果）
+        val heldX: Float
+        val heldY: Float
         // 右手目标
-        var rHX = kf(
-            t,
-            0f to 46f, 1.80f to 46f, 2.28f to 104f, 6.50f to 104f,
-            6.85f to 94f, 7.35f to 64f, 11.40f to 64f, 11.85f to 64f,
-            16.35f to 64f, 16.75f to 90f, 20.90f to 90f, 21.30f to 92f, 30f to 92f
-        )
-        var rHY = kf(
-            t,
-            0f to -102f, 1.80f to -102f, 2.28f to -206f, 6.50f to -206f,
-            6.85f to -190f, 7.35f to -140f, 7.90f to -190f, 11.40f to -190f,
-            11.85f to -140f, 16.35f to -140f, 16.75f to -178f, 20.90f to -178f,
-            21.30f to -172f, 30f to -172f
-        )
+        var rHX: Float
+        var rHY: Float
         // 左手目标
-        var lHX = kf(
-            t,
-            0f to -46f, 1.80f to -46f, 2.28f to -26f, 6.50f to -26f,
-            6.85f to -4f, 7.35f to 16f, 11.40f to 16f, 11.85f to 16f,
-            16.35f to 16f, 16.75f to -30f, 20.90f to -30f, 21.45f to -96f, 30f to -96f
-        )
-        var lHY = kf(
-            t,
-            0f to -102f, 1.80f to -102f, 2.28f to -124f, 6.50f to -124f,
-            6.85f to -180f, 7.35f to -140f, 7.90f to -188f, 11.40f to -188f,
-            11.85f to -138f, 16.35f to -138f, 16.75f to -122f, 20.90f to -122f,
-            21.45f to -202f, 30f to -202f
-        )
+        var lHX: Float
+        var lHY: Float
+        if (fruitStory) {
+            heldX = kf(
+                t,
+                7.35f to 40f, 11.40f to 40f, 16.35f to 40f,
+                16.75f to 92f, 20.85f to 92f, 21.25f to 88f, 30f to 88f
+            )
+            heldY = kf(
+                t,
+                7.35f to -146f, 7.62f to -188f, 7.90f to -198f, 10.90f to -198f,
+                11.40f to -190f, 11.85f to -148f, 16.35f to -148f,
+                16.75f to -208f, 20.85f to -208f, 21.25f to -202f, 30f to -202f
+            )
+            rHX = kf(
+                t,
+                0f to 46f, 1.80f to 46f, 2.28f to 104f, 6.50f to 104f,
+                6.85f to 94f, 7.35f to 64f, 11.40f to 64f, 11.85f to 64f,
+                16.35f to 64f, 16.75f to 90f, 20.90f to 90f, 21.30f to 92f, 30f to 92f
+            )
+            rHY = kf(
+                t,
+                0f to -102f, 1.80f to -102f, 2.28f to -206f, 6.50f to -206f,
+                6.85f to -190f, 7.35f to -140f, 7.90f to -190f, 11.40f to -190f,
+                11.85f to -140f, 16.35f to -140f, 16.75f to -178f, 20.90f to -178f,
+                21.30f to -172f, 30f to -172f
+            )
+            lHX = kf(
+                t,
+                0f to -46f, 1.80f to -46f, 2.28f to -26f, 6.50f to -26f,
+                6.85f to -4f, 7.35f to 16f, 11.40f to 16f, 11.85f to 16f,
+                16.35f to 16f, 16.75f to -30f, 20.90f to -30f, 21.45f to -96f, 30f to -96f
+            )
+            lHY = kf(
+                t,
+                0f to -102f, 1.80f to -102f, 2.28f to -124f, 6.50f to -124f,
+                6.85f to -180f, 7.35f to -140f, 7.90f to -188f, 11.40f to -188f,
+                11.85f to -138f, 16.35f to -138f, 16.75f to -122f, 20.90f to -122f,
+                21.45f to -202f, 30f to -202f
+            )
+        } else {
+            // 展示模式（颜色 / 彩虹 / 动物）：先指向右侧主体，再张开双手轻拍，
+            // 第三句双手举起欢呼，最后左手挥手告别
+            heldX = 0f
+            heldY = 0f
+            rHX = kf(
+                t,
+                0f to 46f, 1.80f to 46f, 2.28f to 108f, 6.50f to 108f,
+                6.85f to 84f, 7.35f to 86f, 8.25f to 86f, 8.55f to 56f, 8.85f to 86f,
+                11.40f to 86f, 11.85f to 66f, 16.35f to 66f,
+                16.75f to 92f, 20.90f to 92f, 21.30f to 92f, 30f to 92f
+            )
+            rHY = kf(
+                t,
+                0f to -102f, 1.80f to -102f, 2.28f to -206f, 6.50f to -206f,
+                6.85f to -166f, 7.35f to -170f, 8.25f to -170f, 8.55f to -132f, 8.85f to -170f,
+                11.40f to -170f, 11.85f to -140f, 16.35f to -140f,
+                16.75f to -198f, 20.90f to -198f, 21.30f to -178f, 30f to -178f
+            )
+            lHX = kf(
+                t,
+                0f to -46f, 1.80f to -46f, 2.28f to -34f, 6.50f to -34f,
+                6.85f to -84f, 7.35f to -86f, 8.25f to -86f, 8.55f to -56f, 8.85f to -86f,
+                11.40f to -86f, 11.85f to -62f, 16.35f to -62f,
+                16.75f to -92f, 20.90f to -92f, 21.45f to -96f, 30f to -96f
+            )
+            lHY = kf(
+                t,
+                0f to -102f, 1.80f to -102f, 2.28f to -124f, 6.50f to -124f,
+                6.85f to -166f, 7.35f to -170f, 8.25f to -170f, 8.55f to -132f, 8.85f to -170f,
+                11.40f to -170f, 11.85f to -140f, 16.35f to -140f,
+                16.75f to -198f, 20.90f to -198f, 21.45f to -202f, 30f to -202f
+            )
+        }
         val swing = 14f * sin(wp) * walkW
         rHX += swing
         lHX -= swing
@@ -1040,21 +1362,33 @@ class EnglishStageView @JvmOverloads constructor(
         )
         var mouth = max(talk(t, 2.35f, 4.35f), talk(t, 8.30f, 11.88f))
         mouth = max(mouth, talk(t, 16.75f, 18.82f))
-        if (t in 6.95f..7.30f) {
-            val u = (t - 6.95f) / 0.35f
-            mouth = max(mouth, 0.42f * sin((u * PI).toFloat()))
+        val chewBulge: Float
+        val bitten: Boolean
+        if (fruitStory) {
+            if (t in 6.95f..7.30f) {
+                val u = (t - 6.95f) / 0.35f
+                mouth = max(mouth, 0.42f * sin((u * PI).toFloat()))
+            }
+            if (t in 7.68f..7.98f) {
+                val u = (t - 7.68f) / 0.30f
+                mouth = max(mouth, 0.8f * sin((u * PI).toFloat()))
+            }
+            val chewW = smooth(t, 12.0f, 12.25f) * (1f - smooth(t, 16.05f, 16.35f))
+            if (chewW > 0.01f) {
+                mouth = max(mouth, chewW * (0.10f + 0.14f * abs(sin(t * 11f))))
+            }
+            chewBulge = chewW * (0.5f + 0.5f * sin(t * 11f))
+            bitten = t >= 7.75f
+        } else {
+            // 展示模式：7 秒左右惊喜张嘴，其余时间保持笑容
+            if (t in 6.70f..7.25f) {
+                val u = (t - 6.70f) / 0.55f
+                mouth = max(mouth, 0.72f * sin((u * PI).toFloat()))
+            }
+            chewBulge = 0f
+            bitten = false
         }
-        if (t in 7.68f..7.98f) {
-            val u = (t - 7.68f) / 0.30f
-            mouth = max(mouth, 0.8f * sin((u * PI).toFloat()))
-        }
-        val chewW = smooth(t, 12.0f, 12.25f) * (1f - smooth(t, 16.05f, 16.35f))
-        if (chewW > 0.01f) {
-            mouth = max(mouth, chewW * (0.10f + 0.14f * abs(sin(t * 11f))))
-        }
-        val chewBulge = chewW * (0.5f + 0.5f * sin(t * 11f))
         val blink = if (eyeHappy > 0.55f) 0f else blinkAt(t)
-        val bitten = t >= 7.75f
         val pointW = smooth(t, 2.0f, 2.3f) * (1f - smooth(t, 6.5f, 6.85f))
 
         c.save()
@@ -1239,15 +1573,15 @@ class EnglishStageView @JvmOverloads constructor(
         drawArmStroke(c, 34f, -172f, rSol)
         drawArmStroke(c, -34f, -172f, lSol)
 
-        // 手持苹果
-        if (t >= 7.35f) {
+        // 手持水果（仅水果关）
+        if (fruitStory && t >= 7.35f) {
             val heldRot = kf(
                 t,
                 7.35f to 12f, 7.75f to 4f, 11.4f to 4f, 11.9f to -6f,
                 16.35f to -6f, 16.8f to -10f, 20.9f to 2f, 21.3f to -4f, 30f to 2f
             ) + sin(t * 1.7f).toFloat() * 2f
-            drawApple(
-                c, heldX, heldY, 34f, rotDeg = heldRot, bitten = bitten,
+            drawFruit(
+                c, heldX, heldY, 34f, art, rotDeg = heldRot, bitten = bitten,
                 leafSway = sin(t * 2.2f).toFloat() * 0.25f, biteAngleDeg = 210f
             )
         }
@@ -1450,18 +1784,27 @@ class EnglishStageView @JvmOverloads constructor(
             }
         }
 
-        // 咬苹果时飞出的碎屑
+        // 咬水果时飞出的碎屑（颜色随水果变化）
         if (t in 7.75f..8.35f) {
             val dt = t - 7.75f
             val ox = rootX + 24f
             val oy = rootY - 206f
+            val (crumbLight, crumbMain) = when (art) {
+                WordArt.APPLE -> 0xFFFFF2D8.toInt() to 0xFFE8574B.toInt()
+                WordArt.BANANA -> 0xFFFFF0A8.toInt() to 0xFFE2B93A.toInt()
+                WordArt.ORANGE -> 0xFFFFD089.toInt() to 0xFFF08A1F.toInt()
+                WordArt.PEAR -> 0xFFEAF3A6.toInt() to 0xFFB4C947.toInt()
+                WordArt.GRAPE -> 0xFFD8C8F5.toInt() to 0xFF7C5AC8.toInt()
+                WordArt.PEACH -> 0xFFFFD9C2.toInt() to 0xFFFF8E77.toInt()
+                else -> 0xFFFFF2D8.toInt() to 0xFFE8574B.toInt()
+            }
             for (i in 0 until 6) {
                 val vx = -40f - i * 16f + (i % 2) * 70f
                 val vy = -70f - (i % 3) * 26f
                 val px = ox + vx * dt
                 val py = oy + vy * dt + 190f * dt * dt
                 val a = ((1f - dt / 0.6f).coerceIn(0f, 1f) * 255f).toInt()
-                fill.color = withAlpha(if (i % 2 == 0) 0xFFFFF2D8.toInt() else 0xFFE8574B.toInt(), a)
+                fill.color = withAlpha(if (i % 2 == 0) crumbLight else crumbMain, a)
                 c.drawCircle(px, py, 4.2f - i * 0.25f, fill)
             }
         }
@@ -1496,6 +1839,284 @@ class EnglishStageView @JvmOverloads constructor(
     }
 
     // ---------------- 通用图形原语 ----------------
+
+    /** 按水果类型分派绘制（词卡大图 / 树上果实 / 掉落 / 手持共用）。 */
+    private fun drawFruit(
+        c: Canvas, cx: Float, cy: Float, r: Float, kind: WordArt = art,
+        rotDeg: Float = 0f, bitten: Boolean = false,
+        leafSway: Float = 0f, alpha: Int = 255, biteAngleDeg: Float = 210f
+    ) {
+        when (kind) {
+            WordArt.APPLE -> drawApple(c, cx, cy, r, rotDeg, bitten, leafSway, alpha, biteAngleDeg)
+            WordArt.BANANA -> drawBanana(c, cx, cy, r, rotDeg, bitten, leafSway, alpha, biteAngleDeg)
+            WordArt.ORANGE -> drawOrange(c, cx, cy, r, rotDeg, bitten, leafSway, alpha, biteAngleDeg)
+            WordArt.PEAR -> drawPear(c, cx, cy, r, rotDeg, bitten, leafSway, alpha, biteAngleDeg)
+            WordArt.GRAPE -> drawGrape(c, cx, cy, r, rotDeg, bitten, leafSway, alpha, biteAngleDeg)
+            WordArt.PEACH -> drawPeach(c, cx, cy, r, rotDeg, bitten, leafSway, alpha, biteAngleDeg)
+            else -> drawApple(c, cx, cy, r, rotDeg, bitten, leafSway, alpha, biteAngleDeg)
+        }
+    }
+
+    /** 用咬口圆从轮廓中减去缺口后填充。 */
+    private fun drawBittenShape(
+        c: Canvas, shape: Path, r: Float, color: Int, alpha: Int, bitten: Boolean, biteAngleDeg: Float
+    ) {
+        if (bitten) {
+            val rad = Math.toRadians(biteAngleDeg.toDouble())
+            val bx = (cos(rad) * 0.54 * r).toFloat()
+            val by = (sin(rad) * 0.54 * r).toFloat()
+            bitePath.reset()
+            bitePath.addCircle(bx, by, 0.40f * r, Path.Direction.CW)
+            tmpPath.set(shape)
+            tmpPath.op(bitePath, Path.Op.DIFFERENCE)
+            fill.color = withAlpha(color, alpha)
+            c.drawPath(tmpPath, fill)
+        } else {
+            fill.color = withAlpha(color, alpha)
+            c.drawPath(shape, fill)
+        }
+    }
+
+    /** 一片小叶：从 (x,y) 向 angleDeg 方向伸出，size 为叶长。 */
+    private fun drawLeaf(c: Canvas, x: Float, y: Float, size: Float, angleDeg: Float, color: Int, alpha: Int) {
+        c.save()
+        c.translate(x, y)
+        c.rotate(angleDeg)
+        path.reset()
+        path.moveTo(0f, 0f)
+        path.cubicTo(size * 0.30f, -size * 0.42f, size * 0.76f, -size * 0.34f, size, 0f)
+        path.cubicTo(size * 0.72f, size * 0.30f, size * 0.28f, size * 0.28f, 0f, 0f)
+        path.close()
+        fill.color = withAlpha(color, alpha)
+        c.drawPath(path, fill)
+        stroke.color = withAlpha(0xFF3F8A55.toInt(), (alpha * 0.7f).toInt())
+        stroke.strokeWidth = max(1.5f, size * 0.045f)
+        c.drawLine(size * 0.08f, 0f, size * 0.86f, 0f, stroke)
+        c.restore()
+    }
+
+    /** 香蕉：横向月牙，左端果柄、右端花蒂尖。 */
+    private fun drawBanana(
+        c: Canvas, cx: Float, cy: Float, r: Float,
+        rotDeg: Float, bitten: Boolean, leafSway: Float, alpha: Int, biteAngleDeg: Float
+    ) {
+        c.save()
+        c.translate(cx, cy)
+        c.rotate(rotDeg)
+
+        path.reset()
+        path.moveTo(-0.98f * r, -0.34f * r)
+        path.cubicTo(-0.52f * r, 0.98f * r, 0.52f * r, 0.98f * r, 0.98f * r, -0.34f * r)
+        path.cubicTo(0.48f * r, 0.30f * r, -0.48f * r, 0.30f * r, -0.98f * r, -0.34f * r)
+        path.close()
+        drawBittenShape(c, path, r, 0xFFF8D34C.toInt(), alpha, bitten, biteAngleDeg)
+
+        // 下缘阴影与上缘高光
+        stroke.color = withAlpha(0xFFD9A82E.toInt(), (alpha * 0.72f).toInt())
+        stroke.strokeWidth = 0.085f * r
+        path.reset()
+        path.moveTo(-0.78f * r, -0.06f * r)
+        path.cubicTo(-0.42f * r, 0.70f * r, 0.42f * r, 0.70f * r, 0.78f * r, -0.06f * r)
+        c.drawPath(path, stroke)
+        stroke.color = withAlpha(0xFFFFF2AE.toInt(), (alpha * 0.9f).toInt())
+        stroke.strokeWidth = 0.10f * r
+        path.reset()
+        path.moveTo(-0.52f * r, 0.08f * r)
+        path.quadTo(0f, 0.50f * r, 0.52f * r, 0.08f * r)
+        c.drawPath(path, stroke)
+
+        // 左端果柄、右端花蒂尖
+        stroke.color = withAlpha(0xFF8A6A2B.toInt(), alpha)
+        stroke.strokeWidth = 0.14f * r
+        c.drawLine(-0.96f * r, -0.32f * r, -1.06f * r, -0.56f * r, stroke)
+        fill.color = withAlpha(0xFF6F501F.toInt(), alpha)
+        c.drawCircle(0.99f * r, -0.38f * r, 0.075f * r, fill)
+        c.restore()
+    }
+
+    /** 橙子：橙黄色圆果 + 果皮小孔 + 高光 + 小绿叶。 */
+    private fun drawOrange(
+        c: Canvas, cx: Float, cy: Float, r: Float,
+        rotDeg: Float, bitten: Boolean, leafSway: Float, alpha: Int, biteAngleDeg: Float
+    ) {
+        c.save()
+        c.translate(cx, cy)
+        c.rotate(rotDeg)
+
+        path.reset()
+        path.addOval(-0.94f * r, -0.90f * r, 0.94f * r, 0.90f * r, Path.Direction.CW)
+        drawBittenShape(c, path, r, 0xFFFA9A2C.toInt(), alpha, bitten, biteAngleDeg)
+
+        // 底部阴影
+        fill.color = withAlpha(0xFFDD7A10.toInt(), (alpha * 0.30f).toInt())
+        oval.set(-0.52f * r, 0.20f * r, 0.62f * r, 0.86f * r)
+        c.drawOval(oval, fill)
+        // 果皮小孔
+        fill.color = withAlpha(0xFFD3710C.toInt(), (alpha * 0.42f).toInt())
+        val pores = floatArrayOf(-0.34f, -0.10f, 0.28f, -0.26f, 0.44f, 0.12f, -0.16f, 0.34f, 0.18f, 0.46f, -0.52f, 0.16f)
+        for (i in 0 until pores.size / 2) {
+            c.drawCircle(pores[i * 2] * r, pores[i * 2 + 1] * r, 0.032f * r, fill)
+        }
+        // 高光
+        fill.color = withAlpha(0xFFFFC56E.toInt(), (alpha * 0.70f).toInt())
+        oval.set(-0.62f * r, -0.66f * r, 0.10f * r, -0.16f * r)
+        c.drawOval(oval, fill)
+        fill.color = withAlpha(0xFFFFFFFF.toInt(), (alpha * 0.75f).toInt())
+        oval.set(-0.48f * r, -0.58f * r, -0.26f * r, -0.36f * r)
+        c.drawOval(oval, fill)
+
+        // 果蒂与叶子
+        drawLeaf(c, 0.06f * r, -0.88f * r, 0.62f * r, -24f + leafSway * 16f, 0xFF5FB56B.toInt(), alpha)
+        stroke.color = withAlpha(0xFF5F8A3A.toInt(), alpha)
+        stroke.strokeWidth = 0.09f * r
+        c.drawLine(0f, -0.84f * r, 0.04f * r, -1.02f * r, stroke)
+        fill.color = withAlpha(0xFF4E8A3C.toInt(), alpha)
+        c.drawCircle(0f, -0.88f * r, 0.075f * r, fill)
+        c.restore()
+    }
+
+    /** 梨：上窄下宽的葫芦形，黄绿色。 */
+    private fun drawPear(
+        c: Canvas, cx: Float, cy: Float, r: Float,
+        rotDeg: Float, bitten: Boolean, leafSway: Float, alpha: Int, biteAngleDeg: Float
+    ) {
+        c.save()
+        c.translate(cx, cy)
+        c.rotate(rotDeg)
+
+        path.reset()
+        path.moveTo(0f, -0.94f * r)
+        path.cubicTo(0.24f * r, -0.98f * r, 0.34f * r, -0.62f * r, 0.38f * r, -0.36f * r)
+        path.cubicTo(0.44f * r, -0.04f * r, 0.90f * r, 0.06f * r, 0.90f * r, 0.46f * r)
+        path.cubicTo(0.90f * r, 0.84f * r, 0.46f * r, 1.04f * r, 0f, 1.04f * r)
+        path.cubicTo(-0.46f * r, 1.04f * r, -0.90f * r, 0.84f * r, -0.90f * r, 0.46f * r)
+        path.cubicTo(-0.90f * r, 0.06f * r, -0.44f * r, -0.04f * r, -0.38f * r, -0.36f * r)
+        path.cubicTo(-0.34f * r, -0.62f * r, -0.24f * r, -0.98f * r, 0f, -0.94f * r)
+        path.close()
+        drawBittenShape(c, path, r, 0xFFC9DB52.toInt(), alpha, bitten, biteAngleDeg)
+
+        // 体积光感
+        fill.color = withAlpha(0xFFA2B538.toInt(), (alpha * 0.30f).toInt())
+        oval.set(-0.10f * r, 0.10f * r, 0.86f * r, 0.98f * r)
+        c.drawOval(oval, fill)
+        fill.color = withAlpha(0xFFE6F08E.toInt(), (alpha * 0.45f).toInt())
+        oval.set(-0.72f * r, 0.20f * r, -0.10f * r, 0.80f * r)
+        c.drawOval(oval, fill)
+        fill.color = withAlpha(0xFFFFFFFF.toInt(), (alpha * 0.72f).toInt())
+        oval.set(-0.54f * r, -0.22f * r, -0.36f * r, 0.02f * r)
+        c.drawOval(oval, fill)
+        // 果点
+        fill.color = withAlpha(0xFF8FA32F.toInt(), (alpha * 0.45f).toInt())
+        for (i in 0 until 5) {
+            val px = (-0.26f + i * 0.24f) * r
+            val py = (0.30f + (i % 2) * 0.24f) * r
+            c.drawCircle(px, py, 0.028f * r, fill)
+        }
+
+        // 果柄与叶子
+        stroke.color = withAlpha(0xFF7A5230.toInt(), alpha)
+        stroke.strokeWidth = 0.085f * r
+        path.reset()
+        path.moveTo(-0.02f * r, -0.92f * r)
+        path.quadTo(0.02f * r, -1.06f * r, 0.10f * r, -1.16f * r)
+        c.drawPath(path, stroke)
+        drawLeaf(c, 0.02f * r, -0.98f * r, 0.52f * r, -28f + leafSway * 16f, 0xFF63B76B.toInt(), alpha)
+        c.restore()
+    }
+
+    /** 葡萄：倒三角的一串紫色果粒 + 藤梗与两片叶子。 */
+    private fun drawGrape(
+        c: Canvas, cx: Float, cy: Float, r: Float,
+        rotDeg: Float, bitten: Boolean, leafSway: Float, alpha: Int, biteAngleDeg: Float
+    ) {
+        c.save()
+        c.translate(cx, cy)
+        c.rotate(rotDeg)
+
+        val gx = floatArrayOf(-0.42f, 0f, 0.42f, -0.60f, -0.20f, 0.20f, 0.60f, -0.40f, 0f, 0.40f, -0.18f, 0.18f, 0f)
+        val gy = floatArrayOf(-0.60f, -0.64f, -0.60f, -0.16f, -0.20f, -0.20f, -0.16f, 0.28f, 0.26f, 0.28f, 0.68f, 0.68f, 1.04f)
+
+        // 轮廓 = 全部果粒圆的并集
+        path.reset()
+        for (i in gx.indices) {
+            path.addCircle(gx[i] * r, gy[i] * r, 0.29f * r, Path.Direction.CW)
+        }
+        drawBittenShape(c, path, r, 0xFF6C4BB7.toInt(), alpha, bitten, biteAngleDeg)
+
+        // 逐粒果身 + 暗面 + 高光
+        for (i in gx.indices) {
+            val px = gx[i] * r
+            val py = gy[i] * r
+            fill.color = withAlpha(0xFF8A66D4.toInt(), alpha)
+            c.drawCircle(px, py, 0.255f * r, fill)
+            fill.color = withAlpha(0xFF5E3FA3.toInt(), (alpha * 0.32f).toInt())
+            c.drawCircle(px + 0.07f * r, py + 0.08f * r, 0.15f * r, fill)
+            fill.color = withAlpha(0xFFCDBDF5.toInt(), (alpha * 0.80f).toInt())
+            c.drawCircle(px - 0.09f * r, py - 0.10f * r, 0.075f * r, fill)
+        }
+
+        // 藤梗与两片叶子
+        stroke.color = withAlpha(0xFF6B8F3A.toInt(), alpha)
+        stroke.strokeWidth = 0.10f * r
+        path.reset()
+        path.moveTo(0f, -0.86f * r)
+        path.quadTo(-0.04f * r, -1.04f * r, 0.08f * r, -1.18f * r)
+        c.drawPath(path, stroke)
+        drawLeaf(c, 0.02f * r, -0.94f * r, 0.62f * r, -150f + leafSway * 12f, 0xFF63B76B.toInt(), alpha)
+        drawLeaf(c, 0.06f * r, -0.96f * r, 0.58f * r, -26f - leafSway * 12f, 0xFF57AC68.toInt(), alpha)
+        c.restore()
+    }
+
+    /** 桃子：粉橙色圆果 + 中缝 + 顶部两片叶子。 */
+    private fun drawPeach(
+        c: Canvas, cx: Float, cy: Float, r: Float,
+        rotDeg: Float, bitten: Boolean, leafSway: Float, alpha: Int, biteAngleDeg: Float
+    ) {
+        c.save()
+        c.translate(cx, cy)
+        c.rotate(rotDeg)
+
+        path.reset()
+        path.moveTo(0f, -0.86f * r)
+        path.cubicTo(0.32f * r, -1.02f * r, 0.92f * r, -0.78f * r, 0.94f * r, -0.10f * r)
+        path.cubicTo(0.96f * r, 0.50f * r, 0.46f * r, 1.04f * r, 0f, 1.04f * r)
+        path.cubicTo(-0.46f * r, 1.04f * r, -0.96f * r, 0.50f * r, -0.94f * r, -0.10f * r)
+        path.cubicTo(-0.92f * r, -0.78f * r, -0.32f * r, -1.02f * r, 0f, -0.86f * r)
+        path.close()
+        drawBittenShape(c, path, r, 0xFFFF9E87.toInt(), alpha, bitten, biteAngleDeg)
+
+        // 体积光感
+        fill.color = withAlpha(0xFFEC7A67.toInt(), (alpha * 0.30f).toInt())
+        oval.set(-0.50f * r, 0.18f * r, 0.62f * r, 0.98f * r)
+        c.drawOval(oval, fill)
+        fill.color = withAlpha(0xFFFF7E93.toInt(), (alpha * 0.26f).toInt())
+        c.drawCircle(0.42f * r, -0.02f * r, 0.36f * r, fill)
+        fill.color = withAlpha(0xFFFFD0A6.toInt(), (alpha * 0.72f).toInt())
+        oval.set(-0.66f * r, -0.68f * r, -0.02f * r, -0.06f * r)
+        c.drawOval(oval, fill)
+        fill.color = withAlpha(0xFFFFFFFF.toInt(), (alpha * 0.70f).toInt())
+        oval.set(-0.50f * r, -0.60f * r, -0.28f * r, -0.38f * r)
+        c.drawOval(oval, fill)
+
+        // 中缝
+        stroke.color = withAlpha(0xFFDE6B60.toInt(), (alpha * 0.62f).toInt())
+        stroke.strokeWidth = 0.055f * r
+        path.reset()
+        path.moveTo(0.02f * r, -0.86f * r)
+        path.cubicTo(-0.20f * r, -0.40f * r, 0.22f * r, 0.36f * r, 0.06f * r, 0.90f * r)
+        c.drawPath(path, stroke)
+
+        // 顶部两片叶子与果柄
+        drawLeaf(c, 0.02f * r, -0.90f * r, 0.64f * r, -152f + leafSway * 12f, 0xFF63B76B.toInt(), alpha)
+        drawLeaf(c, 0.04f * r, -0.92f * r, 0.60f * r, -28f - leafSway * 12f, 0xFF57AC68.toInt(), alpha)
+        stroke.color = withAlpha(0xFF7A5230.toInt(), alpha)
+        stroke.strokeWidth = 0.075f * r
+        path.reset()
+        path.moveTo(0f, -0.88f * r)
+        path.quadTo(0.02f * r, -1.0f * r, 0.10f * r, -1.10f * r)
+        c.drawPath(path, stroke)
+        c.restore()
+    }
 
     private fun drawApple(
         c: Canvas, cx: Float, cy: Float, r: Float,
@@ -1621,6 +2242,1182 @@ class EnglishStageView @JvmOverloads constructor(
         c.drawPath(path, fill)
         fill.color = withAlpha(0xFFFFFFFF.toInt(), alpha / 3)
         c.drawCircle(cx - size * 0.35f, cy - size * 0.28f, size * 0.20f, fill)
+    }
+
+    // =====================================================================
+    //  颜色 / 彩虹 / 动物：词卡图标与短剧场景
+    // =====================================================================
+
+    private val rainbowColors = intArrayOf(
+        0xFFE8524D.toInt(), 0xFFF59A3C.toInt(), 0xFFF7CE46.toInt(),
+        0xFF63BE6E.toInt(), 0xFF54A8EE.toInt(), 0xFF9A77DE.toInt()
+    )
+
+    private fun isFruitArt(): Boolean = art.isFruit
+
+    private fun colorOf(a: WordArt): Int = when (a) {
+        WordArt.RED -> 0xFFEA5148.toInt()
+        WordArt.YELLOW -> 0xFFF8C63C.toInt()
+        WordArt.BLUE -> 0xFF52A5EE.toInt()
+        WordArt.GREEN -> 0xFF5CBB69.toInt()
+        WordArt.PINK -> 0xFFF58CAB.toInt()
+        WordArt.PURPLE -> 0xFF9B78DF.toInt()
+        WordArt.WHITE -> 0xFFFDFAF3.toInt()
+        else -> 0
+    }
+
+    private fun isColorArt(): Boolean = colorOf(art) != 0
+
+    /** 颜色明暗调整（保持 alpha）：f<1 变深、f>1 变浅。 */
+    private fun shade(color: Int, f: Float): Int {
+        val a = (color ushr 24) and 0xFF
+        val r = (((color shr 16) and 0xFF) * f).toInt().coerceIn(0, 255)
+        val g = (((color shr 8) and 0xFF) * f).toInt().coerceIn(0, 255)
+        val b = ((color and 0xFF) * f).toInt().coerceIn(0, 255)
+        return (a shl 24) or (r shl 16) or (g shl 8) or b
+    }
+
+    /** 词卡右卡大图：按类型分派水果 / 颜料 / 彩虹 / 小动物（含落影）。 */
+    private fun drawWordIcon(c: Canvas, cx: Float, cy: Float, scale: Float, rotDeg: Float, wt: Float) {
+        val r = 138f * scale
+        val t = wt / 1000f
+        when {
+            isFruitArt() -> {
+                fill.color = 0x28A9763F
+                oval.set(cx - 104f, 472f, cx + 104f, 508f)
+                c.drawOval(oval, fill)
+                drawFruit(
+                    c, cx, cy, r, art, rotDeg = rotDeg, bitten = false,
+                    leafSway = sin(wt * 0.003f).toFloat(), alpha = 255
+                )
+            }
+            isColorArt() -> {
+                fill.color = 0x28A9763F
+                oval.set(cx - 104f, 444f, cx + 104f, 480f)
+                c.drawOval(oval, fill)
+                drawPaintBlob(c, cx, cy, r, colorOf(art), rotDeg)
+            }
+            art == WordArt.RAINBOW -> {
+                fill.color = 0x28A9763F
+                oval.set(cx - 100f, 432f, cx + 100f, 464f)
+                c.drawOval(oval, fill)
+                drawRainbowIcon(c, cx, cy, r, t)
+            }
+            art == WordArt.FISH -> {
+                fill.color = 0x337FC8F3
+                oval.set(cx - 92f, cy + 74f, cx + 92f, cy + 110f)
+                c.drawOval(oval, fill)
+                drawAnimal(c, cx, cy, r / 70f, art, t, 0f)
+            }
+            art == WordArt.DUCK -> {
+                val ay = cy + r * 0.56f
+                fill.color = 0x337FC8F3
+                oval.set(cx - 100f, ay - 10f, cx + 100f, ay + 22f)
+                c.drawOval(oval, fill)
+                drawAnimal(c, cx, ay, r / 106f, art, t, 0f)
+            }
+            else -> {
+                // 陆地动物：脚底站在落影上方
+                val feetY = cy + r * 1.02f + sin(t * 2f).toFloat() * 2.5f
+                fill.color = 0x28A9763F
+                oval.set(cx - 88f, feetY - 10f, cx + 88f, feetY + 18f)
+                c.drawOval(oval, fill)
+                val s = if (art == WordArt.BIRD) r / 128f else r / 126f
+                drawAnimal(c, cx, feetY, s, art, t, 0f)
+            }
+        }
+    }
+
+    /** 词卡：一大滴带高光的颜料（白色也靠外描边看清）。 */
+    private fun drawPaintBlob(c: Canvas, cx: Float, cy: Float, r: Float, color: Int, rotDeg: Float) {
+        c.save()
+        c.translate(cx, cy)
+        c.rotate(rotDeg)
+        val blobs = floatArrayOf(
+            0f, 0.02f, 0.70f,
+            -0.46f, 0.24f, 0.42f,
+            0.48f, 0.20f, 0.44f,
+            0.04f, -0.44f, 0.44f,
+            0.40f, -0.34f, 0.32f,
+            -0.42f, -0.28f, 0.34f
+        )
+        // 外描边 + 本体
+        for (pass in 0 until 2) {
+            val grow = if (pass == 0) 1.09f else 1f
+            path.reset()
+            for (i in 0 until blobs.size / 3) {
+                path.addCircle(
+                    blobs[i * 3] * r * grow, blobs[i * 3 + 1] * r * grow,
+                    blobs[i * 3 + 2] * r * grow, Path.Direction.CW
+                )
+            }
+            fill.color = if (pass == 0) shade(color, 0.74f) else color
+            c.drawPath(path, fill)
+        }
+        // 底部暗面
+        fill.color = withAlpha(shade(color, 0.80f), 72)
+        oval.set(-0.58f * r, 0.10f * r, 0.62f * r, 0.72f * r)
+        c.drawOval(oval, fill)
+        // 高光
+        fill.color = 0x73FFFFFF
+        oval.set(-0.50f * r, -0.52f * r, -0.06f * r, -0.16f * r)
+        c.drawOval(oval, fill)
+        fill.color = 0xCCFFFFFF.toInt()
+        c.drawCircle(-0.48f * r, -0.10f * r, 0.085f * r, fill)
+        // 飞到四周的小颜料点
+        val drops = floatArrayOf(
+            0.96f, -0.56f, 0.11f, 1.04f, -0.22f, 0.065f, -0.92f, -0.60f, 0.075f,
+            0.88f, 0.68f, 0.08f, -0.66f, 0.80f, 0.06f, 0.42f, -0.92f, 0.055f
+        )
+        for (i in 0 until drops.size / 3) {
+            val dx = drops[i * 3] * r
+            val dy = drops[i * 3 + 1] * r
+            val dr = drops[i * 3 + 2] * r
+            fill.color = shade(color, 0.74f)
+            c.drawCircle(dx, dy, dr * 1.18f, fill)
+            fill.color = color
+            c.drawCircle(dx, dy, dr, fill)
+        }
+        c.restore()
+    }
+
+    /** 词卡：六色彩虹 + 两端小白云。 */
+    private fun drawRainbowIcon(c: Canvas, cx: Float, cy: Float, r: Float, t: Float) {
+        val ccy = cy + r * 0.50f
+        val band = r * 0.105f
+        val outer = r * 1.02f
+        // 底部柔光
+        fill.color = 0x55FFFFFF
+        oval.set(cx - outer, ccy - outer * 0.42f, cx + outer, ccy + outer * 0.22f)
+        c.drawOval(oval, fill)
+        for (i in rainbowColors.indices) {
+            stroke.color = rainbowColors[i]
+            stroke.strokeWidth = band + 1f
+            val rr = outer - band * 0.5f - band * i
+            oval.set(cx - rr, ccy - rr, cx + rr, ccy + rr)
+            c.drawArc(oval, 180f, 180f, false, stroke)
+        }
+        // 两端白云（盖住弧脚）
+        val cs = r / 250f
+        drawCloud(c, cx - outer + 22f * cs, ccy + 6f, cs)
+        drawCloud(c, cx + outer - 22f * cs, ccy + 6f, cs)
+        // 小闪光
+        for (i in 0 until 3) {
+            val a = t * 1.4f + i * 2.1f
+            val tw = 0.5f + 0.5f * sin(t * 3f + i * 1.7f).toFloat()
+            drawSparkle(
+                c, cx + cos(a).toFloat() * (outer + 12f), ccy - outer * 0.60f + sin(a).toFloat() * 26f,
+                11f + 4f * tw, (190f * tw).toInt(), 0xFFFFD86B.toInt()
+            )
+        }
+    }
+
+    // ---------------- 颜色：气球草地短剧 ----------------
+
+    private fun drawBalloon(c: Canvas, cx: Float, cy: Float, r: Float, color: Int, t: Float, phase: Float) {
+        // 气球绳
+        val knotY = cy + r * 1.12f
+        val sw = sin(t * 1.6f + phase).toFloat() * 14f
+        stroke.color = 0x993F4A5E.toInt()
+        stroke.strokeWidth = 2.4f
+        path.reset()
+        path.moveTo(cx, knotY)
+        path.cubicTo(cx - 8f + sw * 0.4f, knotY + r * 0.7f, cx + 10f + sw, knotY + r * 1.3f, cx + sw * 0.6f, knotY + r * 1.9f)
+        c.drawPath(path, stroke)
+        // 气球结
+        fill.color = shade(color, 0.74f)
+        path.reset()
+        path.moveTo(cx - r * 0.13f, knotY)
+        path.lineTo(cx + r * 0.13f, knotY)
+        path.lineTo(cx, knotY + r * 0.16f)
+        path.close()
+        c.drawPath(path, fill)
+        // 气球身：深色描边 + 本体
+        fill.color = shade(color, 0.74f)
+        oval.set(cx - r * 0.86f * 1.06f, cy - r * 1.06f, cx + r * 0.86f * 1.06f, cy + r * 1.04f * 1.06f)
+        c.drawOval(oval, fill)
+        fill.color = color
+        oval.set(cx - r * 0.86f, cy - r, cx + r * 0.86f, cy + r * 1.04f)
+        c.drawOval(oval, fill)
+        // 体积暗面
+        fill.color = withAlpha(shade(color, 0.78f), 76)
+        oval.set(cx - r * 0.30f, cy - r * 0.20f, cx + r * 0.80f, cy + r * 1.00f)
+        c.drawOval(oval, fill)
+        // 高光
+        fill.color = 0x8CFFFFFF.toInt()
+        oval.set(cx - r * 0.58f, cy - r * 0.74f, cx - r * 0.16f, cy - r * 0.34f)
+        c.drawOval(oval, fill)
+        fill.color = 0xD9FFFFFF.toInt()
+        c.drawCircle(cx - r * 0.56f, cy - r * 0.16f, r * 0.10f, fill)
+    }
+
+    /** 颜色关短剧：三个同色气球在右侧飘着，背景点缀与颜色呼应。 */
+    private fun drawColorScene(c: Canvas, t: Float) {
+        val color = colorOf(art)
+        // 背景点缀（位于气球后方）
+        when (art) {
+            WordArt.RED -> {
+                for (i in 0 until 6) {
+                    val bx = 742f + i * 112f + sin(t * 1.1f + i).toFloat() * 5f
+                    val by = 150f + (i % 2) * 46f
+                    drawBlossom(c, bx, by, 15f + (i % 3) * 3f, 0xFFF58A84.toInt())
+                }
+                drawButterfly(c, 1380f + cos(t * 0.9f).toFloat() * 34f, 230f, t, color)
+            }
+            WordArt.YELLOW -> {
+                // 暖阳光芒 + 黄蝴蝶
+                stroke.color = withAlpha(0xFFFFE08A.toInt(), 95)
+                stroke.strokeWidth = 5f
+                for (i in 0 until 10) {
+                    val a = i * (PI / 5) + sin(t * 0.5f).toFloat() * 0.1f
+                    val r1 = 168f
+                    val r2 = 202f + 10f * sin(t * 1.4f + i).toFloat()
+                    c.drawLine(
+                        248f + cos(a).toFloat() * r1, 96f + sin(a).toFloat() * r1,
+                        248f + cos(a).toFloat() * r2, 96f + sin(a).toFloat() * r2, stroke
+                    )
+                }
+                drawButterfly(c, 760f + sin(t * 1.1f).toFloat() * 40f, 210f, t, color)
+                drawButterfly(c, 1380f + cos(t * 0.9f).toFloat() * 36f, 190f, t + 1f, color)
+            }
+            WordArt.BLUE -> {
+                drawButterfly(c, 760f + sin(t * 1.1f).toFloat() * 40f, 210f, t, color)
+                drawButterfly(c, 1380f + cos(t * 0.9f).toFloat() * 36f, 190f, t + 1f, color)
+                drawButterfly(c, 1470f + sin(t * 1.3f + 1f).toFloat() * 26f, 300f, t + 2f, color)
+            }
+            WordArt.GREEN -> {
+                // 右下小灌木与蝴蝶
+                fill.color = 0xFF4FA45C.toInt()
+                c.drawCircle(1330f, 520f, 58f, fill)
+                c.drawCircle(1400f, 500f, 48f, fill)
+                c.drawCircle(1458f, 528f, 42f, fill)
+                fill.color = 0xFF72C27B.toInt()
+                c.drawCircle(1320f, 500f, 34f, fill)
+                c.drawCircle(1392f, 480f, 28f, fill)
+                drawButterfly(c, 780f + sin(t * 1.2f).toFloat() * 36f, 250f, t, color)
+            }
+            WordArt.PINK -> {
+                // 粉色花枝与蝴蝶
+                for (i in 0 until 7) {
+                    drawBlossom(
+                        c, 760f + i * 88f + sin(t * 1.1f + i).toFloat() * 4f, 190f + (i % 2) * 46f,
+                        18f + (i % 3) * 3f, 0xFFFBC0D2.toInt()
+                    )
+                }
+                drawButterfly(c, 1370f + sin(t * 1.0f).toFloat() * 40f, 300f, t, color)
+            }
+            WordArt.PURPLE -> {
+                for (i in 0 until 6) {
+                    drawBlossom(
+                        c, 752f + i * 112f, 462f + (i % 2) * 26f,
+                        15f + (i % 2) * 3f, 0xFFB79BE8.toInt()
+                    )
+                }
+                drawButterfly(c, 1370f + cos(t * 1.0f).toFloat() * 44f, 240f, t, color)
+                drawButterfly(c, 780f + sin(t * 1.2f).toFloat() * 30f, 300f, t + 1.4f, color)
+            }
+            WordArt.WHITE -> {
+                drawCloud(c, 1430f + sin(t * 0.14f + 1f).toFloat() * 14f, 210f, 0.85f)
+                drawCloud(c, 760f + sin(t * 0.17f).toFloat() * 12f, 190f, 0.7f)
+            }
+            else -> {}
+        }
+        // 6.65~7.35s 轻弹一下，16.75s 后欢呼上浮
+        val bounce = when {
+            t in 6.65f..7.35f -> sin(((t - 6.65f) / 0.70f * PI).toFloat()) * 30f
+            t in 16.75f..17.35f -> sin(((t - 16.75f) / 0.60f * PI).toFloat()) * 26f
+            else -> 0f
+        }
+        val b1 = sin(t * 1.25f).toFloat() * 9f
+        val b2 = sin(t * 1.05f + 1.3f).toFloat() * 11f
+        val b3 = sin(t * 1.4f + 2.4f).toFloat() * 8f
+        drawBalloon(c, 842f, 310f - b1 - bounce * 0.8f, 66f, color, t, 0.4f)
+        drawBalloon(c, 1172f, 310f - b3 - bounce * 0.85f, 60f, color, t, 2.0f)
+        drawBalloon(c, 1010f, 246f - b2 - bounce, 80f, color, t, 1.2f)
+        // 指一指 / 欢呼时气球周围星光
+        val a1 = when {
+            t in 2.9f..4.9f -> sin(((t - 2.9f) / 2.0f * PI).toFloat()).coerceAtLeast(0f)
+            t >= 16.8f -> 0.55f + 0.35f * sin(t * 3.2f).toFloat()
+            else -> 0f
+        }
+        if (a1 > 0.03f) {
+            for (i in 0 until 4) {
+                val ang = t * 1.7f + i * 1.57f
+                val rr = 150f + 14f * sin(t * 2.4f + i).toFloat()
+                drawSparkle(
+                    c, 1010f + cos(ang).toFloat() * rr * 0.9f, 270f + sin(ang).toFloat() * rr * 0.55f,
+                    13f + 5f * sin(t * 4f + i).toFloat(),
+                    (200f * a1).coerceIn(0f, 255f).toInt(), 0xFFFFE082.toInt()
+                )
+            }
+        }
+    }
+
+    // ---------------- 彩虹：雨后大彩虹短剧 ----------------
+
+    private fun drawRainbowScene(c: Canvas, t: Float) {
+        val progress = smooth(t, 0.45f, 2.35f)
+        val ccx = 1062f
+        val ccy = 444f
+        val band = 30f
+        val outer = 336f
+        if (progress > 0.001f) {
+            // 6.65~7.35s、16.75s 后轻微呼吸膨胀
+            val pulse = when {
+                t in 6.65f..7.35f -> sin(((t - 6.65f) / 0.70f * PI).toFloat()) * 0.025f
+                t in 16.75f..17.4f -> sin(((t - 16.75f) / 0.65f * PI).toFloat()) * 0.02f
+                else -> 0f
+            }
+            c.save()
+            c.scale(1f + pulse, 1f + pulse, ccx, ccy)
+            // 柔光衬底
+            stroke.color = withAlpha(0xFFFFFFFF.toInt(), (70f * progress).toInt())
+            stroke.strokeWidth = band + 26f
+            val halo = outer + band * 0.1f
+            oval.set(ccx - halo, ccy - halo, ccx + halo, ccy + halo)
+            c.drawArc(oval, 180f, 180f * progress, false, stroke)
+            // 六条色带：从两端向中间生长
+            val sweep = 90f * progress
+            for (i in rainbowColors.indices) {
+                val rr = outer - band * i
+                stroke.color = rainbowColors[i]
+                stroke.strokeWidth = band + 1f
+                oval.set(ccx - rr, ccy - rr, ccx + rr, ccy + rr)
+                c.drawArc(oval, 180f, sweep, false, stroke)
+                c.drawArc(oval, 270f + 90f * (1f - progress), sweep, false, stroke)
+            }
+            c.restore()
+        }
+        // 两朵大云叠在彩虹脚上，托住两端
+        drawCloud(c, 706f + sin(t * 0.2f).toFloat() * 5f, 438f, 1.55f)
+        drawCloud(c, 1418f + sin(t * 0.17f + 1f).toFloat() * 5f, 432f, 1.45f)
+        // 彩虹顶上的闪光
+        if (progress > 0.9f) {
+            val env = ((progress - 0.9f) / 0.1f).coerceIn(0f, 1f)
+            for (i in 0 until 5) {
+                val ang = t * 1.2f + i * 1.26f
+                val rr = 300f + 26f * sin(t * 2.1f + i).toFloat()
+                val tw = 0.55f + 0.45f * sin(t * 3.6f + i * 1.4f).toFloat()
+                drawSparkle(
+                    c, ccx + cos(ang).toFloat() * rr, 300f + sin(ang).toFloat() * 80f,
+                    13f + 5f * tw, (170f * env * tw).toInt(), 0xFFFFE082.toInt()
+                )
+            }
+        }
+    }
+
+    // ---------------- 动物：草地 / 池塘短剧 ----------------
+
+    private fun drawSceneFeature(c: Canvas, t: Float) {
+        when {
+            isFruitArt() -> drawOrchardTree(c, t)
+            isColorArt() -> drawColorScene(c, t)
+            art == WordArt.RAINBOW -> drawRainbowScene(c, t)
+            else -> drawAnimalScene(c, t)
+        }
+    }
+
+    private fun drawPond(c: Canvas, t: Float) {
+        val cx = 1024f
+        val cy = 520f
+        // 岸边
+        fill.color = 0xFFD6C49E.toInt()
+        oval.set(cx - 360f, cy - 88f, cx + 360f, cy + 76f)
+        c.drawOval(oval, fill)
+        // 水面
+        fill.color = 0xFF7FC8F3.toInt()
+        oval.set(cx - 338f, cy - 74f, cx + 338f, cy + 62f)
+        c.drawOval(oval, fill)
+        fill.color = 0xFFA6DBF8.toInt()
+        oval.set(cx - 286f, cy - 54f, cx + 286f, cy + 42f)
+        c.drawOval(oval, fill)
+        // 波纹
+        stroke.color = 0x99FFFFFF.toInt()
+        stroke.strokeWidth = 3.2f
+        for (i in 0 until 3) {
+            val w = 70f + 54f * i
+            val sx = cx - 160f + i * 150f + sin(t * 1.1f + i * 1.4f).toFloat() * 14f
+            oval.set(sx - w, cy + 10f + i * 8f, sx + w, cy + 34f + i * 8f)
+            c.drawArc(oval, 200f, 140f, false, stroke)
+        }
+        // 左侧荷叶与荷花
+        fill.color = 0xFF5DB36A.toInt()
+        oval.set(cx - 292f, cy - 22f, cx - 190f, cy + 12f)
+        c.drawOval(oval, fill)
+        stroke.color = 0xFF3F8F52.toInt()
+        stroke.strokeWidth = 2.4f
+        c.drawLine(cx - 244f, cy - 5f, cx - 216f, cy - 3f, stroke)
+        drawBlossom(c, cx - 246f, cy - 32f, 20f, 0xFFF9B5CC.toInt())
+    }
+
+    /** 动物关短剧：草地上的小动物（或池塘里的鱼 / 鸭）在右侧与露西互动。 */
+    private fun drawAnimalScene(c: Canvas, t: Float) {
+        val inWater = art == WordArt.FISH || art == WordArt.DUCK
+        if (inWater) drawPond(c, t)
+        val ax = 952f
+        val groundY = 552f
+        // 6.65~7.4s、16.72~19s 兴奋互动
+        val react = max(
+            smooth(t, 6.55f, 6.75f) * (1f - smooth(t, 7.45f, 7.8f)),
+            smooth(t, 16.72f, 16.9f) * (1f - smooth(t, 19.0f, 19.6f))
+        )
+        when (art) {
+            WordArt.FISH -> {
+                val jumpU = (t - 6.72f) / 0.62f
+                val jump = if (jumpU in 0f..1f) -96f * sin((jumpU * PI).toFloat()) else 0f
+                val jump2U = (t - 16.88f) / 0.56f
+                val jump2 = if (jump2U in 0f..1f) -74f * sin((jump2U * PI).toFloat()) else 0f
+                val bob = sin(t * 2.1f).toFloat() * 6f
+                val fy = 506f + bob + jump + jump2
+                val rot = (jump + jump2) / 96f * 16f
+                c.save()
+                c.translate(ax, fy)
+                c.rotate(rot)
+                drawAnimal(c, 0f, 0f, 1.35f, art, t, react)
+                c.restore()
+                // 跃起 / 落水时的水花
+                if (jumpU in 0.3f..1f || jump2U in 0.3f..1f) {
+                    val k = if (jumpU in 0.3f..1f) (jumpU - 0.3f) / 0.7f else (jump2U - 0.3f) / 0.7f
+                    stroke.color = withAlpha(0xCCFFFFFF.toInt(), ((1f - k) * 220f).toInt())
+                    stroke.strokeWidth = 3f
+                    for (i in 0 until 5) {
+                        val dx = (i - 2) * 26f
+                        val dy = -14f - sin((k * PI).toFloat()) * (26f + (i % 2) * 14f)
+                        c.drawCircle(ax + dx, 492f + dy, 4.5f + (i % 2) * 1.5f, stroke)
+                    }
+                }
+            }
+            WordArt.DUCK -> {
+                val bob = sin(t * 2.0f).toFloat() * 4f - react * 5f
+                drawAnimal(c, ax, 528f + bob, 1.15f, art, t, react)
+            }
+            else -> {
+                val hop = animalHop(t)
+                fill.color = withAlpha(0x1E2F6B3A, 76)
+                val shr = (1f + hop / 420f).coerceIn(0.6f, 1f)
+                oval.set(ax - 78f * shr, groundY - 14f, ax + 78f * shr, groundY + 16f)
+                c.drawOval(oval, fill)
+                val s = when (art) {
+                    WordArt.BIRD -> 1.05f
+                    else -> 1.25f
+                }
+                drawAnimal(c, ax, groundY + hop, s, art, t, react)
+            }
+        }
+    }
+
+    /** 陆地动物起跳位移：6.72s 跳一下、16.88s 连跳两下、21.4s 小跳。 */
+    private fun animalHop(t: Float): Float {
+        var hop = 0f
+        val u1 = (t - 6.72f) / 0.48f
+        if (u1 in 0f..1f) hop -= 34f * sin((u1 * PI).toFloat())
+        val u2 = (t - 16.88f) / 0.42f
+        if (u2 in 0f..1f) hop -= 30f * sin((u2 * PI).toFloat())
+        val u3 = (t - 17.42f) / 0.42f
+        if (u3 in 0f..1f) hop -= 24f * sin((u3 * PI).toFloat())
+        val u4 = (t - 21.40f) / 0.36f
+        if (u4 in 0f..1f) hop -= 16f * sin((u4 * PI).toFloat())
+        return hop
+    }
+
+    /** 展示类短剧（颜色 / 彩虹 / 动物）的特效层：与水果关同节奏的星光、星芒与结尾爱心。 */
+    private fun showFxCenter(): Pair<Float, Float> = when {
+        isColorArt() -> 1010f to 262f
+        art == WordArt.RAINBOW -> 1062f to 280f
+        art == WordArt.FISH || art == WordArt.DUCK -> 960f to 470f
+        else -> 952f to 430f
+    }
+
+    private fun drawShowFx(c: Canvas, t: Float, rootX: Float, rootY: Float) {
+        val fx = showFxCenter()
+        val cx = fx.first
+        val cy = fx.second
+        // 指一指时的环绕星光
+        val a1 = when {
+            t in 2.9f..4.9f -> sin(((t - 2.9f) / 2.0f * PI).toFloat()).coerceAtLeast(0f)
+            t in 6.0f..6.7f -> ((t - 6.0f) / 0.7f) * 0.9f
+            else -> 0f
+        }
+        if (a1 > 0.02f) {
+            for (i in 0 until 4) {
+                val ang = t * 2.3f + i * 1.57f
+                val r = 140f + 12f * sin(t * 5f + i).toFloat()
+                drawSparkle(
+                    c, cx + cos(ang).toFloat() * r * 0.85f, cy + sin(ang).toFloat() * r * 0.55f,
+                    12f + 4f * sin(t * 7f + i).toFloat(), (210f * a1).toInt(), 0xFFFFD86B.toInt()
+                )
+            }
+        }
+        // 6.65s 主体反应时的星芒
+        if (t in 6.65f..7.5f) {
+            val u = (t - 6.65f) / 0.85f
+            for (i in 0 until 8) {
+                val ang = i * (PI / 4) + 0.2f
+                val r1 = 90f + 54f * u
+                val r2 = r1 + 20f
+                stroke.color = withAlpha(0xFFFFF4B8.toInt(), (220f * (1f - u)).toInt())
+                stroke.strokeWidth = 4.5f
+                c.drawLine(
+                    cx + cos(ang).toFloat() * r1, cy + sin(ang).toFloat() * r1,
+                    cx + cos(ang).toFloat() * r2, cy + sin(ang).toFloat() * r2, stroke
+                )
+            }
+        }
+        // 尾声的星光与爱心
+        if (t >= 16.75f) {
+            val env = smooth(t, 16.75f, 17.15f) * (1f - 0.45f * smooth(t, 21.0f, 21.6f))
+            for (i in 0 until 5) {
+                val ang = t * 1.6f + i * 1.26f
+                val r = 118f + 12f * sin(t * 3f + i).toFloat()
+                val tw = 0.55f + 0.45f * sin(t * 5f + i * 1.3f).toFloat()
+                drawSparkle(
+                    c, cx + cos(ang).toFloat() * r, cy - 20f + sin(ang).toFloat() * r * 0.7f,
+                    12f + 4f * tw, (205f * env * tw).toInt(), 0xFFFFD86B.toInt()
+                )
+            }
+            if (t >= 21.0f) {
+                for (i in 0 until 3) {
+                    val u = (t - 21.0f - i * 0.28f) / 2.6f
+                    if (u > 0f && u < 1f) {
+                        val hx2 = rootX + 132f + i * 26f + sin(u * 6f + i).toFloat() * 14f
+                        val hy2 = rootY - 246f - u * 130f
+                        val a = (sin((u * PI).toFloat()) * 215f).toInt()
+                        drawHeart(c, hx2, hy2, 13f + i * 2f, a)
+                    }
+                }
+            }
+        }
+    }
+
+    /** 小动物统一入口：除 FISH 以身体中心为锚点外，(x, y) 为脚底 / 水面接触点。 */
+    private fun drawAnimal(c: Canvas, x: Float, y: Float, s: Float, kind: WordArt, t: Float, react: Float) {
+        c.save()
+        c.translate(x, y)
+        c.scale(s, s)
+        when (kind) {
+            WordArt.CAT -> drawCat(c, t, react)
+            WordArt.DOG -> drawDog(c, t, react)
+            WordArt.BIRD -> drawBird(c, t, react)
+            WordArt.FISH -> drawFish(c, t, react)
+            WordArt.DUCK -> drawDuck(c, t, react)
+            WordArt.RABBIT -> drawRabbit(c, t, react)
+            WordArt.PANDA -> drawPanda(c, t, react)
+            else -> {}
+        }
+        c.restore()
+    }
+
+    /** 小动物眼睛：react>0.6 时笑成弯月，blink 时一条线，否则黑亮圆眼。 */
+    private fun aEye(c: Canvas, x: Float, y: Float, r: Float, react: Float, blink: Float) {
+        if (react > 0.6f) {
+            stroke.color = 0xFF33241E.toInt()
+            stroke.strokeWidth = r * 0.46f
+            path.reset()
+            path.moveTo(x - r * 1.05f, y + r * 0.42f)
+            path.quadTo(x, y - r * 0.90f, x + r * 1.05f, y + r * 0.42f)
+            c.drawPath(path, stroke)
+            return
+        }
+        if (blink > 0.5f) {
+            stroke.color = 0xFF33241E.toInt()
+            stroke.strokeWidth = r * 0.42f
+            c.drawLine(x - r, y, x + r, y, stroke)
+            return
+        }
+        fill.color = 0xFF2E211C.toInt()
+        c.drawCircle(x, y, r, fill)
+        fill.color = 0xFFFFFFFF.toInt()
+        c.drawCircle(x - r * 0.34f, y - r * 0.36f, r * 0.34f, fill)
+    }
+
+    /** 小猫：橘色坐姿，尾巴摇动，额纹 + 胡须。 */
+    private fun drawCat(c: Canvas, t: Float, react: Float) {
+        val fur = 0xFFF2A65A.toInt()
+        val dark = 0xFFD9873C.toInt()
+        val cream = 0xFFFFF4E4.toInt()
+        val wag = sin(t * (3.2f + react * 6f)).toFloat()
+        // 尾巴
+        stroke.color = dark
+        stroke.strokeWidth = 14f
+        path.reset()
+        path.moveTo(32f, -32f)
+        path.cubicTo(66f, -34f, 80f, -78f - wag * 8f, 64f + wag * 14f, -112f)
+        c.drawPath(path, stroke)
+        // 耳朵（在头后）
+        for (sign in intArrayOf(-1, 1)) {
+            fill.color = fur
+            path.reset()
+            path.moveTo(sign * 42f, -142f)
+            path.lineTo(sign * 34f, -186f)
+            path.lineTo(sign * 8f, -152f)
+            path.close()
+            c.drawPath(path, fill)
+            fill.color = 0xFFFFC2B2.toInt()
+            path.reset()
+            path.moveTo(sign * 34f, -148f)
+            path.lineTo(sign * 30f, -172f)
+            path.lineTo(sign * 17f, -154f)
+            path.close()
+            c.drawPath(path, fill)
+        }
+        // 身体
+        fill.color = fur
+        oval.set(-40f, -100f, 40f, 2f)
+        c.drawOval(oval, fill)
+        fill.color = cream
+        oval.set(-22f, -74f, 22f, 0f)
+        c.drawOval(oval, fill)
+        // 前爪
+        oval.set(-28f, -22f, -4f, 4f)
+        c.drawOval(oval, fill)
+        oval.set(4f, -22f, 28f, 4f)
+        c.drawOval(oval, fill)
+        stroke.color = 0x553D2A1E
+        stroke.strokeWidth = 2f
+        c.drawLine(-19f, -5f, -19f, 0f, stroke)
+        c.drawLine(-11f, -5f, -11f, 0f, stroke)
+        c.drawLine(11f, -5f, 11f, 0f, stroke)
+        c.drawLine(19f, -5f, 19f, 0f, stroke)
+        // 头
+        fill.color = fur
+        oval.set(-44f, -166f, 44f, -84f)
+        c.drawOval(oval, fill)
+        // 额头虎斑
+        stroke.color = dark
+        stroke.strokeWidth = 5f
+        c.drawLine(-11f, -161f, -7f, -148f, stroke)
+        c.drawLine(0f, -163f, 0f, -150f, stroke)
+        c.drawLine(11f, -161f, 7f, -148f, stroke)
+        // 口鼻
+        fill.color = cream
+        oval.set(-20f, -120f, 1f, -94f)
+        c.drawOval(oval, fill)
+        oval.set(-1f, -120f, 20f, -94f)
+        c.drawOval(oval, fill)
+        fill.color = 0xFFF28A8E.toInt()
+        path.reset()
+        path.moveTo(-6f, -116f)
+        path.lineTo(6f, -116f)
+        path.lineTo(0f, -107f)
+        path.close()
+        c.drawPath(path, fill)
+        // 嘴
+        stroke.color = 0xFF6B4433.toInt()
+        stroke.strokeWidth = 2.6f
+        path.reset()
+        path.moveTo(0f, -107f)
+        path.quadTo(-4f, -99f, -10f, -103f)
+        c.drawPath(path, stroke)
+        path.reset()
+        path.moveTo(0f, -107f)
+        path.quadTo(4f, -99f, 10f, -103f)
+        c.drawPath(path, stroke)
+        // 胡须
+        stroke.color = 0xAA6B4433.toInt()
+        stroke.strokeWidth = 2f
+        c.drawLine(-20f, -109f, -44f, -114f, stroke)
+        c.drawLine(-20f, -103f, -44f, -100f, stroke)
+        c.drawLine(20f, -109f, 44f, -114f, stroke)
+        c.drawLine(20f, -103f, 44f, -100f, stroke)
+        // 眼睛、腮红
+        val blink = blinkAt(t)
+        aEye(c, -18f, -132f, 6.8f, react, blink)
+        aEye(c, 18f, -132f, 6.8f, react, blink)
+        fill.color = 0x55FF8F80
+        c.drawCircle(-31f, -118f, 6f, fill)
+        c.drawCircle(31f, -118f, 6f, fill)
+    }
+
+    /** 小狗：棕色坐姿，垂耳 + 摇尾巴，开心时吐舌头。 */
+    private fun drawDog(c: Canvas, t: Float, react: Float) {
+        val fur = 0xFFBE7E52.toInt()
+        val dark = 0xFF905A36.toInt()
+        val cream = 0xFFFFF1DE.toInt()
+        val wag = sin(t * (4f + react * 9f)).toFloat()
+        // 尾巴（摇）
+        stroke.color = dark
+        stroke.strokeWidth = 13f
+        path.reset()
+        path.moveTo(36f, -34f)
+        path.quadTo(68f + wag * 10f, -52f, 62f + wag * 24f, -96f)
+        c.drawPath(path, stroke)
+        // 垂耳（在头后）
+        for (sign in intArrayOf(-1, 1)) {
+            fill.color = dark
+            c.save()
+            c.rotate(sign * 10f, sign * 36f, -150f)
+            oval.set(sign * 40f - 16f, -168f, sign * 40f + 16f, -102f)
+            c.drawOval(oval, fill)
+            c.restore()
+        }
+        // 身体
+        fill.color = fur
+        oval.set(-42f, -102f, 42f, 2f)
+        c.drawOval(oval, fill)
+        fill.color = cream
+        oval.set(-22f, -78f, 22f, 0f)
+        c.drawOval(oval, fill)
+        // 前爪
+        oval.set(-28f, -20f, -4f, 4f)
+        c.drawOval(oval, fill)
+        oval.set(4f, -20f, 28f, 4f)
+        c.drawOval(oval, fill)
+        stroke.color = 0x553D2A1E
+        stroke.strokeWidth = 2f
+        c.drawLine(-19f, -4f, -19f, 1f, stroke)
+        c.drawLine(19f, -4f, 19f, 1f, stroke)
+        // 头
+        fill.color = fur
+        oval.set(-42f, -168f, 42f, -88f)
+        c.drawOval(oval, fill)
+        // 口鼻
+        fill.color = cream
+        oval.set(-24f, -118f, 24f, -82f)
+        c.drawOval(oval, fill)
+        // 鼻子
+        fill.color = 0xFF3A2A22.toInt()
+        oval.set(-10f, -118f, 10f, -102f)
+        c.drawOval(oval, fill)
+        // 舌头
+        if (react > 0.25f || sin(t * 1.3f).toFloat() > 0.55f) {
+            fill.color = 0xFFFF8E9E.toInt()
+            oval.set(-7f, -97f, 7f, -74f)
+            c.drawOval(oval, fill)
+            stroke.color = 0xFFE06C7E.toInt()
+            stroke.strokeWidth = 2f
+            c.drawLine(0f, -94f, 0f, -81f, stroke)
+        }
+        // 嘴
+        stroke.color = 0xFF6B4433.toInt()
+        stroke.strokeWidth = 2.6f
+        path.reset()
+        path.moveTo(0f, -103f)
+        path.quadTo(-5f, -92f, -12f, -97f)
+        c.drawPath(path, stroke)
+        path.reset()
+        path.moveTo(0f, -103f)
+        path.quadTo(5f, -92f, 12f, -97f)
+        c.drawPath(path, stroke)
+        // 眼睛、腮红
+        val blink = blinkAt(t)
+        aEye(c, -17f, -134f, 6.8f, react, blink)
+        aEye(c, 17f, -134f, 6.8f, react, blink)
+        fill.color = 0x55FF8F80
+        c.drawCircle(-30f, -118f, 6f, fill)
+        c.drawCircle(30f, -118f, 6f, fill)
+    }
+
+    /** 小鸟：蓝身白肚、橙喙，扇翅蹦跳。 */
+    private fun drawBird(c: Canvas, t: Float, react: Float) {
+        val blue = 0xFF5FB0F0.toInt()
+        val dark = 0xFF3F8BD1.toInt()
+        val belly = 0xFFD2ECFF.toInt()
+        // 腿
+        stroke.color = 0xFFF0A03C.toInt()
+        stroke.strokeWidth = 4f
+        c.drawLine(-10f, -24f, -10f, 0f, stroke)
+        c.drawLine(8f, -24f, 8f, 0f, stroke)
+        c.drawLine(-10f, 0f, -18f, 2f, stroke)
+        c.drawLine(-10f, 0f, -4f, 2f, stroke)
+        c.drawLine(8f, 0f, 0f, 2f, stroke)
+        c.drawLine(8f, 0f, 16f, 2f, stroke)
+        // 尾羽
+        stroke.color = dark
+        stroke.strokeWidth = 8f
+        c.drawLine(-32f, -64f, -62f, -86f, stroke)
+        c.drawLine(-34f, -60f, -68f, -68f, stroke)
+        // 身体
+        fill.color = blue
+        oval.set(-42f, -104f, 36f, -16f)
+        c.drawOval(oval, fill)
+        fill.color = belly
+        oval.set(-28f, -76f, 28f, -22f)
+        c.drawOval(oval, fill)
+        // 翅膀（扇动）
+        val flap = sin(t * (6f + react * 8f)).toFloat() * (8f + react * 16f)
+        c.save()
+        c.rotate(flap * 0.7f, 0f, -74f)
+        fill.color = dark
+        oval.set(-26f, -86f, 26f, -40f)
+        c.drawOval(oval, fill)
+        fill.color = 0xFF8ACBFA.toInt()
+        oval.set(-18f, -79f, 20f, -46f)
+        c.drawOval(oval, fill)
+        c.restore()
+        // 头
+        fill.color = blue
+        c.drawCircle(20f, -114f, 28f, fill)
+        // 头顶翎毛
+        stroke.color = dark
+        stroke.strokeWidth = 6f
+        c.drawLine(14f, -138f, 8f, -156f, stroke)
+        c.drawLine(22f, -140f, 22f, -160f, stroke)
+        // 喙
+        fill.color = 0xFFF5A13A.toInt()
+        path.reset()
+        path.moveTo(44f, -120f)
+        path.lineTo(70f, -110f)
+        path.lineTo(44f, -102f)
+        path.close()
+        c.drawPath(path, fill)
+        stroke.color = 0xFFD9822A.toInt()
+        stroke.strokeWidth = 2f
+        c.drawLine(46f, -110f, 65f, -110f, stroke)
+        // 眼睛
+        aEye(c, 28f, -122f, 5.4f, react, blinkAt(t))
+        fill.color = 0x55FF8F80
+        c.drawCircle(35f, -108f, 5f, fill)
+    }
+
+    /** 小鱼：橙色鱼身 + 摆尾 + 气泡（以身体中心为原点）。 */
+    private fun drawFish(c: Canvas, t: Float, react: Float) {
+        val body = 0xFFF69348.toInt()
+        val dark = 0xFFE2732E.toInt()
+        val light = 0xFFFFD3A0.toInt()
+        val wag = sin(t * (3.4f + react * 7f)).toFloat()
+        // 尾鳍
+        fill.color = dark
+        path.reset()
+        path.moveTo(-34f, 0f)
+        path.cubicTo(-48f, -8f, -58f + wag * 8f, -26f, -70f + wag * 12f, -24f)
+        path.quadTo(-62f + wag * 10f, -4f, -70f + wag * 12f, 24f)
+        path.cubicTo(-58f + wag * 8f, 26f, -48f, 8f, -34f, 0f)
+        path.close()
+        c.drawPath(path, fill)
+        // 背鳍
+        path.reset()
+        path.moveTo(-14f, -26f)
+        path.quadTo(2f, -46f, 22f, -24f)
+        path.close()
+        c.drawPath(path, fill)
+        // 身体
+        fill.color = body
+        path.reset()
+        path.moveTo(50f, 0f)
+        path.cubicTo(34f, -30f, 2f, -34f, -36f, -10f)
+        path.lineTo(-36f, 10f)
+        path.cubicTo(2f, 34f, 34f, 30f, 50f, 0f)
+        path.close()
+        c.drawPath(path, fill)
+        // 肚皮
+        fill.color = light
+        oval.set(-26f, 4f, 36f, 26f)
+        c.drawOval(oval, fill)
+        // 鳞片
+        stroke.color = 0x66D96A25
+        stroke.strokeWidth = 2.4f
+        for (i in 0 until 2) {
+            val sx = -6f - i * 16f
+            oval.set(sx - 9f, -9f, sx + 9f, 9f)
+            c.drawArc(oval, -70f, 140f, false, stroke)
+        }
+        // 侧鳍
+        fill.color = dark
+        c.save()
+        c.rotate(wag * 18f, -4f, 4f)
+        oval.set(-14f, -2f, 10f, 16f)
+        c.drawOval(oval, fill)
+        c.restore()
+        // 眼睛
+        if (blinkAt(t) > 0.5f) {
+            stroke.color = 0xFF3B2A22.toInt()
+            stroke.strokeWidth = 3.2f
+            c.drawLine(21f, -8f, 35f, -8f, stroke)
+        } else {
+            fill.color = 0xFFFFFFFF.toInt()
+            c.drawCircle(28f, -8f, 8.5f, fill)
+            fill.color = 0xFF2E211C.toInt()
+            c.drawCircle(30f, -8f, 4.8f, fill)
+            fill.color = 0xFFFFFFFF.toInt()
+            c.drawCircle(28.4f, -9.8f, 1.9f, fill)
+        }
+        // 嘴
+        stroke.color = 0xFFB8551E.toInt()
+        stroke.strokeWidth = 2.6f
+        path.reset()
+        path.moveTo(46f, 4f)
+        path.quadTo(39f, 9f, 34f, 5f)
+        c.drawPath(path, stroke)
+        // 气泡
+        val bub = t * 34f
+        for (i in 0 until 3) {
+            val by = -34f - ((bub + i * 36f) % 96f)
+            val bx = 56f + i * 9f + sin(t * 2f + i).toFloat() * 5f
+            stroke.color = 0x99FFFFFF.toInt()
+            stroke.strokeWidth = 2.4f
+            c.drawCircle(bx, by, 4.2f + i * 1.2f, stroke)
+        }
+    }
+
+    /** 小鸭：黄身橙喙，浮在水面，拍翅膀。 */
+    private fun drawDuck(c: Canvas, t: Float, react: Float) {
+        val yellow = 0xFFFFD75E.toInt()
+        val light = 0xFFFFF0B0.toInt()
+        val wing = 0xFFF2BE3C.toInt()
+        // 水面波纹
+        stroke.color = 0x99FFFFFF.toInt()
+        stroke.strokeWidth = 3f
+        oval.set(-64f, -12f, 64f, 14f)
+        c.drawArc(oval, 12f, 156f, false, stroke)
+        oval.set(-44f, -16f, 44f, 8f)
+        c.drawArc(oval, 20f, 140f, false, stroke)
+        // 尾巴尖
+        fill.color = yellow
+        path.reset()
+        path.moveTo(-46f, -58f)
+        path.lineTo(-76f, -76f)
+        path.lineTo(-42f, -76f)
+        path.close()
+        c.drawPath(path, fill)
+        // 身体
+        oval.set(-56f, -84f, 44f, -4f)
+        c.drawOval(oval, fill)
+        // 肚子亮面
+        fill.color = light
+        oval.set(-40f, -58f, 26f, -12f)
+        c.drawOval(oval, fill)
+        // 翅膀（扇动）
+        val flap = sin(t * (4f + react * 8f)).toFloat() * (4f + react * 10f)
+        c.save()
+        c.rotate(-flap, -8f, -56f)
+        fill.color = wing
+        oval.set(-40f, -70f, 16f, -34f)
+        c.drawOval(oval, fill)
+        stroke.color = 0xFFD9A52C.toInt()
+        stroke.strokeWidth = 2.4f
+        c.drawArc(oval, 20f, 140f, false, stroke)
+        c.restore()
+        // 头
+        fill.color = yellow
+        c.drawCircle(26f, -98f, 27f, fill)
+        // 喙
+        fill.color = 0xFFF5A13A.toInt()
+        path.reset()
+        path.moveTo(48f, -104f)
+        path.lineTo(82f, -96f)
+        path.lineTo(48f, -86f)
+        path.close()
+        c.drawPath(path, fill)
+        stroke.color = 0xFFD9822A.toInt()
+        stroke.strokeWidth = 2f
+        c.drawLine(50f, -95f, 77f, -95f, stroke)
+        // 眼睛
+        aEye(c, 35f, -106f, 5.4f, react, blinkAt(t))
+        fill.color = 0x55FF8F80
+        c.drawCircle(40f, -92f, 5f, fill)
+    }
+
+    /** 小兔：奶白坐姿、长耳朵、粉鼻与门牙，圆尾巴。 */
+    private fun drawRabbit(c: Canvas, t: Float, react: Float) {
+        val white = 0xFFFDFAF3.toInt()
+        val shadeC = 0xFFE9DCC9.toInt()
+        val pink = 0xFFF7B5C4.toInt()
+        val line = 0xFFC8B7A1.toInt()
+        // 圆尾巴
+        fill.color = white
+        c.drawCircle(42f, -36f, 17f, fill)
+        stroke.color = line
+        stroke.strokeWidth = 3f
+        c.drawCircle(42f, -36f, 17f, stroke)
+        // 长耳朵（轻摆）
+        val twitch = sin(t * 2.2f).toFloat() * 4f + react * 6f
+        for (sign in intArrayOf(-1, 1)) {
+            c.save()
+            c.rotate(sign * (4f + twitch * 0.6f), sign * 14f, -140f)
+            fill.color = white
+            oval.set(sign * 14f - 13f, -202f, sign * 14f + 13f, -126f)
+            c.drawOval(oval, fill)
+            stroke.color = line
+            stroke.strokeWidth = 3f
+            c.drawOval(oval, stroke)
+            fill.color = pink
+            oval.set(sign * 14f - 6f, -190f, sign * 14f + 6f, -140f)
+            c.drawOval(oval, fill)
+            c.restore()
+        }
+        // 身体
+        fill.color = white
+        oval.set(-40f, -94f, 40f, 2f)
+        c.drawOval(oval, fill)
+        stroke.color = line
+        stroke.strokeWidth = 3f
+        c.drawOval(oval, stroke)
+        fill.color = shadeC
+        oval.set(-22f, -64f, 22f, -4f)
+        c.drawOval(oval, fill)
+        // 后脚
+        fill.color = white
+        oval.set(-40f, -18f, -8f, 4f)
+        c.drawOval(oval, fill)
+        oval.set(8f, -18f, 40f, 4f)
+        c.drawOval(oval, fill)
+        stroke.color = line
+        stroke.strokeWidth = 2.6f
+        oval.set(-40f, -18f, -8f, 4f)
+        c.drawOval(oval, stroke)
+        oval.set(8f, -18f, 40f, 4f)
+        c.drawOval(oval, stroke)
+        // 前爪
+        fill.color = white
+        oval.set(-17f, -48f, 0f, -18f)
+        c.drawOval(oval, fill)
+        oval.set(0f, -48f, 17f, -18f)
+        c.drawOval(oval, fill)
+        // 头
+        fill.color = white
+        oval.set(-38f, -150f, 38f, -74f)
+        c.drawOval(oval, fill)
+        stroke.color = line
+        stroke.strokeWidth = 3f
+        c.drawOval(oval, stroke)
+        // 腮红
+        fill.color = 0x66FF9FB2
+        c.drawCircle(-25f, -102f, 8f, fill)
+        c.drawCircle(25f, -102f, 8f, fill)
+        // 眼睛
+        val blink = blinkAt(t)
+        aEye(c, -14f, -118f, 6f, react, blink)
+        aEye(c, 14f, -118f, 6f, react, blink)
+        // 鼻子与嘴
+        fill.color = pink
+        path.reset()
+        path.moveTo(-5f, -107f)
+        path.lineTo(5f, -107f)
+        path.lineTo(0f, -100f)
+        path.close()
+        c.drawPath(path, fill)
+        stroke.color = 0xFF8A6A5A.toInt()
+        stroke.strokeWidth = 2.2f
+        path.reset()
+        path.moveTo(0f, -100f)
+        path.quadTo(-3f, -94f, -8f, -97f)
+        c.drawPath(path, stroke)
+        path.reset()
+        path.moveTo(0f, -100f)
+        path.quadTo(3f, -94f, 8f, -97f)
+        c.drawPath(path, stroke)
+        // 门牙
+        fill.color = 0xFFFFFFFF.toInt()
+        rect.set(-4f, -98f, 4f, -89f)
+        c.drawRoundRect(rect, 1.6f, 1.6f, fill)
+        stroke.color = line
+        stroke.strokeWidth = 1.4f
+        c.drawLine(0f, -97f, 0f, -90f, stroke)
+    }
+
+    /** 熊猫：黑白坐姿，抱一根青竹，黑眼圈里白色小眼睛。 */
+    private fun drawPanda(c: Canvas, t: Float, react: Float) {
+        val white = 0xFFFDFBF7.toInt()
+        val black = 0xFF33313A.toInt()
+        val line = 0xFFD6CCBC.toInt()
+        // 竹子（轻晃）
+        val sway = sin(t * 1.8f).toFloat() * 3f + react * 3f
+        c.save()
+        c.rotate(sway, 50f, 0f)
+        stroke.color = 0xFF67B45E.toInt()
+        stroke.strokeWidth = 7f
+        c.drawLine(48f, 0f, 56f, -152f, stroke)
+        stroke.color = 0xFF4A9648.toInt()
+        stroke.strokeWidth = 2.2f
+        for (i in 0 until 4) {
+            c.drawLine(46f + i * 2.6f, -28f - i * 36f, 58f + i * 2.6f, -30f - i * 36f, stroke)
+        }
+        drawLeaf(c, 55f, -134f, 34f, -40f, 0xFF6BC26A.toInt(), 255)
+        drawLeaf(c, 54f, -118f, 32f, -140f, 0xFF57B25D.toInt(), 255)
+        drawLeaf(c, 56f, -146f, 30f, -20f, 0xFF7BCB74.toInt(), 255)
+        c.restore()
+        // 身体
+        fill.color = white
+        oval.set(-46f, -98f, 46f, 2f)
+        c.drawOval(oval, fill)
+        stroke.color = line
+        stroke.strokeWidth = 3f
+        c.drawOval(oval, stroke)
+        // 黑色手臂与脚
+        fill.color = black
+        oval.set(-54f, -84f, -14f, -28f)
+        c.drawOval(oval, fill)
+        oval.set(14f, -84f, 54f, -28f)
+        c.drawOval(oval, fill)
+        oval.set(-42f, -18f, -8f, 4f)
+        c.drawOval(oval, fill)
+        oval.set(8f, -18f, 42f, 4f)
+        c.drawOval(oval, fill)
+        // 肚皮
+        fill.color = white
+        oval.set(-24f, -74f, 24f, -24f)
+        c.drawOval(oval, fill)
+        // 耳朵
+        fill.color = black
+        c.drawCircle(-36f, -158f, 17f, fill)
+        c.drawCircle(36f, -158f, 17f, fill)
+        // 头
+        fill.color = white
+        oval.set(-46f, -166f, 46f, -78f)
+        c.drawOval(oval, fill)
+        stroke.color = line
+        stroke.strokeWidth = 3f
+        c.drawOval(oval, stroke)
+        // 黑眼圈
+        fill.color = black
+        c.save()
+        c.rotate(-18f, -19f, -126f)
+        oval.set(-33f, -140f, -5f, -112f)
+        c.drawOval(oval, fill)
+        c.restore()
+        c.save()
+        c.rotate(18f, 19f, -126f)
+        oval.set(5f, -140f, 33f, -112f)
+        c.drawOval(oval, fill)
+        c.restore()
+        // 眼睛（黑眼圈里用白色弯月 / 白点）
+        val blink = blinkAt(t)
+        if (react > 0.6f) {
+            stroke.color = 0xFFFFFFFF.toInt()
+            stroke.strokeWidth = 3.4f
+            path.reset()
+            path.moveTo(-25f, -123f)
+            path.quadTo(-19f, -131f, -13f, -123f)
+            c.drawPath(path, stroke)
+            path.reset()
+            path.moveTo(13f, -123f)
+            path.quadTo(19f, -131f, 25f, -123f)
+            c.drawPath(path, stroke)
+        } else if (blink > 0.5f) {
+            stroke.color = 0xFFFFFFFF.toInt()
+            stroke.strokeWidth = 3.2f
+            c.drawLine(-24f, -126f, -14f, -126f, stroke)
+            c.drawLine(14f, -126f, 24f, -126f, stroke)
+        } else {
+            fill.color = 0xFFFFFFFF.toInt()
+            c.drawCircle(-19f, -126f, 5.2f, fill)
+            c.drawCircle(19f, -126f, 5.2f, fill)
+            fill.color = 0xFF1F1E24.toInt()
+            c.drawCircle(-19f, -126f, 2.8f, fill)
+            c.drawCircle(19f, -126f, 2.8f, fill)
+            fill.color = 0xFFFFFFFF.toInt()
+            c.drawCircle(-20.2f, -127.4f, 1.3f, fill)
+            c.drawCircle(17.8f, -127.4f, 1.3f, fill)
+        }
+        // 鼻子
+        fill.color = black
+        oval.set(-7f, -110f, 7f, -100f)
+        c.drawOval(oval, fill)
+        // 嘴
+        stroke.color = 0xFF4A4348.toInt()
+        stroke.strokeWidth = 2.4f
+        path.reset()
+        path.moveTo(0f, -101f)
+        path.quadTo(-4f, -93f, -11f, -97f)
+        c.drawPath(path, stroke)
+        path.reset()
+        path.moveTo(0f, -101f)
+        path.quadTo(4f, -93f, 11f, -97f)
+        c.drawPath(path, stroke)
+        // 腮红
+        fill.color = 0x55FF9FB0
+        c.drawCircle(-34f, -106f, 7f, fill)
+        c.drawCircle(34f, -106f, 7f, fill)
     }
 
     // ---------------- 数学与动画辅助 ----------------

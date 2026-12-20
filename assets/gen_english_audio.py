@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-英语大类音频生成脚本（第一关 apple）。
+英语大类音频生成脚本（21 关：水果 6 + 颜色 7 + 彩虹 1 + 动物 7）。
 
 音色约定（外部 TTS VoiceType）：
   英语老师 / 露西（Lucy）：403006  YunMia（超自然 2.0 · 美音女助手）
@@ -49,7 +49,129 @@ LINES = [
     ("en_fb_wrong", "答错了，没关系，我们再来一次。", VOICE_ZH, 1, 0, None, "答错反馈"),
     ("en_fb_retry", "再来一次吧，你可以的。", VOICE_ZH, 1, 0, None, "再来一次反馈"),
     ("en_fb_next", "真棒，我们进入下一关。", VOICE_ZH, 1, 0, None, "下一关反馈"),
+
+    # ---- 第 2 关 banana（l2） ----
+    ("en_word_banana", "Banana.", VOICE_EN_TEACHER, 2, -1, None, "老师范读单词"),
+    ("zh_word_banana", "香蕉。", VOICE_ZH, 1, -1, "story", "单词中文翻译"),
+    ("en_l2_title", "The Banana Tree.", VOICE_EN_TITLE, 2, -1, None, "短剧英文标题"),
+    ("en_l2_01", "This is a banana.", VOICE_EN_LUCY, 2, -1, None, "露西：这是一根香蕉"),
+    ("zh_l2_01", "这是一根香蕉。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_l2_02", "Yum! I am eating a banana.", VOICE_EN_LUCY, 2, -1, None, "露西：我在吃香蕉"),
+    ("zh_l2_02", "嗯，真好吃！我在吃一根香蕉。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_l2_03", "I like bananas.", VOICE_EN_LUCY, 2, -1, None, "露西：我喜欢香蕉"),
+    ("zh_l2_03", "我喜欢香蕉。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_quiz_banana", "香蕉用英语怎么读呢？", VOICE_ZH, 1, -1, None, "闯关提问（用中文含义问英文）"),
+
+    # ---- 第 3 关 orange（l3） ----
+    ("en_word_orange", "Orange.", VOICE_EN_TEACHER, 2, -1, None, "老师范读单词"),
+    ("zh_word_orange", "橙子。", VOICE_ZH, 1, -1, "story", "单词中文翻译"),
+    ("en_l3_title", "The Orange Tree.", VOICE_EN_TITLE, 2, -1, None, "短剧英文标题"),
+    ("en_l3_01", "This is an orange.", VOICE_EN_LUCY, 2, -1, None, "露西：这是一个橙子"),
+    ("zh_l3_01", "这是一个橙子。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_l3_02", "Yum! I am eating an orange.", VOICE_EN_LUCY, 2, -1, None, "露西：我在吃橙子"),
+    ("zh_l3_02", "嗯，真好吃！我在吃一个橙子。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_l3_03", "I like oranges.", VOICE_EN_LUCY, 2, -1, None, "露西：我喜欢橙子"),
+    ("zh_l3_03", "我喜欢橙子。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_quiz_orange", "橙子用英语怎么读呢？", VOICE_ZH, 1, -1, None, "闯关提问（用中文含义问英文）"),
+
+    # ---- 第 4 关 pear（l4） ----
+    # 注："Pear." 单独成句会被 TTS 读成拼读且带长停顿（5s+），改读 "A pear." 自然清晰
+    ("en_word_pear", "A pear.", VOICE_EN_TEACHER, 2, -1, None, "老师范读单词"),
+    ("zh_word_pear", "梨。", VOICE_ZH, 1, -1, "story", "单词中文翻译"),
+    ("en_l4_title", "The Pear Tree.", VOICE_EN_TITLE, 2, -1, None, "短剧英文标题"),
+    ("en_l4_01", "This is a pear.", VOICE_EN_LUCY, 2, -1, None, "露西：这是一个梨"),
+    ("zh_l4_01", "这是一个梨。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_l4_02", "Yum! I am eating a pear.", VOICE_EN_LUCY, 2, -1, None, "露西：我在吃梨"),
+    ("zh_l4_02", "嗯，真好吃！我在吃一个梨。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_l4_03", "I like pears.", VOICE_EN_LUCY, 2, -1, None, "露西：我喜欢梨"),
+    ("zh_l4_03", "我喜欢梨。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_quiz_pear", "梨用英语怎么读呢？", VOICE_ZH, 1, -1, None, "闯关提问（用中文含义问英文）"),
+
+    # ---- 第 5 关 grape（l5） ----
+    ("en_word_grape", "Grape.", VOICE_EN_TEACHER, 2, -1, None, "老师范读单词"),
+    ("zh_word_grape", "葡萄。", VOICE_ZH, 1, -1, "story", "单词中文翻译"),
+    ("en_l5_title", "The Grape Vine.", VOICE_EN_TITLE, 2, -1, None, "短剧英文标题"),
+    ("en_l5_01", "This is a grape.", VOICE_EN_LUCY, 2, -1, None, "露西：这是一颗葡萄"),
+    ("zh_l5_01", "这是一颗葡萄。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_l5_02", "Yum! I am eating grapes.", VOICE_EN_LUCY, 2, -1, None, "露西：我在吃葡萄"),
+    ("zh_l5_02", "嗯，真好吃！我在吃葡萄。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_l5_03", "I like grapes.", VOICE_EN_LUCY, 2, -1, None, "露西：我喜欢葡萄"),
+    ("zh_l5_03", "我喜欢葡萄。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_quiz_grape", "葡萄用英语怎么读呢？", VOICE_ZH, 1, -1, None, "闯关提问（用中文含义问英文）"),
+
+    # ---- 第 6 关 peach（l6） ----
+    ("en_word_peach", "Peach.", VOICE_EN_TEACHER, 2, -1, None, "老师范读单词"),
+    ("zh_word_peach", "桃子。", VOICE_ZH, 1, -1, "story", "单词中文翻译"),
+    ("en_l6_title", "The Peach Tree.", VOICE_EN_TITLE, 2, -1, None, "短剧英文标题"),
+    ("en_l6_01", "This is a peach.", VOICE_EN_LUCY, 2, -1, None, "露西：这是一个桃子"),
+    ("zh_l6_01", "这是一个桃子。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_l6_02", "Yum! I am eating a peach.", VOICE_EN_LUCY, 2, -1, None, "露西：我在吃桃子"),
+    ("zh_l6_02", "嗯，真好吃！我在吃一个桃子。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_l6_03", "I like peaches.", VOICE_EN_LUCY, 2, -1, None, "露西：我喜欢桃子"),
+    ("zh_l6_03", "我喜欢桃子。", VOICE_ZH, 1, -1, "story", "旁白翻译"),
+    ("en_quiz_peach", "桃子用英语怎么读呢？", VOICE_ZH, 1, -1, None, "闯关提问（用中文含义问英文）"),
 ]
+
+# ---- 第 7~21 关（颜色 / 彩虹 / 动物）----
+# (关号 n, id, 英文单词朗读, 中文单词朗读, 标题英文, 标题中文, 三句 (en, zh) 列表, 闯关提问中文)
+NEW_LESSONS = [
+    (7, "red", "Red.", "红色。", "Red Balloons.", "红气球",
+     [("This is red.", "这是红色。"), ("The balloon is red.", "气球是红色的。"), ("I like red.", "我喜欢红色。")],
+     "红色用英语怎么读呢？"),
+    (8, "yellow", "Yellow.", "黄色。", "Yellow Balloons.", "黄气球",
+     [("This is yellow.", "这是黄色。"), ("The balloon is yellow.", "气球是黄色的。"), ("I like yellow.", "我喜欢黄色。")],
+     "黄色用英语怎么读呢？"),
+    (9, "blue", "Blue!", "蓝色。", "Blue Balloons.", "蓝气球",
+     [("This is blue.", "这是蓝色。"), ("The balloon is blue.", "气球是蓝色的。"), ("I like blue!", "我喜欢蓝色。")],
+     "蓝色用英语怎么读呢？"),
+    (10, "green", "Green.", "绿色。", "Green Balloons.", "绿气球",
+     [("This is green.", "这是绿色。"), ("The balloon is green.", "气球是绿色的。"), ("I like green.", "我喜欢绿色。")],
+     "绿色用英语怎么读呢？"),
+    (11, "pink", "Pink.", "粉色。", "Pink Balloons.", "粉气球",
+     [("This is pink.", "这是粉色。"), ("The balloon is pink.", "气球是粉色的。"), ("I like pink.", "我喜欢粉色。")],
+     "粉色用英语怎么读呢？"),
+    (12, "purple", "Purple.", "紫色。", "Purple Balloons.", "紫气球",
+     [("This is purple.", "这是紫色。"), ("The balloon is purple.", "气球是紫色的。"), ("I like purple.", "我喜欢紫色。")],
+     "紫色用英语怎么读呢？"),
+    (13, "white", "White.", "白色。", "White Balloons.", "白气球",
+     [("This is white.", "这是白色。"), ("The balloon is white.", "气球是白色的。"), ("I like white.", "我喜欢白色。")],
+     "白色用英语怎么读呢？"),
+    (14, "rainbow", "Rainbow!", "彩虹。", "The Rainbow.", "彩虹",
+     [("Look! A rainbow!", "看！一道彩虹！"), ("It has many colors.", "它有很多种颜色。"), ("I love the rainbow.", "我爱彩虹。")],
+     "彩虹用英语怎么读呢？"),
+    (15, "cat", "Cat.", "猫。", "The Little Cat.", "小猫",
+     [("This is a cat.", "这是一只猫。"), ("The cat says meow.", "小猫喵喵叫。"), ("I like cats.", "我喜欢猫。")],
+     "猫用英语怎么读呢？"),
+    (16, "dog", "Dog.", "狗。", "The Little Dog.", "小狗",
+     [("This is a dog.", "这是一只狗。"), ("The dog says woof.", "小狗汪汪叫。"), ("I like dogs.", "我喜欢狗。")],
+     "狗用英语怎么读呢？"),
+    (17, "bird", "Bird.", "鸟。", "The Little Bird.", "小鸟",
+     [("This is a bird.", "这是一只鸟。"), ("The bird can fly.", "小鸟会飞。"), ("I like birds.", "我喜欢鸟。")],
+     "鸟用英语怎么读呢？"),
+    (18, "fish", "Fish.", "鱼。", "The Little Fish.", "小鱼",
+     [("This is a fish.", "这是一条鱼。"), ("The fish can swim.", "小鱼会游。"), ("I like fish.", "我喜欢鱼。")],
+     "鱼用英语怎么读呢？"),
+    (19, "duck", "Duck.", "鸭子。", "The Little Duck.", "小鸭",
+     [("This is a duck.", "这是一只鸭子。"), ("The duck says quack.", "鸭子嘎嘎叫。"), ("I like ducks.", "我喜欢鸭子。")],
+     "鸭子用英语怎么读呢？"),
+    (20, "rabbit", "Rabbit.", "兔子。", "The Little Rabbit.", "小兔",
+     [("This is a rabbit.", "这是一只兔子。"), ("The rabbit can hop.", "兔子会蹦蹦跳。"), ("I like rabbits.", "我喜欢兔子。")],
+     "兔子用英语怎么读呢？"),
+    (21, "panda", "Panda.", "熊猫。", "The Little Panda.", "熊猫",
+     [("This is a panda.", "这是一只熊猫。"), ("The panda eats bamboo.", "熊猫爱吃竹子。"), ("I like pandas.", "我喜欢熊猫。")],
+     "熊猫用英语怎么读呢？"),
+]
+
+for n, lid, w_en, w_zh, title_en, title_zh, lines, quiz in NEW_LESSONS:
+    LINES += [
+        ("en_word_%s" % lid, w_en, VOICE_EN_TEACHER, 2, -1, None, "老师范读单词"),
+        ("zh_word_%s" % lid, w_zh, VOICE_ZH, 1, -1, "story", "单词中文翻译"),
+        ("en_l%d_title" % n, title_en, VOICE_EN_TITLE, 2, -1, None, "短剧英文标题"),
+    ]
+    for k, (en, zh) in enumerate(lines, 1):
+        LINES.append(("en_l%d_%02d" % (n, k), en, VOICE_EN_LUCY, 2, -1, None, "露西台词 %d" % k))
+        LINES.append(("zh_l%d_%02d" % (n, k), zh, VOICE_ZH, 1, -1, "story", "旁白翻译 %d" % k))
+    LINES.append(("en_quiz_%s" % lid, quiz, VOICE_ZH, 1, -1, None, "闯关提问（用中文含义问英文）"))
 
 TRIM_FILTER = (
     "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-45dB:detection=peak,"

@@ -393,7 +393,7 @@ class EnglishLessonActivity : Activity() {
         learnBar.visibility = View.VISIBLE
         quizBar.visibility = View.GONE
         quizDramaBar.visibility = View.GONE
-        stageView.showWord(showZh = true, quiz = false)
+        stageView.showWord(lesson.word, lesson.translation, lesson.art, showZh = true, quiz = false)
         setBubble("今日单词", lesson.word, lesson.translation, Tones.indigo)
         pet.play(PetView.Action.TALK, 6000L)
         audioSfx.play("en_sfx_chime")
@@ -480,11 +480,11 @@ class EnglishLessonActivity : Activity() {
         quizBar.visibility = View.VISIBLE
         quizDramaBar.visibility = View.GONE
         btnQuizNext.text = "下一句"
-        stageView.showWord(showZh = false, quiz = true)
+        stageView.showWord(lesson.word, lesson.translation, lesson.art, showZh = false, quiz = true)
         setBubble("老师提问", "What's this in English?", "${lesson.translation}用英语怎么读呢？", Tones.indigo)
         pet.play(PetView.Action.TALK, 3800L)
         audioSfx.play("en_sfx_chime")
-        after(tk, 420) { audioVoice.play("en_quiz_prompt") }
+        after(tk, 420) { audioVoice.play(lesson.quizPromptAudio) }
         btnCorrect.post { btnCorrect.requestFocus() }
     }
 
@@ -555,14 +555,14 @@ class EnglishLessonActivity : Activity() {
         val tk = ++stageToken
         audioVoice.stop()
         audioSfx.stop()
-        stageView.showWord(showZh = false, quiz = true)
+        stageView.showWord(lesson.word, lesson.translation, lesson.art, showZh = false, quiz = true)
         setBubble("老师提问", "What's this in English?", "${lesson.translation}用英语怎么读呢？", Tones.indigo)
         pet.play(PetView.Action.RETRY, 2400L)
         playEffect("retry")
         audioVoice.play("en_fb_retry") {
             if (tk != stageToken) return@play
             after(tk, 180) {
-                if (tk == stageToken) audioVoice.play("en_quiz_prompt")
+                if (tk == stageToken) audioVoice.play(lesson.quizPromptAudio)
             }
         }
         btnCorrect.post { btnCorrect.requestFocus() }
@@ -742,8 +742,14 @@ class EnglishLessonActivity : Activity() {
         after(tk, 2250) { setBubble("Lucy", l1.en, l1.zh, Tones.indigo, zhAlpha = dimZh) }
         // 台词 2（苹果掉落、露西接住咬一口）
         after(tk, 6650) { setBubble("Lucy", l2.en, l2.zh, Tones.rose, zhAlpha = dimZh) }
-        after(tk, 7350) { audioSfx.play("en_sfx_thud") }
-        after(tk, 7750) { audioSfx.play("en_sfx_crunch") }
+        if (lesson.art.isFruit) {
+            // 水果关：苹果/水果掉落与咬一口音效
+            after(tk, 7350) { audioSfx.play("en_sfx_thud") }
+            after(tk, 7750) { audioSfx.play("en_sfx_crunch") }
+        } else {
+            // 颜色 / 彩虹 / 动物：主体反应时的轻铃音
+            after(tk, 6720) { if (tk == stageToken) audioSfx.play("en_sfx_chime") }
+        }
         // 台词 3
         after(tk, 16650) { setBubble("Lucy", l3.en, l3.zh, Tones.indigo, zhAlpha = dimZh) }
         // 收尾回扣单词
@@ -812,7 +818,7 @@ class EnglishLessonActivity : Activity() {
                 setMode(keepMode, if (keepMode == MODE_QUIZ) btnCorrect else btnLearnNext, force = true)
             } else {
                 advancing = false
-                setBubble("全部完成", lesson.word, "这一关完成啦！更多英语关卡正在准备中。", Tones.jade)
+                setBubble("全部完成", lesson.word, "这一关完成啦！按「回首页」可以选其他关卡。", Tones.jade)
                 audioSfx.play("en_sfx_chime")
                 pet.play(PetView.Action.CORRECT, 2600L)
                 if (keepMode == MODE_QUIZ) {
