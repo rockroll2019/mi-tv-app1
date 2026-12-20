@@ -605,7 +605,7 @@ class EnglishHomeActivity : Activity() {
             isClickable = true
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(0, dp(136), 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(116), 1f).apply {
                 setMargins(dp(4), 0, dp(4), 0)
             }
             setPadding(dp(9), dp(8), dp(9), dp(8))
