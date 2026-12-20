@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-英语大类音频生成脚本（21 关：水果 6 + 颜色 7 + 彩虹 1 + 动物 7）。
+英语大类音频生成脚本（100 关：水果 6 + 颜色 9 + 彩虹 1 + 动物 7 + 第 22~100 关扩展）。
+扩展关卡的文案来自 assets/english_lessons_ext.py（与 gen_lesson_seeds.py 同一数据源）。
 
 音色约定（外部 TTS VoiceType）：
   英语老师 / 露西（Lucy）：403006  YunMia（超自然 2.0 · 美音女助手）
@@ -173,6 +174,28 @@ for n, lid, w_en, w_zh, title_en, title_zh, lines, quiz in NEW_LESSONS:
         LINES.append(("zh_l%d_%02d" % (n, k), zh, VOICE_ZH, 1, -1, "story", "旁白翻译 %d" % k))
     LINES.append(("en_quiz_%s" % lid, quiz, VOICE_ZH, 1, -1, None, "闯关提问（用中文含义问英文）"))
 
+# ---- 第 22~100 关（扩展数据源：assets/english_lessons_ext.py）----
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from english_lessons_ext import EXT_LESSONS
+
+for L in EXT_LESSONS:
+    n = L["n"]
+    lid = L["id"]
+    title_en = L["title_en"]
+    if title_en[-1] not in ".!?":
+        title_en += "."
+    LINES += [
+        ("en_word_%s" % lid, L["word_en"], VOICE_EN_TEACHER, 2, -1, None, "老师范读单词"),
+        ("zh_word_%s" % lid, L["zh"] + "。", VOICE_ZH, 1, -1, "story", "单词中文翻译"),
+        ("en_l%d_title" % n, title_en, VOICE_EN_TITLE, 2, -1, None, "短剧英文标题"),
+    ]
+    for k, (en, zh) in enumerate(L["lines"], 1):
+        LINES.append(("en_l%d_%02d" % (n, k), en, VOICE_EN_LUCY, 2, -1, None, "露西台词 %d" % k))
+        LINES.append(("zh_l%d_%02d" % (n, k), zh, VOICE_ZH, 1, -1, "story", "旁白翻译 %d" % k))
+    LINES.append(("en_quiz_%s" % lid, L["quiz"], VOICE_ZH, 1, -1, None, "闯关提问（用中文含义问英文）"))
+
 TRIM_FILTER = (
     "silenceremove=start_periods=1:start_duration=0.05:start_threshold=-45dB:detection=peak,"
     "areverse,"
@@ -309,19 +332,29 @@ def main():
         print("找不到外部 TTS 脚本:", TTS)
         sys.exit(1)
     force = "--force" in sys.argv
-    ok = True
+    workers = 1
+    if "--workers" in sys.argv:
+        workers = max(1, int(sys.argv[sys.argv.index("--workers") + 1]))
+    todo = []
     for item in LINES:
         name = item[0]
         dst = os.path.join(OUT, name + ".mp3")
         if not force and os.path.exists(dst) and os.path.getsize(dst) > 1500:
-            print("[跳过] %-16s 已存在 %.2fs" % (name, duration(dst)))
+            print("[跳过] %-16s 已存在 %.2fs" % (name, duration(dst)), flush=True)
             continue
-        if not synth_one(*item):
-            ok = False
+        todo.append(item)
+    print("待生成 %d 条，并行 %d" % (len(todo), workers), flush=True)
+    if workers <= 1:
+        results = [synth_one(*it) for it in todo]
+    else:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            results = list(ex.map(lambda it: synth_one(*it), todo))
+    ok = all(results) if results else True
     if force or not all(os.path.exists(os.path.join(OUT, n + ".mp3")) for n in
                         ["en_sfx_chime", "en_sfx_whoosh", "en_sfx_crunch", "en_sfx_thud"]):
         gen_sfx()
-    print("完成" if ok else "有失败项")
+    print("完成" if ok else "有失败项", flush=True)
     sys.exit(0 if ok else 1)
 
 

@@ -2263,10 +2263,12 @@ class EnglishStageView @JvmOverloads constructor(
         WordArt.PINK -> 0xFFF58CAB.toInt()
         WordArt.PURPLE -> 0xFF9B78DF.toInt()
         WordArt.WHITE -> 0xFFFDFAF3.toInt()
+        WordArt.BLACK -> 0xFF3A3A44.toInt()
+        WordArt.BROWN -> 0xFF9A6237.toInt()
         else -> 0
     }
 
-    private fun isColorArt(): Boolean = colorOf(art) != 0
+    private fun isColorArt(): Boolean = art.category == WordCategory.COLOR
 
     /** 颜色明暗调整（保持 alpha）：f<1 变深、f>1 变浅。 */
     private fun shade(color: Int, f: Float): Int {
@@ -2277,7 +2279,7 @@ class EnglishStageView @JvmOverloads constructor(
         return (a shl 24) or (r shl 16) or (g shl 8) or b
     }
 
-    /** 词卡右卡大图：按类型分派水果 / 颜料 / 彩虹 / 小动物（含落影）。 */
+    /** 词卡右卡大图：按类型分派水果 / 颜料 / 彩虹 / 数字 / 小动物 / 物体图标（含落影）。 */
     private fun drawWordIcon(c: Canvas, cx: Float, cy: Float, scale: Float, rotDeg: Float, wt: Float) {
         val r = 138f * scale
         val t = wt / 1000f
@@ -2303,29 +2305,88 @@ class EnglishStageView @JvmOverloads constructor(
                 c.drawOval(oval, fill)
                 drawRainbowIcon(c, cx, cy, r, t)
             }
-            art == WordArt.FISH -> {
-                fill.color = 0x337FC8F3
-                oval.set(cx - 92f, cy + 74f, cx + 92f, cy + 110f)
-                c.drawOval(oval, fill)
-                drawAnimal(c, cx, cy, r / 70f, art, t, 0f)
+            art.category == WordCategory.NUMBER -> drawNumberIcon(c, cx, cy, scale, rotDeg, wt)
+            art.category == WordCategory.ANIMAL -> {
+                when (art) {
+                    WordArt.FISH -> {
+                        fill.color = 0x337FC8F3
+                        oval.set(cx - 92f, cy + 74f, cx + 92f, cy + 110f)
+                        c.drawOval(oval, fill)
+                        drawAnimal(c, cx, cy, r / 70f, art, t, 0f)
+                    }
+                    WordArt.DUCK -> {
+                        val ay = cy + r * 0.56f
+                        fill.color = 0x337FC8F3
+                        oval.set(cx - 100f, ay - 10f, cx + 100f, ay + 22f)
+                        c.drawOval(oval, fill)
+                        drawAnimal(c, cx, ay, r / 106f, art, t, 0f)
+                    }
+                    else -> {
+                        // 陆地动物：脚底站在落影上方
+                        val feetY = cy + r * 1.02f + sin(t * 2f).toFloat() * 2.5f
+                        fill.color = 0x28A9763F
+                        oval.set(cx - 88f, feetY - 10f, cx + 88f, feetY + 18f)
+                        c.drawOval(oval, fill)
+                        val s = if (art == WordArt.BIRD) r / 128f else r / 126f
+                        drawAnimal(c, cx, feetY, s, art, t, 0f)
+                    }
+                }
             }
-            art == WordArt.DUCK -> {
-                val ay = cy + r * 0.56f
-                fill.color = 0x337FC8F3
-                oval.set(cx - 100f, ay - 10f, cx + 100f, ay + 22f)
-                c.drawOval(oval, fill)
-                drawAnimal(c, cx, ay, r / 106f, art, t, 0f)
-            }
-            else -> {
-                // 陆地动物：脚底站在落影上方
-                val feetY = cy + r * 1.02f + sin(t * 2f).toFloat() * 2.5f
-                fill.color = 0x28A9763F
-                oval.set(cx - 88f, feetY - 10f, cx + 88f, feetY + 18f)
-                c.drawOval(oval, fill)
-                val s = if (art == WordArt.BIRD) r / 128f else r / 126f
-                drawAnimal(c, cx, feetY, s, art, t, 0f)
+            else -> drawObjWordIcon(c, cx, cy, r, rotDeg, wt)
+        }
+    }
+
+    /** 词卡右卡：通用物体类图标（形状 / 家人 / 身体 / 食物 / 交通 / 学习 / 家居 / 自然 / 玩具）。 */
+    private fun drawObjWordIcon(c: Canvas, cx: Float, cy: Float, r: Float, rotDeg: Float, wt: Float) {
+        fill.color = 0x28A9763F
+        oval.set(cx - 96f, cy + r * 0.98f, cx + 96f, cy + r * 1.22f)
+        c.drawOval(oval, fill)
+        c.save()
+        c.translate(cx, cy + 4f)
+        c.rotate(rotDeg)
+        val s = r / 106f
+        c.scale(s, s)
+        WordGlyphs.draw(c, art, wt / 1000f, 0f)
+        c.restore()
+    }
+
+    /** 词卡右卡：数字关卡的大数字 + 下方 n 个小苹果（两行，每行最多 10 个）。 */
+    private fun drawNumberIcon(c: Canvas, cx: Float, cy: Float, scale: Float, rotDeg: Float, wt: Float) {
+        val n = art.numberValue ?: return
+        val t = wt / 1000f
+        fill.color = 0x66FFF3D6
+        c.drawCircle(cx, cy, 152f * scale, fill)
+        c.save()
+        c.translate(cx, cy)
+        c.rotate(rotDeg)
+        textPaint.color = 0xFF3F6BD8.toInt()
+        textPaint.textSize = 196f
+        c.drawText(n.toString(), 0f, 26f, textPaint)
+        val rows = if (n <= 10) 1 else 2
+        val ar = when {
+            n <= 5 -> 17f
+            n <= 8 -> 13f
+            n <= 10 -> 11.5f
+            else -> 11f
+        }
+        val sp = ar * 2.25f
+        val startY = if (rows == 1) 88f else 66f
+        var idx = 0
+        for (row in 0 until rows) {
+            val cnt = if (rows == 1) n else if (row == 0) (n + 1) / 2 else n - (n + 1) / 2
+            val rowW = (cnt - 1) * sp
+            for (col in 0 until cnt) {
+                val x = -rowW / 2f + col * sp
+                val y = startY + row * (ar * 2.35f)
+                drawApple(
+                    c, x, y, ar,
+                    rotDeg = sin(t * 2f + idx * 0.6f).toFloat() * 5f, bitten = false,
+                    leafSway = sin(t * 2.6f + idx).toFloat(), alpha = 255
+                )
+                idx++
             }
         }
+        c.restore()
     }
 
     /** 词卡：一大滴带高光的颜料（白色也靠外描边看清）。 */
@@ -2520,6 +2581,32 @@ class EnglishStageView @JvmOverloads constructor(
                 drawCloud(c, 1430f + sin(t * 0.14f + 1f).toFloat() * 14f, 210f, 0.85f)
                 drawCloud(c, 760f + sin(t * 0.17f).toFloat() * 12f, 190f, 0.7f)
             }
+            WordArt.BLACK -> {
+                // 夜空里闪烁的小星星
+                val sx = floatArrayOf(760f, 880f, 1000f, 1120f, 1240f, 1380f, 1480f)
+                val sy = floatArrayOf(150f, 220f, 130f, 240f, 150f, 210f, 140f)
+                for (i in 0 until sx.size) {
+                    val tw = 0.55f + 0.45f * sin(t * 2.6f + i * 1.3f).toFloat()
+                    drawSparkle(c, sx[i], sy[i], 10f + 4f * tw, (215f * tw).toInt(), 0xFFFFE9A8.toInt())
+                }
+            }
+            WordArt.BROWN -> {
+                // 草地上的小蘑菇
+                for (i in 0 until 4) {
+                    val mx = 770f + i * 150f
+                    val my = 500f + (i % 2) * 18f
+                    fill.color = 0xFFF4E3C8.toInt()
+                    rect.set(mx - 14f, my, mx + 14f, my + 48f)
+                    c.drawRoundRect(rect, 9f, 9f, fill)
+                    fill.color = 0xFF9A6237.toInt()
+                    oval.set(mx - 36f, my - 34f, mx + 36f, my + 16f)
+                    c.drawOval(oval, fill)
+                    fill.color = 0xFFF4E3C8.toInt()
+                    c.drawCircle(mx - 14f, my - 10f, 6f, fill)
+                    c.drawCircle(mx + 12f, my - 14f, 4.5f, fill)
+                }
+                drawButterfly(c, 1370f + cos(t * 1.0f).toFloat() * 36f, 230f, t, color)
+            }
             else -> {}
         }
         // 6.65~7.35s 轻弹一下，16.75s 后欢呼上浮
@@ -2609,12 +2696,121 @@ class EnglishStageView @JvmOverloads constructor(
     // ---------------- 动物：草地 / 池塘短剧 ----------------
 
     private fun drawSceneFeature(c: Canvas, t: Float) {
-        when {
-            isFruitArt() -> drawOrchardTree(c, t)
-            isColorArt() -> drawColorScene(c, t)
-            art == WordArt.RAINBOW -> drawRainbowScene(c, t)
-            else -> drawAnimalScene(c, t)
+        when (art.category) {
+            WordCategory.FRUIT -> drawOrchardTree(c, t)
+            WordCategory.COLOR -> drawColorScene(c, t)
+            WordCategory.RAINBOW -> drawRainbowScene(c, t)
+            WordCategory.ANIMAL -> drawAnimalScene(c, t)
+            WordCategory.NUMBER -> drawNumberScene(c, t)
+            else -> drawObjectScene(c, t)
         }
+    }
+
+    /** 数字关短剧：草地上按数量依次弹出 n 个苹果，顶部木牌显示数字。 */
+    private fun drawNumberScene(c: Canvas, t: Float) {
+        val n = art.numberValue ?: return
+        val cx = 1010f
+        val react = max(
+            smooth(t, 6.55f, 6.75f) * (1f - smooth(t, 7.45f, 7.8f)),
+            smooth(t, 16.72f, 16.9f) * (1f - smooth(t, 19.0f, 19.6f))
+        )
+        fill.color = 0x38FFFFFF
+        oval.set(cx - 320f, 60f, cx + 320f, 560f)
+        c.drawOval(oval, fill)
+        // 顶部数字木牌
+        val tagA = smooth(t, 0.25f, 0.65f)
+        if (tagA > 0.01f) {
+            c.save()
+            c.translate(cx, 110f)
+            val ts = 0.82f + 0.18f * easeOutBack(tagA)
+            c.scale(ts, ts)
+            fill.color = 0xFFB97B4C.toInt()
+            rect.set(-78f, -48f, 78f, 48f)
+            c.drawRoundRect(rect, 22f, 22f, fill)
+            fill.color = 0xFFFFF3DC.toInt()
+            rect.set(-70f, -40f, 70f, 40f)
+            c.drawRoundRect(rect, 17f, 17f, fill)
+            textPaint.color = 0xFF3F6BD8.toInt()
+            textPaint.textSize = 62f
+            c.drawText(n.toString(), 0f, 22f, textPaint)
+            c.restore()
+        }
+        val rows = if (n <= 10) 1 else 2
+        val colsMax = if (rows == 1) n else (n + 1) / 2
+        val sp = if (colsMax > 1) minOf(100f, 720f / (colsMax - 1)) else 0f
+        val ar = when {
+            n <= 5 -> 36f
+            n <= 10 -> 31f
+            else -> 27f
+        }
+        val startY = if (rows == 1) 366f else 302f
+        val rowGap = 112f
+        var idx = 0
+        for (row in 0 until rows) {
+            val cnt = if (rows == 1) n else if (row == 0) (n + 1) / 2 else n - (n + 1) / 2
+            val rowW = (cnt - 1) * sp
+            for (col in 0 until cnt) {
+                val i = idx
+                idx++
+                val popStart = 0.45f + i * 0.07f
+                val pop = smooth(t, popStart, popStart + 0.30f)
+                if (pop <= 0.01f) continue
+                val x = cx - rowW / 2f + col * sp
+                val bob = sin(t * 2.0f + i * 0.7f).toFloat() * 4.5f
+                var jump = 0f
+                val j1 = (t - 6.68f - (i % 6) * 0.03f) / 0.46f
+                if (j1 in 0f..1f) jump -= 26f * sin((j1 * PI).toFloat())
+                val j2 = (t - 16.82f - (i % 5) * 0.05f) / 0.44f
+                if (j2 in 0f..1f) jump -= 22f * sin((j2 * PI).toFloat())
+                val j3 = (t - 17.42f - (i % 4) * 0.04f) / 0.40f
+                if (j3 in 0f..1f) jump -= 16f * sin((j3 * PI).toFloat())
+                // 小落影（固定在草地上）
+                fill.color = withAlpha(0x1E2F6B3A, 56)
+                val sy = startY + row * rowGap + ar * 0.92f
+                oval.set(x - ar * 0.9f, sy - 5f, x + ar * 0.9f, sy + 9f)
+                c.drawOval(oval, fill)
+                val sc = 0.35f + 0.65f * easeOutBack(pop)
+                drawApple(
+                    c, x, startY + row * rowGap + bob + jump, ar * sc * (1f + 0.05f * react),
+                    rotDeg = sin(t * 1.8f + i * 0.6f).toFloat() * 5f, bitten = false,
+                    leafSway = sin(t * 2.2f + i).toFloat(), alpha = 255
+                )
+            }
+        }
+    }
+
+    /** 通用物体短剧：草地右侧的大图标（形状 / 家人 / 身体 / 食物 / 交通 / 学习 / 家居 / 自然 / 玩具）。 */
+    private fun drawObjectScene(c: Canvas, t: Float) {
+        val react = max(
+            smooth(t, 6.55f, 6.75f) * (1f - smooth(t, 7.45f, 7.8f)),
+            smooth(t, 16.72f, 16.9f) * (1f - smooth(t, 19.0f, 19.6f))
+        )
+        val cx = 952f
+        val baseY = 338f
+        val idle = sin(t * 1.7f).toFloat() * 6f
+        val u1 = (t - 6.70f) / 0.52f
+        val hop1 = if (u1 in 0f..1f) -32f * sin((u1 * PI).toFloat()) else 0f
+        val u2 = (t - 16.84f) / 0.46f
+        val hop2 = if (u2 in 0f..1f) -26f * sin((u2 * PI).toFloat()) else 0f
+        val u3 = (t - 17.42f) / 0.42f
+        val hop3 = if (u3 in 0f..1f) -18f * sin((u3 * PI).toFloat()) else 0f
+        val hop = hop1 + hop2 + hop3
+        // 落影
+        fill.color = withAlpha(0x1E2F6B3A, 76)
+        val shr = (1f + hop / 240f).coerceIn(0.72f, 1f)
+        oval.set(cx - 168f * shr, 536f, cx + 168f * shr, 576f)
+        c.drawOval(oval, fill)
+        // 柔光底
+        fill.color = 0x33FFFFFF
+        c.drawCircle(cx, baseY + 8f, 214f, fill)
+        // 主体图标
+        c.save()
+        c.translate(cx, baseY + idle + hop)
+        c.rotate(sin(t * 1.5f).toFloat() * 2.6f)
+        val sc = 2.35f * (1f + 0.05f * react)
+        c.scale(sc, sc)
+        WordGlyphs.draw(c, art, t, react)
+        c.restore()
     }
 
     private fun drawPond(c: Canvas, t: Float) {
@@ -2724,8 +2920,10 @@ class EnglishStageView @JvmOverloads constructor(
     private fun showFxCenter(): Pair<Float, Float> = when {
         isColorArt() -> 1010f to 262f
         art == WordArt.RAINBOW -> 1062f to 280f
-        art == WordArt.FISH || art == WordArt.DUCK -> 960f to 470f
-        else -> 952f to 430f
+        art.category == WordCategory.NUMBER -> 1010f to 330f
+        art.category == WordCategory.ANIMAL ->
+            if (art == WordArt.FISH || art == WordArt.DUCK) 960f to 470f else 952f to 430f
+        else -> 952f to 338f
     }
 
     private fun drawShowFx(c: Canvas, t: Float, rootX: Float, rootY: Float) {

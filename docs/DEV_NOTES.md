@@ -30,7 +30,7 @@
 | 卡片 | 状态 | 去向 |
 | --- | --- | --- |
 | 识字 | 已开放 | `LiteracyHomeActivity`（100 关） |
-| 英语 | 已开放（情景单词 · 磨耳朵） | `EnglishHomeActivity`（21 关：水果 6 / 颜色 7 / 彩虹 1 / 动物 7） |
+| 英语 | 已开放（情景单词 · 磨耳朵） | `EnglishHomeActivity`（100 关：水果 6 / 颜色 9 / 彩虹 1 / 动物 7 / 数字 20 / 形状 5 / 家人 7 / 身体 6 / 食物 10 / 交通 6 / 学习用品 6 / 家居 5 / 自然 7 / 玩具 5） |
 | 歌曲 | 敬请期待（占位，未实现） | — |
 | 设置 | 护眼亮度 | `SettingsActivity` |
 
@@ -47,7 +47,7 @@
   - 左侧 3D 小黑猫（`PetView`）随状态做表情动作：`IDLE / TALK / CORRECT / WRONG / RETRY / NEXT`。
 - **笔顺数据**：`HanziData` 读取 `assets/hanzi/index.json`（字→文件名）与各字 JSON（hanzi-writer-data 归一化到 0..1 米字格，原点左上）。
 
-### 2.3 英语大类（21 关：水果 6 / 颜色 7 / 彩虹 1 / 动物 7）
+### 2.3 英语大类（100 关：14 个类别，按单词类型定制三句句型）
 
 - **入口与首页（`EnglishHomeActivity`）**：主界面英语卡进入英语首页（不再直接进第一关）。
   - 顶栏「英语乐园 / 听单词 · 看短剧 · 磨耳朵」+ 星数；老师开场卡；当前进度快捷卡（未全通关显示「当前进度 / 第 N 关 · word / 按确定直接继续这一关」，全通关显示「全部通关 / 按确定复习上次停留关卡」，点击进入 `continueIndex()` 对应关卡）。
@@ -56,12 +56,37 @@
   - 学习进度条（`x / N 关`、已学会数）+ 「选择关卡」分页网格（每页 10 关，5 列 × 2 行；卡片：第 N 关、已学会/进行中/未开始、单词块、中文释义；聚焦整卡靛蓝实心、单词块白底）。底部翻页栏（`第 x / y 页`）。
   - 键位：↑ 进度快捷卡；模式/翻译卡 ↓ 进入当前页当前关卡；←/→ 在模式卡与翻译卡之间移动；翻页按钮 ↑ 回关卡网格。
 - **关卡页顶部**：模式切换卡（学习 / 闯关）右侧新增「翻译：开/关」按钮（`transToggle`），点击/确定切换，与首页读写同一 `en_translate`。
-- **数据**：`EnglishLessons.kt`
-  - `WordArt { APPLE, BANANA, ORANGE, PEAR, GRAPE, PEACH, RED, YELLOW, BLUE, GREEN, PINK, PURPLE, WHITE, RAINBOW, CAT, DOG, BIRD, FISH, DUCK, RABBIT, PANDA }`（决定词卡图、短剧场景与画法；`WordArt.isFruit` 区分水果类）
-  - `EnglishLesson(id, word, translation, art, wordAudioEn, wordAudioZh, titleEn, titleZh, titleAudio, quizPromptAudio, lines)`
-  - `EnglishLine(speaker, en, zh, enAudio, zhAudio)`
-  - 21 关全部用 `lesson(n, id, word, translation, art, titleEn, titleZh, l1, l2, l3)` 统一构造：第 `N` 关语音前缀 `en_lN_*` / `zh_lN_*`，单词音频 `en_word_<id>` / `zh_word_<id>`，提问音频第 1 关沿用 `en_quiz_prompt`、其余为 `en_quiz_<id>`（`<中文释义>用英语怎么读呢？`）。
+- **数据（单一数据源 + 生成）**：
+  - 第 1~21 关心智不变：`EnglishLessons.kt` 内 `listOf(lesson(...))`（水果 6 / 颜色 7 / 彩虹 1 / 动物 7），字段 `EnglishLesson(id, word, translation, art, wordAudioEn, wordAudioZh, titleEn, titleZh, titleAudio, quizPromptAudio, lines)`、`EnglishLine(speaker, en, zh, enAudio, zhAudio)`；`lesson()` 工厂中第 1 关提问音频沿用 `en_quiz_prompt`，其余为 `en_quiz_<id>`（`<中文释义>用英语怎么读呢？`）。
+  - **第 22~100 关的唯一数据源是 `assets/english_lessons_ext.py`**（79 条 `EXT_LESSONS`，构造函数 `L(n, lid, word, zh, art, title_en, title_zh, l1, l2, l3, quiz=None, word_en=None)`；`quiz` 默认 `"<zh>用英语怎么读呢？"`，`word_en` 默认 `"<Word>."`，个别单音节词用感叹号覆盖）。`python3 assets/gen_lesson_seeds.py` 读该文件生成 Kotlin `EnglishLessonSeed.kt`（`LessonSeed` + `EXT_LESSON_SEEDS`），`EnglishLessons.list = 21 关开关列表 + EXT_LESSON_SEEDS.map { lesson(...) }`。**改第 22~100 关的文案/单词/顺序只改 py 文件并重跑生成脚本**，不要手改 Kotlin 种子文件。
+  - `enum WordCategory { FRUIT, COLOR, RAINBOW, ANIMAL, NUMBER, SHAPE, FAMILY, BODY, FOOD, VEHICLE, SCHOOL, HOME, NATURE, TOY }`；`enum WordArt(val category: WordCategory)` 共 100 项（水果 6、颜色 9 含 `BLACK`/`BROWN`、`RAINBOW`、动物 7、数字 `ONE..TWENTY` 20、形状 `CIRCLE/SQUARE/TRIANGLE/STAR/HEART` 5、家人 `MOM/DAD/BROTHER/SISTER/BABY/GRANDMA/GRANDPA` 7、身体 `EYE/EAR/NOSE/MOUTH/HAND/FOOT` 6、食物 `BREAD/EGG/MILK/WATER/RICE/CAKE/COOKIE/CANDY/ICE_CREAM/JUICE` 10、交通 `CAR/BUS/BIKE/TRAIN/PLANE/BOAT` 6、学习用品 `BOOK/PEN/PENCIL/BAG/RULER/CRAYON` 6、家居 `CUP/SPOON/BED/DOOR/CLOCK` 5、自然 `SUN/MOON/CLOUD/RAIN/SNOW/TREE/FLOWER` 7、玩具 `BALL/KITE/BALLOON/DOLL/ROBOT` 5）。`WordArt.isFruit` 现为 `category == WordCategory.FRUIT`；`WordArt.numberValue: Int?` 给数字关取 1..20。
   - 单词选词原则：简单、常见、适合学龄前儿童（优先单音节 / 常用词）。
+
+| 关 | 类别 | 词 | 三句句型规则（每关按词义定制，不套模板） | 标题 / 中文 |
+| --- | --- | --- | --- | --- |
+| 1~6 | 水果 | apple / banana / orange / pear / grape / peach | `This is an <fruit>.` / 摘果吃果句（`Yum! I am eating an <fruit>.` 等） / `I like <fruits>.` | `<Fruit> Tree`（苹果树…葡萄藤）/ 见原表 |
+| 7~13 | 颜色 | red / yellow / blue / green / pink / purple / white | `This is <color>.` / `The balloon is <color>.` / `I like <color>.` | `<Color> Balloons / <色>气球` |
+| 14 | 彩虹 | rainbow | `Look! A rainbow!` / `It has many colors.` / `I love the rainbow.` | The Rainbow / 彩虹 |
+| 15~21 | 动物 | cat / dog / bird / fish / duck / rabbit / panda | `This is a <animal>.` / 动物特征句（`The cat says meow.` 等） / `I like <animals>.` | The Little <Animal> / 小<动物> |
+| 22~41 | 数字 | one ~ twenty | **苹果计数**：`I have <n> apple(s).` / `I see <n> apple(s).` 交互起句，第二句讲这些苹果的位置或状态（`One apple is red.` / `Two apples in my bag.` / `Three apples on the tree.` / `Seven apples look yummy.` / `Eight apples in a row.` / `Ten apples for my friends.` / `Fifteen apples in the box.` / `Sixteen apples grow on the tree.` / `Twenty apples fill the box.` …，20 关各不相同），第三句 `I can count to <n>.`（twenty 为 `I can count to twenty!`）。词卡/提问中文为「数字一…数字二十」，提问「数字五用英语怎么读呢？」 | One Apple / 一个苹果 … Twenty Apples / 二十个苹果 |
+| 42~43 | 颜色（补） | black / brown | `This is black.` / `The cat is black.` / `I like black.`（brown：`The bear is brown.`） | Black Balloons / 黑气球；Brown Balloons / 棕气球（词卡为颜料滴；短剧 BLACK 场景加夜空星光、BROWN 场景加草地蘑菇与蝴蝶） |
+| 44~48 | 形状 | circle / square / triangle / star / heart | `This is a <shape>.` / 形状特征句（`A circle is round.` / `A square has four sides.` / `A triangle has three sides.` / `The star shines at night.` / `A heart means I love you.`） / `I can draw a <shape>.` | The Little Circle/Square/Triangle/Star/Heart / 小圆形·小正方形·小三角形·小星星·小爱心 |
+| 49~55 | 家人 | mom / dad / brother / sister / baby / grandma / grandpa | `This is my <member>.`（baby 为 `This is a baby.`） / 陪伴动作句（`My mom gives me a hug.` / `My dad plays with me.` / `My brother reads with me.` / `My sister sings with me.` / `The baby smiles at me.` / `My grandma tells me stories.` / `My grandpa walks with me.`） / `I love my <member>.`（baby 为 `The baby is so cute.`） | My Mom/Dad/Brother/Sister/Grandma/Grandpa / 我的…；The Little Baby / 小宝宝 |
+| 56~61 | 身体 | eye / ear / nose / mouth / hand / foot | `This is an/a <part>.` / `I <see/hear/smell/eat/clap/walk> with my <parts>.` / 指令句（`Close your eyes!` / `Listen with your ears!` / `Touch your nose!` / `Open your mouth!` / `Wash your hands!` / `Touch your feet!`） | My Eyes/Ears/Nose/Mouth/Hands/Feet / 我的眼睛·耳朵·鼻子·嘴巴·小手·小脚 |
+| 62~71 | 食物 | bread / egg / milk / water / rice / cake / cookie / candy / ice cream / juice | `This is <food>.`（egg/ cake/ cookie 加 a，ice cream 不加） / 食用场景句（`I eat bread for breakfast.` / `I drink milk every day.` / `We eat cake on my birthday.` / `I drink orange juice.` …） / 评价句（`Milk makes me strong.` / `The cake is sweet.` / `Too much candy is not good.` …） | Yummy Bread / 香香的面包、The Little Egg / 小鸡蛋、A Glass of Milk / 一杯牛奶 等 |
+| 72~77 | 交通 | car / bus / bike / train / plane / boat | `This is a <vehicle>.` / 出行句（`The car goes fast.` / `I go to school by bus.` / `I ride my bike in the park.` / `The train goes choo choo.` / `The plane flies in the sky.` / `The boat sails on the water.`） / 补充句（`Let's go in the car!` / `The bus is big and yellow.` / `I like to ride the train.` / `Row row row your boat!` …） | The Little Car / 小汽车、The Big Bus / 大公交车、My Little Bike / 我的小自行车 等 |
+| 78~83 | 学习用品 | book / pen / pencil / bag / ruler / crayon | `This is a <item>.` / 用法句（`I read a book every day.` / `I write with a pen.` / `I draw with a pencil.` / `My bag is full of books.` / `I draw a line with a ruler.` / `I draw with crayons.`） / 评价或提醒句（`Books are fun.` / `Put the cap on the pen.` / `Crayons are colorful.` …） | My Little Book / 我的小书、My Pen / 我的钢笔、The Little Pencil / 小铅笔 等 |
+| 84~88 | 家居 | cup / spoon / bed / door / clock | `This is a <item>.` / 使用场景句（`I drink water with my cup.` / `I eat rice with a spoon.` / `I sleep in my bed at night.` / `Please open the door.` / `The clock says tick tock.`） / 指令/评价句（`Put the cup on the table.` / `Make your bed!` / `Close the door, please.` / `It is time to sleep.`） | My Little Cup / 我的小杯子、The Little Spoon / 小勺子、My Little Bed / 我的小床、The Little Door / 小门、The Little Clock / 小时钟 |
+| 89~95 | 自然 | sun / moon / cloud / rain / snow / tree / flower | 介绍句（`Look! The sun is up.` / `Look! The moon is up.` / `This is a cloud.` / `Look! It is raining.` / `This is snow.` / `This is a tree.` / `This is a flower.`） / 特征句（`The sun is bright and warm.` / `The moon shines at night.` / `The cloud is soft and white.` / `Snow is white and cold.` / `The flower smells sweet.` …） / 感受句（`I like the sun.` / `Good night, moon!` / `Let's build a snowman!` / `Birds sing in the tree.` / `I water the flowers.` …） | The Bright Sun / 明亮的太阳、The Little Moon / 小月亮、The White Cloud / 白云、Rain Rain / 下雨啦、White Snow / 白白的雪、The Big Tree / 大树、The Little Flower / 小花 |
+| 96~100 | 玩具 | ball / kite / balloon / doll / robot | `This is a <toy>.` / 玩耍句（`I play with my ball.` / `I fly a kite in the park.` / `I have a big red balloon.` / `I play with my doll.` / `The robot can walk and dance.`） / 感叹/指令句（`Throw the ball to me!` / `The kite flies high.` / `Balloons can fly up high.` / `I love my doll.` / `I like my robot.`） | Play with the Ball / 一起玩球、Fly a Kite / 放风筝、The Red Balloon / 红气球、My Little Doll / 我的洋娃娃、The Little Robot / 小机器人 |
+
+  - 参考 21 关通用句型（上面表格 1~21 行）：水果 `This is an apple.` / `Yum! I am eating an apple.` / `I like apples.`；颜色 `This is <color>.` / `The balloon is <color>.` / `I like <color>.`；彩虹 / 动物见原说明。
+  - **语法一致性**：数字 1 用单数 `apple` / `is`，≥2 用复数 `apples` / `are`；`quiz` 中文用「数字N」而非单字，避免「一用英语怎么读呢？」不自然。
+- **词卡与短剧图形**（`EnglishStageView` + `WordGlyphs.kt`）：
+  - `EnglishStageView.drawWordIcon` 分派：水果 `drawFruit`、颜色 `drawPaintBlob`、彩虹 `drawRainbowIcon`、**数字 `drawNumberIcon`**（浅黄圆底 r=152、蓝色大数字 196px + 下方 n 个小苹果：≤5 个 ar=17 单行 y=88；≤8 个 ar=13；≤10 个 ar=11.5；≥11 个 ar=11 分两行 y=66/行距 2.35ar）、其余类别 **`drawObjWordIcon`**（落影 + `WordGlyphs.draw` 以 `r/106` 缩放）；动物仍走原 `drawAnimal` 分支。
+  - **`WordGlyphs.kt`**（约 1650 行，`internal object WordGlyphs`）：新建统一矢量图标库，`draw(c, art, t, react)` 在中心原点 ±100 坐标系画约 60 个图标（形状、7 个人物 `person(style 0..5)`、五官手脚、食物、交通工具、文具、家居、自然、玩具）；含 `face` 表情（`react > 0.6` 笑眼弧线）与 `fill/stroke/textPaint/path/oval` 原语。
+  - **短剧场景**（`drawSceneFeature` 按 `art.category` 分派）：水果 → `drawOrchardTree`；颜色 → `drawColorScene`（BLACK 加夜空 7 颗星、BROWN 加草地蘑菇与蝴蝶）；彩虹 → `drawRainbowScene`；动物 → `drawAnimalScene`；**数字 → `drawNumberScene`**（中心白圆底、顶部木牌显示数字、苹果按 n 逐颗弹出并随 6.68/16.82/17.42s 三组跳跃；`showFxCenter` 为 (1010,330)）；其余类别 → **`drawObjectScene`**（中心 (952,338) 白圆底 + `WordGlyphs.draw` 2.35 倍缩放、idle 浮动与 6.70/16.84/17.42s 三次跳起；`showFxCenter` 为 (952,338)）。
+  - 非水果、非数字的新类别关卡短剧语音/时间轴完全复用 21 关时间表（2250/6650/16650 气泡，2350/4550/8300/12100/16750/19050/21200/22600 播报，6.72s `en_sfx_chime`）。
 
 | # | 单词 | 释义 | 标题 | 图画类型 / 短剧场景 |
 | --- | --- | --- | --- | --- |
@@ -92,11 +117,13 @@
   2. 朗读英文单词；**翻译开启**时再朗读中文翻译，**翻译关闭**时跳过中文朗读直接进倒计时（中文文字照常显示）；
   3. **3 秒**跟读倒计时环（`COUNTDOWN_MS = 3000`；气泡「跟我读 / 大声读一读，按确定键可以跳过」），期间按「确定」可跳过（`skipKeyConsumed` 连带吞掉抬起事件）；
   4. 词卡与图片缩放淡出并散成彩色粒子（消散转场）；
-  5. 约 24 秒情景短剧（21 关共用同一套角色动作关键帧，主体与场景按 `art` 分组变化）：
+  5. 约 24 秒情景短剧（100 关共用同一套角色动作关键帧，主体与场景按 `art.category` 分组变化）：
      - 水果：露西走进果园 → 指着挂在树上/架下的水果 → 水果掉落、接住咬一口 → 举着挥手；
      - 颜色：露西指向三个同色气球 → 6.65s 气球轻弹上浮 → 双手举起欢呼；
      - 彩虹：露西入场时彩虹从两端向中间画出（0.45~2.35s）→ 指着彩虹、挥手指向 → 双手欢呼；
      - 动物：草地（fish / duck 为池塘）小动物在右侧 → 露西指向 → 6.72s 动物跳一下 / 跃出水面 / 拍翅 → 16.88s 连跳、欢呼；
+     - 数字：中心白圆底 + 顶部木牌数字 → 苹果按 1..n 逐颗弹出 → 6.7 / 16.8 / 17.4s 苹果分组跳起 → 欢呼；
+     - 形状 / 家人 / 身体 / 食物 / 交通 / 学习用品 / 家居 / 自然 / 玩具：`drawObjectScene` 中心白圆底画 `WordGlyphs` 大图标（idle 浮动 + 6.70 / 16.84 / 17.42s 三次跳起），露西走展示模式手势；
      - 收尾统一回扣 `word / 释义`；
   6. 短剧语音用 `scheduleVoices` **严格排队**：到达最早开始时间且上一条播完才播下一条（根治抢读/重叠）。翻译开启：标题 + 每句英文 + 中文（中文以 0.32 alpha 占位，中文朗读开始时 `revealZhLine` 揭示）+ 收尾英/中单词；翻译关闭：只播英文（标题 / 三句英文 / 收尾英文单词），气泡中文完整显示（`dimZh = 1f`）；
   7. 非语音音效：水果关 7.35s `en_sfx_thud`、7.75s `en_sfx_crunch`；颜色 / 彩虹 / 动物关在 6.72s 播一声 `en_sfx_chime`（主体反应）——不要给非水果关播咬水果音效；
@@ -110,7 +137,7 @@
     - 动画在固定短剧时间点 **6.35s / 13.0s / 20.9s** 精确冻结（`EnglishStageView` 帧循环内按虚拟时钟判定 `pauseAtMs`，不受主线程消息延迟影响），底部提示改为「请引导孩子说出这句英语，再按「下一句」继续」；
     - 动画已定格且追问语音读完（`quizDramaFrozen && quizAskDone`）后才响应「下一句」（`quizDramaPaused`）；家长按「下一句」→ 恢复动画并进入下一段，共 4 段（三句台词 + 尾声）；
     - 尾声：只读 `lesson.wordAudioZh`（如 `zh_word_apple`），到达 `DRAMA_DURATION` 且读完 → 气泡「学会了 / word / 释义」，按钮变「下一关」；再按 → 下一关的提问（`index + 1 < list.size`）或最后一关「全部完成」态（提示「这一关已经完成啦，按「回首页」返回英语乐园」，焦点「回首页」）。
-  - 短剧时间轴（以第 1 关 `apple` 为例，`DRAMA_DURATION = 24150ms`；**21 关共用同一时间点**，只替换 `en_lN_* / zh_lN_*`、`en_word_* / zh_word_*` 语音与画面主体；水果关下表里的苹果掉落 / 接住 / 咬 / 咀嚼动作，在颜色 / 彩虹 / 动物关对应为 6.65s 主体反应（气球轻弹 / 彩虹呼吸 / 动物跳一下）与 7.35s 惊喜张嘴；16.75s 的举高改为双手举起欢呼；同一时间点由 `EnglishStageView` 视觉关键帧与 `EnglishLessonActivity` 排程共用）：
+  - 短剧时间轴（以第 1 关 `apple` 为例，`DRAMA_DURATION = 24150ms`；**所有关卡共用同一时间点**，只替换 `en_lN_* / zh_lN_*`、`en_word_* / zh_word_*` 语音与画面主体；水果关下表里的苹果掉落 / 接住 / 咬 / 咀嚼动作，在颜色 / 彩虹 / 动物关对应为 6.65s 主体反应（气球轻弹 / 彩虹呼吸 / 动物跳一下）与 7.35s 惊喜张嘴；16.75s 的举高改为双手举起欢呼；同一时间点由 `EnglishStageView` 视觉关键帧与 `EnglishLessonActivity` 排程共用）：
 
 | 时间 (ms) | 画面关键帧（EnglishStageView） | 学习模式气泡 / 音频（`startDrama`） |
 | --- | --- | --- |
@@ -170,6 +197,8 @@
 | 8. 英语 6 关水果 | 新增 5 关水果单词 `banana / orange / pear / grape / peach`（第 2~6 关，`FruitKind` 区分）；`EnglishStageView` 泛化为 6 种水果矢量绘制（苹果/香蕉/橙子/梨/葡萄/桃子）+ 三类果园场景（共用果树 / 香蕉树 / 葡萄架）+ 词卡单词与中文动态化；每关独立闯关中文提问音频；`gen_english_audio.py` 新增 50 条语音（共 65 条英语语音 + 4 音效）；修「Pear.」被读成拼读 5s+ 改读「A pear.」。 |
 | 9. 英语扩到 21 关 | 新增 15 关：颜色 7（`red / yellow / blue / green / pink / purple / white`）、彩虹（`rainbow`）、动物 7（`cat / dog / bird / fish / duck / rabbit / panda`）。`FruitKind` 更名 `WordArt`（21 个类型 + `isFruit` 扩展），`EnglishLessons.kt` 用 `lesson(n, …)` 统一构造 21 关；`EnglishStageView` 新增词卡图标（颜料滴 / 六色彩虹 / 7 种小动物）、颜色气球短剧、雨后彩虹短剧、动物草地与池塘（fish / duck）短剧，`drawLucy` 增加「展示模式」手势关键帧（指 → 张手 → 双手欢呼 → 挥手）；`gen_english_audio.py` 按表批量新增 150 条语音（共 215 条语音 + 4 音效，共 326 个 mp3）；修 `Blue. / Rainbow. / I like blue.` 被拖长 2~3.5s（改 `Blue! / Rainbow! / I like blue!`）。真机验收 15 关学习模式（词卡 + 短剧各关键时刻）、红色关闯关中文短剧三处定格与尾声、黄色关下一关衔接、末关全部完成文案；修英语首页布局：3 页分页栏出现后原间距在 1080p 下溢出、分页栏被裁到屏外（压缩顶部/模式/进度/卡片高度至 116dp，1080p 实测分页栏完整可见且可翻 3 页）。截图 v15。 |
 
+| 10. 英语扩到 100 关 | 新增 79 关：数字 20（`one..twenty`）、颜色补 2（black/brown）、形状 5、家人 7、身体 6、食物 10、交通 6、学习用品 6、家居 5、自然 7、玩具 5。**三句句型按类别/词义定制**（如 `five` → `I have five apples. / Five apples in my bag. / I can count to five.`），数据源为 `assets/english_lessons_ext.py` → `gen_lesson_seeds.py` 生成 `EnglishLessonSeed.kt`；`WordArt` 扩到 100 项并引入 `WordCategory` / `numberValue`；新建 `WordGlyphs.kt`（约 60 个矢量图标）；`EnglishStageView` 新增 `drawNumberIcon` / `drawNumberScene` / `drawObjectScene` 与 BLACK/BROWN 颜色场景；首页 100 关 10 页、进度条 100 段段距改 1dp；`gen_english_audio.py` 改为读取 `EXT_LESSONS` 并支持 `--workers`（共 1116 个 mp3：英语 1005 条语音 + 4 音效 + 识字 107）。真机验收：首页 0/100 与第 10/10 页、数字关 `one`/`five` 词卡与苹果计数短剧、闯关提问+中文短剧、第 100 关 robot 闯关全流程、各类别词卡图标抽查。截图 v16。 |
+
 ---
 
 ## 4. 工程结构
@@ -191,9 +220,11 @@
 | `AvatarView.kt` | 老师头像圆形视图（logo/顶栏） |
 | `DisplaySettings.kt` | 护眼亮度：prefs + 顶层遮罩 |
 | `SettingsActivity.kt` / `LevelSlider.kt` | 设置页与 10 档滑条 |
-| `EnglishLessons.kt` | 英语关卡数据模型（`WordArt`、`EnglishLesson`、`EnglishLine`）、`WordArt.isFruit` 扩展与 21 关列表（水果 6 / 颜色 7 / 彩虹 1 / 动物 7），统一 `lesson()` 工厂构造 |
-| `EnglishHomeActivity.kt` | 英语首页：老师开场卡、当前进度快捷卡、学习/闯关/中文翻译三张选择卡、进度与分页关卡网格、持久化 `en_home_mode` / `en_translate`、进入关卡传 `index/mode` |
-| `EnglishStageView.kt` | 英语舞台（约 3000+ 行）：词卡（动态单词/释义、按 `WordArt` 用 `drawWordIcon` 绘制右卡图：水果 `drawFruit` / 颜色颜料滴 `drawPaintBlob` / 彩虹 `drawRainbowIcon` / 动物 `drawAnimal`）、倒计时环、消散粒子、短剧按 `art` 分组（水果 `drawOrchardTree` + `drawDramaFx`；颜色 `drawColorScene` 气球三只+点缀；彩虹 `drawRainbowScene` 半圆生长+大云；动物 `drawAnimalScene` 池塘/草地 + `drawAnimal` 分派 cat/dog/bird/fish/duck/rabbit/panda；非水果特效 `drawShowFx`）；露西手臂 IK 肘部外弯（水果关咬苹果动作，非水果关展示手势：指→张手→双手举起→挥手）；**虚拟暂停时钟**（`pauseAnimation/resumeAnimation/dramaTimeMs`）与帧循环精确定格点（`setPausePoint` + `onPausePoint`） |
+| `EnglishLessons.kt` | 英语关卡数据模型（`WordCategory`、`WordArt(val category)` 100 项、`isFruit`、`numberValue`、`EnglishLesson`、`EnglishLine`）+ 前 21 关 `listOf(lesson(...))` + `EXT_LESSON_SEEDS.map { lesson(...) }` 拼成 100 关 |
+| `EnglishLessonSeed.kt` | **生成文件**（`gen_lesson_seeds.py` 产出）：`LessonSeed` + 第 22~100 关 `EXT_LESSON_SEEDS` 79 条；不要手改 |
+| `WordGlyphs.kt` | 新图标库（约 1650 行）：`WordGlyphs.draw(c, art, t, react)` 绘制形状/人物/五官/食物/交通/文具/家居/自然/玩具等约 60 个图标（原点中心 ±100 坐标系，`0x8…` 等大十六进制常量需 `.toInt()`） |
+| `EnglishHomeActivity.kt` | 英语首页：老师开场卡、当前进度快捷卡、学习/闯关/中文翻译三张选择卡、进度与分页关卡网格（100 关 → 10 页，每页 10 关）、持久化 `en_home_mode` / `en_translate`、进入关卡传 `index/mode`；进度条 ≥41 关时段间距改 1dp |
+| `EnglishStageView.kt` | 英语舞台（约 3800 行）：词卡 `drawWordIcon` 分派（水果 `drawFruit` / 颜色颜料滴 / 彩虹 / 动物 `drawAnimal` / 数字 `drawNumberIcon` / 其他 `drawObjWordIcon`→`WordGlyphs`）；短剧 `drawSceneFeature` 按 `WordCategory` 分派（果园 / 颜色气球（含 BLACK 星空、BROWN 蘑菇）/ 彩虹 / 动物 / 数字 `drawNumberScene` 苹果计数 / 其他 `drawObjectScene`）；露西手臂 IK + 展示模式手势；**虚拟暂停时钟**与帧循环精确定格点 |
 | `EnglishLessonActivity.kt` | 英语关卡页：学习/闯关双模式、顶部翻译开关、`scheduleVoices` 严格排队语音、闯关中文短剧四段与三处定格（`QUIZ_PAUSE_1/2/3`）、`quizAskDone` 门控的「下一句」、跳过键吞 UP、星星持久化、下一关/回首页 |
 
 ### 4.2 布局（`app/src/main/res/layout/`）
@@ -204,16 +235,18 @@
 
 - `app/src/main/res/drawable/`：`bg_canvas.webp`（宣纸底纹）、`teacher_avatar.webp`、`drawable-xhdpi/app_banner.png`（TV 横幅 640×360）、`mipmap-*/ic_launcher.png`（老师头像圆角方形图标）、`mipmap-*/ic_launcher_round.png` 等。
 - `app/src/main/assets/hanzi/`：`index.json` + 100 个笔顺 JSON（**入库**）。
-- `app/src/main/assets/audio/`：326 条 mp3（**不入库，脚本重建**，见 §5）：
+- `app/src/main/assets/audio/`：1116 条 mp3（**不入库，脚本重建**，见 §5）：
   - 识字：`learn_<name>.mp3` ×100、`intro_01/02`（小腿盘盘坐 / 开始学习识字）、`quiz_prompt`、`fb_correct/wrong/retry/next`（共 107 条）；
-  - 英语 21 关：每关 10 条语音（`en_word_<id>`、`zh_word_<id>`、`en_lN_title`、`en_lN_01..03`、`zh_lN_01..03`、提问音频；第 1 关为 `en_quiz_prompt`，其余为 `en_quiz_<id>`）共 210 条，加公共 `zh_ask_sentence`（「用英语怎么说呢？」）与 `en_fb_correct/wrong/retry/next` 共 215 条语音；`en_sfx_chime/whoosh/crunch/thud` 4 条程序化音效（英语音频文件共 219 个）。
+  - 英语 100 关：每关 10 条语音（`en_word_<id>`、`zh_word_<id>`、`en_lN_title`、`en_lN_01..03`、`zh_lN_01..03`、提问音频；第 1 关为 `en_quiz_prompt`，其余 2~100 关为 `en_quiz_<id>`）共 1000 条，加公共 `zh_ask_sentence`（「用英语怎么说呢？」）与 `en_fb_correct/wrong/retry/next` 共 1005 条语音；`en_sfx_chime/whoosh/crunch/thud` 4 条程序化音效（英语音频文件共 1009 个）。
 
 ### 4.4 生产脚本（`assets/`）
 
 | 脚本 | 作用 |
 | --- | --- |
 | `gen_learn_audio.py` | 解析 `Lessons.kt` 补齐/重生成汉字讲解音频（外部 TTS flash + `<TTS_VOICE>`，rate 0.92） |
-| `gen_english_audio.py` | 生成英语 21 关语音：215 条外部 TTS（每关 10 条 + 公共追问/反馈）+ 4 条程序化音效，ffmpeg 裁静音转 24kHz 单声道 48kbps；`--force` 重生成全部，否则跳过已存在；新关卡加在 `NEW_LESSONS` 列表 |
+| `gen_lesson_seeds.py` | 读取 `english_lessons_ext.py`，生成 `app/src/main/java/com/workbuddy/mitvlearn/EnglishLessonSeed.kt`（Kotlin 列表字面量，`WordArt.<ART>` 枚举名） |
+| `english_lessons_ext.py` | **第 22~100 关唯一数据源**：`EXT_LESSONS` 79 条（`L(...)` 构造；末尾断言 `len==79`、`n==22..100`、id 不重复） |
+| `gen_english_audio.py` | 生成英语 100 关语音：读取 `EXT_LESSONS` 追加 `LINES`（每关 10 条 + 公共追问/反馈）共 1005 条外部 TTS + 4 条程序化音效，ffmpeg 裁静音转 24kHz 单声道 48kbps；支持 `--workers N` 并发、`--force` 全量，否则跳过已存在；标题英文无标点自动补 `.`，中文词读 `zh + "。"` |
 | `hanzi/convert.py` | 把 `assets/hanzi/package/<汉字>.json`（hanzi-writer-data）转成归一化笔顺 JSON + `index.json` |
 | `gen_audio.sh` | 早期音频生成脚本（路径已过时，仅作历史参考；现行用 `gen_learn_audio.py`） |
 
@@ -223,8 +256,9 @@
 
 1. **音频不随仓库分发**，克隆后必须在本机重建，否则应用可运行但无声：
    ```bash
-   python3 assets/gen_learn_audio.py          # 补齐 100 条汉字讲解（依赖本机 $TTS_SCRIPT_DIR 及凭据）
-   python3 assets/gen_english_audio.py        # 生成英语 21 关 215 条语音 + 4 音效（依赖 外部 TTS 技能与 <TTS 凭据文件>）
+   python3 assets/gen_learn_audio.py                    # 补齐 100 条汉字讲解（依赖本机 $TTS_SCRIPT_DIR 及凭据）
+   python3 assets/gen_lesson_seeds.py                   # 改过 english_lessons_ext.py 后生成 EnglishLessonSeed.kt（不依赖网络）
+   python3 assets/gen_english_audio.py --workers 4      # 生成英语 100 关 1005 条语音 + 4 音效（依赖 外部 TTS 技能与 <TTS 凭据文件>）；已存在的会跳过
    ```
    - `intro_01/02`（识字开场「小腿盘盘坐」「开始学习识字」）用外部 TTS `<TTS_MODEL>` / `<TTS_VOICE>` 单独生成后覆盖 `assets/audio/intro_01.mp3`、`intro_02.mp3`；`gen_audio.sh` 里已同步文案仅作参考。
 2. **生成规则**：
@@ -244,7 +278,7 @@
 export JAVA_HOME=$PWD/tools/jdk/amazon-corretto-17.jdk/Contents/Home
 export ANDROID_HOME=$PWD/tools/sdk
 ./tools/gradle-7.5/bin/gradle assembleDebug --no-daemon -q
-# 产物：app/build/outputs/apk/debug/app-debug.apk（约 20MB，其中音频约 15MB）
+# 产物：app/build/outputs/apk/debug/app-debug.apk（约 30MB，其中音频约 25MB / 1116 个 mp3）
 
 # 2) adb 统一用函数包装（切忌把 "-s host:port" 存进 zsh 变量）
 A() { ./tools/platform-tools/adb -s <电视IP>:5555 "$@"; }
@@ -317,7 +351,9 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
 14. **多水果绘制与场景**（`EnglishStageView`）：`drawFruit` 按 `WordArt` 分派 `drawApple / drawBanana / drawOrange / drawPear / drawGrape / drawPeach`（统一参数 `rotDeg, bitten, leafSway, alpha, biteAngleDeg`）；咬口统一走 `drawBittenShape`（`tmpPath.set(shape)` + `op(bitePath, DIFFERENCE)`，咬口圆心 `0.54r` 沿 `biteAngleDeg`、半径 `0.40r`）。葡萄是一串 13 个圆的并集（`path.addCircle` 多次再差集，逐粒叠加高光）；香蕉是横向月牙（可 `rotDeg` 转成竖向挂果）。场景由 `drawOrchardTree` 分派：苹果/橙/梨/桃共用 `drawFruitTree`（树冠配色按 `art`，桃树加 `drawBlossom` 粉花），香蕉用 `drawBananaTree`（假茎 + `drawBananaLeaf` 大叶 + 香蕉串），葡萄用 `drawGrapeTrellis`（木柱横梁 + 藤叶团 + 垂挂葡萄串）。**所有水果关卡目标水果统一挂在 (842, 292)**，才能复用露西抬手关键帧、`6.65~7.35s` 掉落路径与 `7.35s` 接住位置——新水果不要改这个坐标；树上普通果沿用 `TREE_APPLES` 位置。
 15. **非水果关（颜色 / 彩虹 / 动物）分组与锚点**：`WordArt.isFruit` 是总开关——只有水果关走 `drawOrchardTree`、`drawDramaFx`、咬/咀嚼（`bitten`）、掉落/接住、`en_sfx_thud/crunch`；其余走 `drawColorScene`（三个同色气球，位置固定 `(842,310) r66 / (1172,310) r60 / (1010,246) r80`，6.65~7.35s 轻弹、16.75s 后上浮）、`drawRainbowScene`（半圆彩虹以 `(1062,444)` 为圆心 r336、带宽 30，外层先画、两朵大云 `(706,438)/(1418,432)` 后画盖住两端；`smooth(t,0.45,2.35)` 从两端同时向中间生长）、`drawAnimalScene`（`FISH/DUCK` 先画池塘 `drawPond` 中心 `(1024,520)`，鱼跃两段抛物、鸭浮水 bob；陆地动物在草地 `animalHop(t)` 于 6.72/16.88/17.42/21.40s 跳起。`drawAnimal` 以**身体中心**为锚点，脚底位置由调用方按 `ay` 计算，不能混用）。词卡右卡（中心 `(302, cy)`）统一由 `drawWordIcon(c, cx, cy, scale, rotDeg, wt)` 分派：水果 `drawFruit`、颜色 `drawPaintBlob`（WHITE 靠 `shade(color, 0.74f)` 深描边才看得见）、彩虹 `drawRainbowIcon`、鱼/鸭水面影、陆地动物脚底锚点 `feetY = cy + r*1.02`；`drawShowFx` 的中心 `showFxCenter()` 也按类型区分（颜色 `(1010,262)`、彩虹 `(1062,280)`、鱼鸭 `(960,470)`、其他 `(952,430)`）。露西在非水果关走「展示模式」关键帧（2.28s 指右 → 6.85~11.4s 张手并 8.55s 内收 → 16.75s 双手举起 → 21.45s 挥手），不绘制手持水果；非水果关在 6.72s 播 `en_sfx_chime`。新增 `WordArt` 分支时，`drawFruit` 与 `drawDramaFx` 的 `when` 有 `else` 兜底（默认苹果配色），但 `drawWordIcon`/`drawSceneFeature`/`drawAnimal` 等需显式补分支。
 16. **静态词卡/图标缩放的坐标换算**：`drawWordIcon` 里动物 `s = r/126`（鸟 `r/128`）、鱼/鸭带水面影分别按 `s = r/70`、`r/106`；改图标半径后要连拍确认不超出右卡边界。
-17. **英语首页高度（1080p / 540dp）**：20 关时出现 2 行卡片 + 分页栏，原间距合计约 606dp 会溢出屏幕（`pagerBar` 在 y≈1120px 被裁掉，翻页无法聚焦）。现紧凑后：顶部 8/40dp、hero 6/40、模式 6/46dp、进度 5/8、卡片 116dp（内容实测约 108dp）、分页栏 36dp+6，合计约 535dp 刚好放满；**再加高任何区块或改卡片高度/边距后，必须在真机确认分页栏仍在 1080px 内**（`uiautomator dump` 看 `pagerBar` bounds 底边 < 1080）。分页共 `ceil(21/10)=3` 页，末页 1 张卡左对齐、上一页可点、下一页置灰。
+17. **英语首页高度（1080p / 540dp）**：20 关时出现 2 行卡片 + 分页栏，原间距合计约 606dp 会溢出屏幕（`pagerBar` 在 y≈1120px 被裁掉，翻页无法聚焦）。现紧凑后：顶部 8/40dp、hero 6/40、模式 6/46dp、进度 5/8、卡片 116dp（内容实测约 108dp）、分页栏 36dp+6，合计约 535dp 刚好放满；**再加高任何区块或改卡片高度/边距后，必须在真机确认分页栏仍在 1080px 内**（`uiautomator dump` 看 `pagerBar` bounds 底边 < 1080）。100 关时分页共 `ceil(100/10)=10` 页，每页 2 行 ×5 张正好满页、无单卡页；进度条 100 段在 `EnglishHomeActivity.buildSegments()` 中 `list.size > 40` 时段间距改 `dp(1)`，否则 1080p 下总宽溢出。
+18. **数字关词卡/短剧**：词卡 `drawNumberIcon` 浅黄圆底 r=152，蓝色大数字 196px（基线 y+26）+ 下方小苹果；苹果半径随数量自适应（≤5→17、≤8→13、≤10→11.5、≥11→11，间距 2.25×半径，单行 y=88、双行 y=66 起行距 2.35×半径），改半径后要确认苹果不越出圆底（单行 10 个时半宽约 116 已接近 y=88 处圆弦半宽 124）。短剧 `drawNumberScene` 中心 cx=1010：白圆底 `(cx±320, 60..560)`、木牌数字在 (cx,110)，苹果 ≤10 单行 y=366、>10 两行 y=302 行距 112；`showFxCenter()` 为 (1010,330)。
+19. **通用物体关**：`drawObjectScene` 中心 (952,338)、`WordGlyphs.draw` 以 `scale = 2.35f*(1+0.05*react)` 绘制（图标坐标系 ±100），idle 浮动 1.7Hz ±6，跳跃窗口 6.70/16.84/17.42s；`drawObjWordIcon` 词卡以 `r/106` 缩放并加落影。`WordGlyphs.kt` 中 `0x8…/0x9…/0xA…/0xF…` 开头的 8 位十六进制颜色字面量在 Kotlin 中超出 Int，必须写 `.toInt()`；`Path`/`RectF` 覆写用 `oval.set(...)` 而非 `oval(...)`。
 
 ### 7.4 音频 / TTS
 
@@ -351,7 +387,8 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
    - duck：`word 0.86/1.03、title 1.37、01 1.20/1.78、02 2.16/1.63、03 1.73/1.61、quiz 2.38`
    - rabbit：`word 1.13/1.06、title 1.49、01 1.66/1.75、02 1.82/2.14、03 2.42/1.80、quiz 2.42`
    - panda：`word 1.13/1.18、title 1.34、01 1.90/1.70、02 2.23/2.04、03 1.99/1.73、quiz 2.66`
-9. **单音节词 TTS 坑**：`"Pear."` 单独成句会被外部 TTS 读成拼读并插入长停顿（生成 5.09s、内部多段静音）；`en_word_pear` 文案改为 `"A pear."` 后正常（1.27s）。同类：`"Blue."` 2.21s（内部 0.87s 静音）、`"Rainbow."` 2.74s、`"I like blue."` 3.53s → 改为 `"Blue!"` 0.91s、`"Rainbow!"` 1.34s、`"I like blue!"` 1.78s。**短词/单音节句一律用感叹号（或带冠词）**；新增音频后要听/看时长并扫 `silencedetect`（内部静音 >0.3s 即重做），异常长（>2.5s 的单音节词）就换读法。
+9. **单音节词 TTS 坑**：`"Pear."` 单独成句会被外部 TTS 读成拼读并插入长停顿（生成 5.09s、内部多段静音）；`en_word_pear` 文案改为 `"A pear."` 后正常（1.27s）。同类：`"Blue."` 2.21s（内部 0.87s 静音）、`"Rainbow."` 2.74s、`"I like blue."` 3.53s → 改为 `"Blue!"` 0.91s、`"Rainbow!"` 1.34s、`"I like blue!"` 1.78s。**短词/单音节句一律用感叹号（或带冠词）**；新增音频后要听/看时长并扫 `silencedetect`（内部静音 >0.3s 即重做），异常长（>2.5s 的单音节词）就换读法。100 关阶段同类问题：`Four. / Heart. / Train. / Moon. / Ear. / Candy.` 生成 2.0~2.8s 且内部插 0.7~1.05s 静音 → 数据文件用 `word_en` 覆盖为 `Four! / Heart! / Train! / Moon! / Ear! / Candy!` 后为 0.84/0.96/1.42/1.20/0.94/1.10s。`Look! The sun is up.` 等含感叹词的句子会在感叹号处自然停顿约 0.5s，属正常，不算故障。
+10. **新增 79 关实测时长**：`en_word/zh_word` 0.6~1.4s，标题 1.1~1.8s，三句英文 1.8~3.9s，三句中文 1.5~3.0s，提问 `en_quiz_<id>` 2.2~2.9s；最长为 `en_l37_02`（3.86s）等长数字句，仍能在严格排队下于 `DRAMA_DURATION=24150ms` 内播完（`en_l27_01 3.82s` 等顺延到 16.75s 段内一并确认过）。数字关中文词 `zh_word_one..twenty` 为「数字一…数字二十」（约 1.4~1.7s），与词卡/提问的「数字N」一致。
 
 ### 7.5 内容 / 文案
 
@@ -359,7 +396,7 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
 2. 气泡区中英同显：英文为主，中文先 0.32 alpha 占位，旁白朗读时揭示（`revealZhLine`）；**翻译关闭**时中文仍完整显示（`dimZh = 1f`），只是不朗读——显示文字给爷爷奶奶看懂，不朗读让孩子听纯英文。
 3. 闯关模式词卡一律不显示中文（「读给爸爸妈妈听」胶囊占位）；中文短剧阶段气泡可显示中文（引导家长提问）；闯关提问必须用孩子听得懂的中文含义发问（「苹果用英语怎么读呢？」而非「这个单词读什么」），答对后只朗读中文台词并逐句追问「用英语怎么说呢？」。
 4. 识字开场语音文案：`intro_01`「小腿盘盘坐」、`intro_02`「开始学习识字」（原为「小脚盘盘坐，开始学习识字」）。
-5. 新增英语关卡：往 `EnglishLessons.list` 追加（`id` 唯一），用 `lesson(...)` 工厂传（`n, id, word, translation, art, titleEn, titleZh, l1, l2, l3`）；`art` 决定词卡图与短剧场景——复用现有 `WordArt` 即可直接分组（水果走果园短剧，颜色 / 彩虹 / 动物走展示模式），新增 `WordArt` 需补 `EnglishStageView` 的 `drawFruit` 或 `drawAnimal`（`drawWordIcon`、`drawSceneFeature`、`drawShowFx` 的锚点/中心）、必要时 `isFruit`/`isColorArt` 分支；新水果统一挂 `(842, 292)` 才能复用掉落接住动作；备齐 `wordAudioEn/Zh`、`titleAudio`、`quizPromptAudio`、每句 `enAudio/zhAudio` 并在 `gen_english_audio.py` 的 `NEW_LESSONS` 追加生成（语音按关卡序号 `N` 命名 `en_lN_*` / `zh_lN_*`，只有第 1 关沿用历史名 `en_l1_*`、`en_quiz_prompt`）；每关保持 3 句结构即可复用现有时间表（`startDrama` 与 `runQuizDramaSegment` 只编排 `lines[0..2]`，句子数不同必须同步扩展时间表、`QUIZ_PAUSE_1/2/3` 与短剧关键帧）；首页进度与分页按 `EnglishLessons.list.size` 自动生成（每页 10 关），改关卡数后注意 `activity_english_home.xml` 的默认文案与第 3 页仅剩关卡时的焦点；标题英文与词卡英文会做长度适配，但中文胶囊太宽时需检查（`drawWordScene` 自动按文字宽度撑开）。
+5. 新增英语关卡：**第 22 关起一律改 `assets/english_lessons_ext.py` 的 `EXT_LESSONS`**（`L(n, id, word, zh, art, title_en, title_zh, l1, l2, l3, quiz=None, word_en=None)`；三句必须按单词类别/含义定制，不要复制上一关模板；`zh` 同时用于词卡胶囊、闯关提问与 `zh_word_<id>` 朗读；`word_en` 仅在 TTS 读法异常时覆盖）→ `python3 assets/gen_lesson_seeds.py` 重生成 `EnglishLessonSeed.kt` → `python3 assets/gen_english_audio.py --workers 4` 补音频（只生成缺失项；改过旧文案要先删对应 mp3）→ 重新编译。`art` 决定词卡图与短剧场景：水果/颜色/彩虹/动物走各自场景与句型；数字走 `drawNumberScene` 苹果计数；其余类别统一 `drawObjectScene` + `WordGlyphs`（新增 `WordArt` 需补 `WordGlyphs.draw` 分支，并在 `EnglishStageView` 的 `colorOf` / `drawColorScene` / 场景分支里确认归类）；新水果统一挂 `(842, 292)` 才能复用掉落接住动作；每关保持 3 句结构即可复用现有时间表（`startDrama` 与 `runQuizDramaSegment` 只编排 `lines[0..2]`，句子数不同必须同步扩展时间表、`QUIZ_PAUSE_1/2/3` 与短剧关键帧）；首页进度与分页按 `EnglishLessons.list.size` 自动生成（每页 10 关），改关卡数后注意 `activity_english_home.xml` 的默认文案（`0 / N 关`、`第 1 / M 页`）；标题英文与词卡英文会做长度适配，但中文胶囊太宽时需检查（`drawWordScene` 自动按文字宽度撑开）。
 6. 新增汉字关卡：`Lessons.kt` 追加（`audio` 唯一，读音重复时用后缀 2 如 `er2/shi2/tian2…`）；同步 `SceneView` 场景分支、重跑 `assets/hanzi/convert.py`、`gen_learn_audio.py` 补音频；检查 `HanziData` 笔画数与 JSON 一致。
 
 ### 7.6 Git / 仓库
@@ -406,4 +443,5 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
 | 12-20 00:52 | `193d97b` | docs | 新增开发记录与维护手册（本文档）；将 `app/src/main/assets/audio/` 加入 `.gitignore`，并用 `filter-branch` 从全部历史清除音频后首次推送远程（远程不含任何 mp3）。**注意：提交哈希已因重写历史变化，以 `git log` 为准。** |
 | 12-20 01:50 | `9bdc0ca` | feat | 英语大类体验完善（六项）：①英语首页 `EnglishHomeActivity` + 中文翻译开关（首页/关卡页，关闭只朗读英文、中文文字仍显示）；②跟读倒计时 6→3 秒；③短剧语音严格排队 `scheduleVoices` + `AudioManager` 先释放旧播放器再回调；④修复短剧天空闪烁（Paint alpha 调制 shader，设 shader 前重置白色）；⑤闯关提问改「苹果用英语怎么读呢？」，答对后改播中文短剧：只读中文、每句追问「用英语怎么说呢？」、在 6.35/13.0/20.9 秒帧循环精确定格等待「下一句」，去掉答对/答错按钮；⑥露西手臂肘部改外弯（IK 取外侧解）。另：识字开场语音改「小腿盘盘坐，开始学习识字」。注意：定格勿用 `postDelayed`（实测滞后 0.8~1.8s）。截图 v14。 |
 | 12-20 08:11 | `f4325b6` | feat | 英语扩到 21 关（新增 15 关）：水果 6 → 21 关 = 水果 6 + 颜色 7（red/yellow/blue/green/pink/purple/white）+ 彩虹 1（rainbow）+ 动物 7（cat/dog/bird/fish/duck/rabbit/panda），按「简单常见、适合学龄前」选词。`FruitKind` → `WordArt`（+ `isFruit`），`EnglishLesson.fruit` → `art`；`EnglishStageView` 新增颜色气球场景 / 彩虹生长场景 / 池塘与草地动物场景（7 种动物矢量自绘）、颜料滴与彩虹词卡图、露西展示模式手势、非水果关 `drawShowFx` 与 `en_sfx_chime`；`EnglishLessons` 用 `lesson()` 工厂；`gen_english_audio.py` 新增 `NEW_LESSONS` 生成 150 条语音（共 326 个 mp3；`Blue!` / `Rainbow!` / `I like blue!` 修正短词 TTS 拉长）。首页动态 3 页、默认文案 `0 / 21 关`、`第 1 / 3 页`。**待电视开机后真机验收 15 关画面/语音/闯关。** |
+| 12-20 11:50 | `PENDING` | feat | 英语扩到 100 关（新增 79 关）：数字 `one..twenty`（20 关苹果计数短剧：`I have/see <n> apples.` + 各关不同的位置/状态句 + `I can count to <n>.`，中文用「数字N」与「数字N用英语怎么读呢？」）、颜色补 `black/brown`、形状 5（circle/square/triangle/star/heart）、家人 7、身体 6、食物 10、交通 6、学习用品 6、家居 5、自然 7、玩具 5；每关三句均按单词类别与词义定制。数据源 `assets/english_lessons_ext.py` → `assets/gen_lesson_seeds.py` → `EnglishLessonSeed.kt`（79 条）；`WordCategory` + `WordArt(val category)` 100 项 + `numberValue`；新建 `WordGlyphs.kt`（约 60 个矢量图标，人物 7 种、形状、五官、食物、交通、文具、家居、自然、玩具）；`EnglishStageView` 新增数字词卡 `drawNumberIcon`、数字短剧 `drawNumberScene`、通用物体短剧 `drawObjectScene`、`drawObjWordIcon`、BLACK/BROWN 颜色场景与 `showFxCenter` 新锚点；英语首页 100 关 10 页、进度条 100 段段距 1dp、XML 默认文案改 `0 / 100 关`、`第 1 / 10 页`；`gen_english_audio.py` 读取 `EXT_LESSONS`、支持 `--workers`（英语 1005 条语音 + 4 音效，总 1116 个 mp3 约 25MB）；`Four!/Heart!/Train!/Moon!/Ear!/Candy!` 修正单音节 TTS 拉长。真机验收：首页 0/100 与第 10/10 页、one/five 词卡与苹果计数短剧、闯关提问「数字一用英语怎么读呢？」+中文短剧逐句定格、第 100 关 robot 闯关全流程、14 类词卡图标全量截图 + 短剧代表帧。截图 v16。 |
 | 12-20 08:52 | `2100148` | fix | 英语首页 21 关 3 页分页适配：压缩顶部/hero/模式/进度/标题/网格间距，关卡卡片 136→116dp，`pagerBar` 在 1080p 下完整可见（原溢出被裁）。真机验收 15 个新关学习模式词卡与短剧（颜色气球 / 彩虹 / 池塘与草地动物）、红色关闯关中文短剧 6.35/13.0/20.9s 三处定格与尾声、下一关衔接、末关全部完成文案与首页 3 页翻页、进度/星星持久化。截图 v15，电视清数据复位主界面。 |

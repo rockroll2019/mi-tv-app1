@@ -1,22 +1,95 @@
 package com.workbuddy.mitvlearn
 
+/** 英语单词的分类：决定短剧场景、展示手势与图标画法。 */
+enum class WordCategory {
+    FRUIT, COLOR, RAINBOW, ANIMAL, NUMBER, SHAPE,
+    FAMILY, BODY, FOOD, VEHICLE, SCHOOL, HOME, NATURE, TOY
+}
+
 /** 英语关卡图画类型：决定词卡图、短剧场景与动画画法。 */
-enum class WordArt {
+enum class WordArt(val category: WordCategory) {
     // 水果（果园短剧：露西在树下指、接、吃水果）
-    APPLE, BANANA, ORANGE, PEAR, GRAPE, PEACH,
+    APPLE(WordCategory.FRUIT), BANANA(WordCategory.FRUIT), ORANGE(WordCategory.FRUIT),
+    PEAR(WordCategory.FRUIT), GRAPE(WordCategory.FRUIT), PEACH(WordCategory.FRUIT),
     // 颜色（气球草地短剧：对应颜色的一串气球）
-    RED, YELLOW, BLUE, GREEN, PINK, PURPLE, WHITE,
+    RED(WordCategory.COLOR), YELLOW(WordCategory.COLOR), BLUE(WordCategory.COLOR),
+    GREEN(WordCategory.COLOR), PINK(WordCategory.COLOR), PURPLE(WordCategory.COLOR),
+    WHITE(WordCategory.COLOR), BLACK(WordCategory.COLOR), BROWN(WordCategory.COLOR),
     // 彩虹（雨后彩虹短剧）
-    RAINBOW,
+    RAINBOW(WordCategory.RAINBOW),
     // 动物（草地 / 池塘短剧）
-    CAT, DOG, BIRD, FISH, DUCK, RABBIT, PANDA
+    CAT(WordCategory.ANIMAL), DOG(WordCategory.ANIMAL), BIRD(WordCategory.ANIMAL),
+    FISH(WordCategory.ANIMAL), DUCK(WordCategory.ANIMAL), RABBIT(WordCategory.ANIMAL),
+    PANDA(WordCategory.ANIMAL),
+    // 数字 1~20（苹果计数短剧）
+    ONE(WordCategory.NUMBER), TWO(WordCategory.NUMBER), THREE(WordCategory.NUMBER),
+    FOUR(WordCategory.NUMBER), FIVE(WordCategory.NUMBER), SIX(WordCategory.NUMBER),
+    SEVEN(WordCategory.NUMBER), EIGHT(WordCategory.NUMBER), NINE(WordCategory.NUMBER),
+    TEN(WordCategory.NUMBER), ELEVEN(WordCategory.NUMBER), TWELVE(WordCategory.NUMBER),
+    THIRTEEN(WordCategory.NUMBER), FOURTEEN(WordCategory.NUMBER), FIFTEEN(WordCategory.NUMBER),
+    SIXTEEN(WordCategory.NUMBER), SEVENTEEN(WordCategory.NUMBER), EIGHTEEN(WordCategory.NUMBER),
+    NINETEEN(WordCategory.NUMBER), TWENTY(WordCategory.NUMBER),
+    // 形状（展示短剧，矢量图形）
+    CIRCLE(WordCategory.SHAPE), SQUARE(WordCategory.SHAPE), TRIANGLE(WordCategory.SHAPE),
+    STAR(WordCategory.SHAPE), HEART(WordCategory.SHAPE),
+    // 家人
+    MOM(WordCategory.FAMILY), DAD(WordCategory.FAMILY), BROTHER(WordCategory.FAMILY),
+    SISTER(WordCategory.FAMILY), BABY(WordCategory.FAMILY), GRANDMA(WordCategory.FAMILY),
+    GRANDPA(WordCategory.FAMILY),
+    // 身体部位
+    EYE(WordCategory.BODY), EAR(WordCategory.BODY), NOSE(WordCategory.BODY),
+    MOUTH(WordCategory.BODY), HAND(WordCategory.BODY), FOOT(WordCategory.BODY),
+    // 食物
+    BREAD(WordCategory.FOOD), EGG(WordCategory.FOOD), MILK(WordCategory.FOOD),
+    WATER(WordCategory.FOOD), RICE(WordCategory.FOOD), CAKE(WordCategory.FOOD),
+    COOKIE(WordCategory.FOOD), CANDY(WordCategory.FOOD), ICE_CREAM(WordCategory.FOOD),
+    JUICE(WordCategory.FOOD),
+    // 交通工具
+    CAR(WordCategory.VEHICLE), BUS(WordCategory.VEHICLE), BIKE(WordCategory.VEHICLE),
+    TRAIN(WordCategory.VEHICLE), PLANE(WordCategory.VEHICLE), BOAT(WordCategory.VEHICLE),
+    // 学习用品
+    BOOK(WordCategory.SCHOOL), PEN(WordCategory.SCHOOL), PENCIL(WordCategory.SCHOOL),
+    BAG(WordCategory.SCHOOL), RULER(WordCategory.SCHOOL), CRAYON(WordCategory.SCHOOL),
+    // 家居
+    CUP(WordCategory.HOME), SPOON(WordCategory.HOME), BED(WordCategory.HOME),
+    DOOR(WordCategory.HOME), CLOCK(WordCategory.HOME),
+    // 自然
+    SUN(WordCategory.NATURE), MOON(WordCategory.NATURE), CLOUD(WordCategory.NATURE),
+    RAIN(WordCategory.NATURE), SNOW(WordCategory.NATURE), TREE(WordCategory.NATURE),
+    FLOWER(WordCategory.NATURE),
+    // 玩具
+    BALL(WordCategory.TOY), KITE(WordCategory.TOY), BALLOON(WordCategory.TOY),
+    DOLL(WordCategory.TOY), ROBOT(WordCategory.TOY)
 }
 
 /** 是否水果类关卡（果园短剧与咬水果音效只用于水果关）。 */
 val WordArt.isFruit: Boolean
+    get() = category == WordCategory.FRUIT
+
+/** 数字类关卡的数值（ONE→1 … TWENTY→20），非数字关为 null。 */
+val WordArt.numberValue: Int?
     get() = when (this) {
-        WordArt.APPLE, WordArt.BANANA, WordArt.ORANGE, WordArt.PEAR, WordArt.GRAPE, WordArt.PEACH -> true
-        else -> false
+        WordArt.ONE -> 1
+        WordArt.TWO -> 2
+        WordArt.THREE -> 3
+        WordArt.FOUR -> 4
+        WordArt.FIVE -> 5
+        WordArt.SIX -> 6
+        WordArt.SEVEN -> 7
+        WordArt.EIGHT -> 8
+        WordArt.NINE -> 9
+        WordArt.TEN -> 10
+        WordArt.ELEVEN -> 11
+        WordArt.TWELVE -> 12
+        WordArt.THIRTEEN -> 13
+        WordArt.FOURTEEN -> 14
+        WordArt.FIFTEEN -> 15
+        WordArt.SIXTEEN -> 16
+        WordArt.SEVENTEEN -> 17
+        WordArt.EIGHTEEN -> 18
+        WordArt.NINETEEN -> 19
+        WordArt.TWENTY -> 20
+        else -> null
     }
 
 /** 英语关卡里的一句情景对话。 */
@@ -219,5 +292,11 @@ object EnglishLessons {
             "The panda eats bamboo." to "熊猫爱吃竹子。",
             "I like pandas." to "我喜欢熊猫。"
         )
-    )
+    ) + EXT_LESSON_SEEDS.map { s ->
+        // 第 22~100 关：数字 / 颜色 / 形状 / 家人 / 身体 / 食物 / 交通工具 / 学习用品 / 家居 / 自然 / 玩具
+        lesson(
+            s.n, s.id, s.word, s.zh, s.art, s.titleEn, s.titleZh,
+            s.en1 to s.zh1, s.en2 to s.zh2, s.en3 to s.zh3
+        )
+    }
 }

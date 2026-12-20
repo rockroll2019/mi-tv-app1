@@ -506,10 +506,12 @@ class EnglishHomeActivity : Activity() {
 
     private fun buildSegments() {
         segments.removeAllViews()
+        // 关卡多时（100 关）收缩段间距，避免 100 段进度条总宽溢出进度卡
+        val margin = if (EnglishLessons.list.size > 40) 1 else 3
         EnglishLessons.list.forEach { _ ->
             val seg = View(this)
             val lp = LinearLayout.LayoutParams(0, dp(8), 1f)
-            lp.setMargins(dp(3), 0, dp(3), 0)
+            lp.setMargins(dp(margin), 0, dp(margin), 0)
             seg.layoutParams = lp
             segments.addView(seg)
         }
