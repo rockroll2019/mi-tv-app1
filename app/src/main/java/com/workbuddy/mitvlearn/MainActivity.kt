@@ -16,9 +16,10 @@ class MainActivity : Activity() {
 
     private lateinit var totalStars: TextView
 
-    /** 正方形模块卡的基准边长与卡间距（dp）。 */
-    private val maxSideDp = 158
+    /** 模块卡基准边长与卡间距（dp）；2 行 × 3 列自适应。 */
+    private val maxSideDp = 172
     private val gapDp = 16
+    private val columns = 3
 
     private data class Module(
         val glyph: String,
@@ -26,8 +27,11 @@ class MainActivity : Activity() {
         val subtitle: String,
         val tone: Tone,
         val target: Class<*>?,
-        val preview: List<String> = emptyList()
+        val preview: List<String> = emptyList(),
+        val category: String? = null
     )
+
+    private val cards = mutableListOf<View>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,38 +41,60 @@ class MainActivity : Activity() {
         totalStars = findViewById(R.id.totalStars)
         totalStars.background = roundBg(Palette.amberSoft, 18f)
 
-        val row = findViewById<LinearLayout>(R.id.cardRow)
+        val rowTop = findViewById<LinearLayout>(R.id.cardRowTop)
+        val rowBottom = findViewById<LinearLayout>(R.id.cardRowBottom)
         val modules = listOf(
             Module("识", "识字", "认字 · 笔顺 · 闯关", Tones.brand, LiteracyHomeActivity::class.java,
                 preview = Lessons.list.take(4).map { it.char }),
             Module("A", "英语", "情景单词 · 磨耳朵", Tones.indigo, EnglishHomeActivity::class.java),
+            Module("诗", "古诗词", "唐诗名篇 · 听解读", Tones.amber, ClassicsHomeActivity::class.java,
+                category = ClassicsHomeActivity.CAT_POEM),
+            Module("蒙", "蒙学", "三字经 · 弟子规", Tones.rose, ClassicsHomeActivity::class.java,
+                category = ClassicsHomeActivity.CAT_MENGXUE),
             Module("曲", "歌曲", "儿歌 · 律动", Tones.jade, null),
-            Module("设", "设置", "护眼亮度", Tones.amber, SettingsActivity::class.java)
+            Module("设", "设置", "护眼亮度", Tones.slate, SettingsActivity::class.java)
         )
-        modules.forEach { row.addView(buildModuleCard(it)) }
-        row.post { layoutSquareCards(row, modules.size) }
+        modules.forEachIndexed { i, m ->
+            val card = buildModuleCard(m)
+            cards.add(card)
+            if (i < columns) rowTop.addView(card) else rowBottom.addView(card)
+        }
+        rowTop.post { layoutSquareCards(rowTop, rowBottom, modules.size) }
     }
 
     /**
-     * 正方形卡片自适应排布：基准 158dp；类别增多时自动缩小，
-     * 保证一行能容纳更多大类（当前 4 个，最多可容 6 个而无需改布局）。
+     * 正方形卡片自适应排布：基准 172dp；两行共用同一边长，
+     * 按可用宽高自动收缩，并显式串好上下左右焦点。
      */
-    private fun layoutSquareCards(row: LinearLayout, count: Int) {
-        val avail = row.width
-        if (avail <= 0 || count == 0) return
+    private fun layoutSquareCards(rowTop: LinearLayout, rowBottom: LinearLayout, count: Int) {
+        val availW = rowTop.width
+        val rowH = minOf(rowTop.height, rowBottom.height)
+        if (availW <= 0 || rowH <= 0 || count == 0) return
         val gap = dp(gapDp)
-        val side = minOf(dp(maxSideDp), (avail - gap * count) / count)
-        if (side <= 0) return
-        for (i in 0 until row.childCount) {
-            val v = row.getChildAt(i)
+        // 每张卡左右各留 gap/2 的外边距，共 gap
+        val widthSide = (availW - gap * columns) / columns
+        val side = minOf(dp(maxSideDp), widthSide, rowH).coerceAtLeast(dp(96))
+        for (v in cards) {
             val lp = v.layoutParams as LinearLayout.LayoutParams
-            if (lp.width != side || lp.height != side) {
-                lp.width = side
-                lp.height = side
-                v.layoutParams = lp
-            }
+            lp.width = side
+            lp.height = side
+            lp.setMargins(gap / 2, 0, gap / 2, 0)
+            v.layoutParams = lp
         }
-        row.getChildAt(0).post { row.getChildAt(0).requestFocus() }
+        // 显式焦点导航：同行左右相连，两行上下对齐，边界不越界
+        for (i in cards.indices) {
+            val row = i / columns
+            val col = i % columns
+            val right = if (col < columns - 1) i + 1 else i
+            val left = if (col > 0) i - 1 else i
+            val down = if (row == 0) i + columns else i
+            val up = if (row > 0) i - columns else i
+            cards[i].nextFocusRightId = cards[right].id
+            cards[i].nextFocusLeftId = cards[left].id
+            cards[i].nextFocusDownId = cards[down].id
+            cards[i].nextFocusUpId = cards[up].id
+        }
+        cards.firstOrNull()?.post { if (!isFinishing) cards.firstOrNull()?.requestFocus() }
     }
 
     override fun onResume() {
@@ -81,6 +107,7 @@ class MainActivity : Activity() {
     private fun buildModuleCard(m: Module): View {
         val side = dp(maxSideDp)
         val card = FrameLayout(this).apply {
+            id = View.generateViewId()
             layoutParams = LinearLayout.LayoutParams(side, side).apply {
                 setMargins(dp(gapDp / 2), 0, dp(gapDp / 2), 0)
             }
@@ -144,12 +171,13 @@ class MainActivity : Activity() {
             text = m.subtitle
             textSize = 12f
             setTextColorInt(Palette.ink2)
+            setSingleLine(true)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(2) }
         })
 
-        // 底部：已有内容的小字预览，或「敬请期待」胶囊
+        // 底部：已有内容的小字预览，或「已开放 / 敬请期待」胶囊
         if (m.preview.isNotEmpty()) {
             val previewRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -205,7 +233,9 @@ class MainActivity : Activity() {
 
         card.setOnClickListener {
             if (m.target != null) {
-                startActivity(Intent(this, m.target))
+                val intent = Intent(this, m.target)
+                if (m.category != null) intent.putExtra(ClassicsHomeActivity.EXTRA_CATEGORY, m.category)
+                startActivity(intent)
             } else {
                 Toast.makeText(this, "「${m.title}」正在准备中，敬请期待", Toast.LENGTH_SHORT).show()
             }

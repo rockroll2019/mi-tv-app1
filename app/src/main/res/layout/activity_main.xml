@@ -62,20 +62,39 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- 六大类：2 行 × 3 列 -->
     <LinearLayout
-        android:id="@+id/cardRow"
+        android:id="@+id/cardGrid"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="22dp"
+        android:layout_marginTop="16dp"
         android:layout_weight="1"
-        android:baselineAligned="false"
-        android:gravity="center"
-        android:orientation="horizontal" />
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/cardRowTop"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:baselineAligned="false"
+            android:gravity="center"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:id="@+id/cardRowBottom"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="10dp"
+            android:layout_weight="1"
+            android:baselineAligned="false"
+            android:gravity="center"
+            android:orientation="horizontal" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -95,7 +114,7 @@
             android:id="@+id/footerTag"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="识字 100 关 · 英语情景单词"
+            android:text="识字 100 关 · 英语 100 关 · 古诗词 38 关 · 蒙学 32 关"
             android:textColor="@color/ink3"
             android:textSize="14sp" />
     </LinearLayout>

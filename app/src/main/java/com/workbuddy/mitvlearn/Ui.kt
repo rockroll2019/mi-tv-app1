@@ -46,6 +46,7 @@ object Tones {
     val indigo = Tone(Palette.indigoSoft, Palette.indigo, Palette.indigoDeep)
     val amber = Tone(Palette.amberSoft, Palette.amber, Palette.amberDeep)
     val rose = Tone(Palette.roseSoft, Palette.rose, Palette.roseDeep)
+    val slate = Tone(0xFFF1EFEA.toInt(), 0xFF6B7280.toInt(), 0xFF4B5563.toInt())
 }
 
 fun Context.dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()

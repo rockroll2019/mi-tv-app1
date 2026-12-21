@@ -20,6 +20,8 @@
         <activity android:name=".LessonActivity" android:exported="false" />
         <activity android:name=".EnglishHomeActivity" android:exported="false" />
         <activity android:name=".EnglishLessonActivity" android:exported="false" />
+        <activity android:name=".ClassicsHomeActivity" android:exported="false" />
+        <activity android:name=".ClassicsLessonActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
     </application>
 </manifest>
