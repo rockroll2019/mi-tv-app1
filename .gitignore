@@ -10,6 +10,8 @@
 # Android build artifacts
 *.apk
 *.aab
+# Published release APKs are tracked so visitors can download them directly (see README「下载安装」)
+!/releases/*.apk
 /build/
 **/build/
 .gradle/

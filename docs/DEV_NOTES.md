@@ -15,7 +15,7 @@
 | 技术栈 | Kotlin + 原生 View/XML 布局 + Canvas 纯代码自绘（无 Jetpack Compose、无外部图片素材依赖） |
 | SDK | minSdk 23 / targetSdk 30 / compileSdk 33 |
 | 构建 | Gradle 7.5（`tools/gradle-7.5`）+ JDK 17（`tools/jdk/amazon-corretto-17.jdk`），Kotlin 1.7.x |
-| 版本 | versionCode 3 / versionName 1.2.0（歌曲 / 童谣 2 首试点开发中，未发版） |
+| 版本 | versionCode 4 / versionName 1.3.0（含歌曲/童谣 2 首试点；`releases/baobao-shizi-v1.3.0.apk` 为签名正式版） |
 | 视觉基调 | 宣纸暖底 + 白卡大圆角 + 柔和投影；焦点统一「靛蓝实心反白 + 放大 + 抬升」 |
 | 开源协议 | MIT（`LICENSE`，Copyright (c) 2026 rockroll2019）；对外文档 `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md` |
 | 远程仓库 | `git@github.com:rockroll2019/mi-tv-app1.git`（main 分支；**MIT 开源，运行所需音频与笔顺数据全部随仓库分发**） |
@@ -243,6 +243,7 @@
 | 12. 开源发布 v1.2.0 | 新增 MIT `LICENSE`；运行音频 2032 个（约 33MB）全部入库；新增 Gradle Wrapper（Gradle 7.5 + SHA-256 校验）；版本号 1.2.0 / versionCode 3；新增 `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md` / `docs/images/`；推送 `main` 并打标签 `v1.2.0`。 |
 | 13. 公开分发前敏感信息清理 | 全仓库（跟踪文件 + 34 个历史提交 + 工作区）正则扫描：无硬编码 API Key，历史无 `.env` / 凭据 / keystore。清理三类残留：① 48 个 `classics` mp3 的 ID3v2/v1（`TXXX/AIGC` 生成器信息）剥离；② 5 个生产脚本的 TTS 供应商 / 模型 / 音色 ID / 本机路径 / 凭据路径改为环境变量（`TTS_API_URL` / `TTS_API_KEY` / `TTS_MODEL_ID` / `TTS_VOICE` / `TTS_CONFIG_ENV` / `TTS_SCRIPT` / `TTS_MODEL` / `TTS_VOICE_*` / `OUT_DIR` / `CLASSICS_SRC`）；③ README / DEV_NOTES 的供应商名、音色 ID 表、内网 IP、本机盘路径改写。终扫 0 命中。 |
 | 14. 歌曲大类 · 童谣 2 首试点 | 新增歌曲（童谣）大类：`assets/songs_select.py` + `assets/gen_songs_content.py`（`SONGS_SRC` → `Songs.kt` + 截断转码 96kbps 无标签 mp3）→ `SongHomeActivity`（童谣首页）+ `SongPlayerActivity`（全屏纸艺动画 + 纯汉字逐句字幕 + 暂停/继续、←→ 切歌、↓ 重听、听完加星、2 秒连播下一首、末首回首页）；`SongStageView.kt` + `SongStageScenes.kt` 两套分镜（十二生肖歌 / 一园青菜成了精）；主界面歌曲卡开放、底部文案加「童谣 2 首」（动态）、Manifest 注册两 Activity。 |
+| 15. 发布 v1.3.0（签名正式版 APK 入库） | 版本号 1.2.0 → 1.3.0（versionCode 3 → 4）；`app/build.gradle.kts` 支持项目发布签名（`tools/keystore.properties`，缺失回退 debug 签名）并关闭 Play 专用的 `ExpiredTargetSdkVersion` 检查；生成 35.8MB 签名正式版 `releases/baobao-shizi-v1.3.0.apk` 入库（`.gitignore` 放行 `releases/*.apk`），新增 `releases/README.md` 与 README「下载安装」；真机复测 release 包（童谣动画/字幕正常）后清数据复位；提交推送并打 `v1.3.0` 标签。 |
 
 ---
 
@@ -321,6 +322,7 @@
 | `CONTRIBUTING.md` | 贡献指南（开发环境、分支与提交、代码约定、文档要求、走查清单） |
 | `gradlew` / `gradlew.bat` / `gradle/wrapper/` | Gradle 7.5 Wrapper；`gradle-wrapper.properties` 附官方发行包 SHA-256 校验 |
 | `docs/images/` | README 截图 16 张（取自 `assets/screenshots/` 验收归档） |
+| `releases/` | 已发布版本的签名 APK（`baobao-shizi-v<版本>.apk`，随仓库分发便于下载）+ `releases/README.md`（版本 / 大小 / SHA-256 / 签名指纹 / 安装说明）；`.gitignore` 用 `!/releases/*.apk` 单独放行 |
 | `docs/DEV_NOTES.md` | 本文档：开发记录与维护手册 |
 
 ---
@@ -360,7 +362,15 @@ export JAVA_HOME="$PWD/tools/jdk/amazon-corretto-17.jdk/Contents/Home"
 export ANDROID_HOME="$PWD/tools/sdk"
 ./gradlew assembleDebug --no-daemon -q
 # 本机离线工具链替代（/tools 不入库）：./tools/gradle-7.5/bin/gradle assembleDebug --no-daemon -q
-# 产物：app/build/outputs/apk/debug/app-debug.apk（约 39MB / 39,194,465 字节，其中音频约 34MB / 2034 个 mp3）
+# 产物：app/build/outputs/apk/debug/app-debug.apk（debug 签名，约 39MB / 39,194,465 字节，其中音频约 34MB / 2034 个 mp3）
+
+# 1b) 正式发布包（项目发布签名；产物 app/build/outputs/apk/release/app-release.apk）
+./gradlew assembleRelease --no-daemon -q
+# 签名来源：本机 tools/keystore.properties（storeFile=tools/release.keystore、storePassword、keyAlias=baobaoshizi、keyPassword；均不入库）；缺失时自动回退 debug 签名。
+# targetSdk 30 面向 Android 6 电视侧载，release 的 lint 关闭了 Play 专用的 ExpiredTargetSdkVersion，其余检查照常执行。
+# 发布：把 app-release.apk 复制为 releases/baobao-shizi-v<版本>.apk，更新 releases/README.md（大小 / SHA-256）与 README「下载安装」、CHANGELOG，提交并打标签 v<版本>。
+# 签名核对：java -jar tools/sdk/build-tools/30.0.3/lib/apksigner.jar verify --print-certs <apk>（证书 SHA-256 应为 9A:F3:E6:…:4C:F2）
+# 注意：正式版与 debug 包签名不同，不能互相覆盖安装；已装 debug 包的电视需先 adb uninstall 再装正式版（会清空应用数据）。
 
 # 2) adb 统一用函数包装（切忌把 "-s host:port" 存进 zsh 变量）
 A() { ./tools/platform-tools/adb -s <电视IP>:5555 "$@"; }
@@ -498,10 +508,10 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
 
 ### 7.6 Git / 仓库
 
-1. 不提交：`/tools/`（本地 JDK/SDK/adb，约 1.1GB）、`/.workbuddy/`、`/assets/audio/`（原始素材副本）、`/assets/raw/`、`/assets/screenshots/`、`/assets/hanzi/package/` 等下载物、`build/`、`*.apk`、`.gradle/`、`local.properties`、`*.miora` 等。
+1. 不提交：`/tools/`（本地 JDK/SDK/adb、发布签名 keystore 与 `keystore.properties`，约 1.1GB）、`/.workbuddy/`、`/assets/audio/`（原始素材副本）、`/assets/raw/`、`/assets/screenshots/`、`/assets/hanzi/package/` 等下载物、`build/`、`*.apk`（`releases/` 下已发布版本除外）、`.gradle/`、`local.properties`、`*.miora` 等。
 2. **运行所需音频入库**：`app/src/main/assets/audio/` 的 2034 个 mp3（约 34MB，含童谣 2 首）随仓库分发（`1.2.0` 起；早期「音频不入库」约定作废——仓库早期历史曾用 `filter-branch` 清除音频，旧提交中无 mp3）。删改音频后需同步脚本 / 数据并重新构建核对；单个文件远小于 GitHub 100MB 限制。
 3. 开源协议：MIT（`LICENSE`）；对外文档 `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md`，截图放 `docs/images/`；素材来源与版权声明见 README「许可证与素材声明」。
-4. 远程 `git@github.com:rockroll2019/mi-tv-app1.git`，分支 `main`；提交信息用中文 `type: 摘要`（feat / fix / docs / chore / refactor）。发版时在 `app/build.gradle.kts` 递增 `versionCode`、更新 `versionName`，并打标签 `vX.Y.Z`（如 `v1.2.0`）。童谣试点暂未升版本号，2 首试点记入「未发布」，规划 11 首完成后再定版本。
+4. 远程 `git@github.com:rockroll2019/mi-tv-app1.git`，分支 `main`；提交信息用中文 `type: 摘要`（feat / fix / docs / chore / refactor）。发版时在 `app/build.gradle.kts` 递增 `versionCode`、更新 `versionName`，在 `CHANGELOG.md` 把「未发布」改为带日期的版本号，并打标签 `vX.Y.Z`（如 `v1.3.0`）。`v1.3.0` 起每个版本把签名 APK 放入 `releases/baobao-shizi-v<版本>.apk` 随仓库分发（单个约 36MB，远小于 GitHub 100MB 限制；若后续仓库体积敏感，可改为只挂 GitHub Releases 附件并在 README 链接）。**发布签名 keystore `tools/release.keystore` 与 `tools/keystore.properties` 不入库，必须由维护者另行备份；丢失后新版本无法覆盖升级已安装的正式版（只能换包名或让用户卸载重装）。**
 5. `小米电视语音互动app开发.miora` 为本地草稿文件（已由 `.gitignore` 的 `*.miora` 排除），不入库。
 6. **每次提交前先更新本文档「变更记录」与 `CHANGELOG.md`**；纯文档改动直接 `docs: …` 提交。
 
@@ -525,6 +535,8 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
    ```
    （`git grep` 会把 `docs/DEV_NOTES.md` 本节自身的示例词也扫出来，属误报；以排除本节后的结果为准。）
 6. **历史残留**：早期提交（`v1.2.0` 及更早）的树对象中仍保留旧版文档（供应商名、音色 ID、本机路径、内网 IP）与带 `TXXX/AIGC` 的音频；`HEAD` 已清理干净。要彻底清除须在公开前重写历史（`git filter-branch` / `git filter-repo` 或压成新仓库，并重打 `v1.2.0` 标签、force push）；未重写前保持仓库私有。提交前判断能否公开以 `HEAD` 为准，历史清理另行确认后再执行。
+7. **发布签名密钥**：`tools/release.keystore` 与 `tools/keystore.properties` 只存本机、不入库（`/tools/` 已忽略），keystore 与密码不得提交或写入文档；可公开的只有证书 DN 与 SHA-256 指纹（见 `releases/README.md`，供用户核对下载包）。`tools/keystore.properties` 字段：`storeFile=tools/release.keystore`、`storePassword`、`keyAlias=baobaoshizi`、`keyPassword`；缺失时 gradle 自动回退 debug 签名。
+8. **正式版 APK 入库**：`releases/baobao-shizi-v<版本>.apk` 是仓库中唯一允许提交的 APK（`.gitignore` 用 `!/releases/*.apk` 放行）；`app/build/outputs/` 等构建产物仍不入库。替换/升级版本时保留旧版文件还是只保留最新版，由发版时决定（当前策略：目录内保留所有已发布版本，同步更新 `releases/README.md` 表格与 SHA-256）。
 
 ---
 

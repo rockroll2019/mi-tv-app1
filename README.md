@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Android%206.0%2B%20%C2%B7%20Android%20TV-brightgreen.svg)](#环境要求)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.8-7F52FF.svg)](https://kotlinlang.org/)
-[![Version](https://img.shields.io/badge/version-1.2.0-orange.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.0-orange.svg)](CHANGELOG.md)
 
 面向学龄前儿童（3–6 岁）的电视端学习应用：**识字 100 关 + 英语 100 关 + 古诗词 38 关 + 蒙学 32 关，共 270 关**，另有 **2 首纸艺童谣动画**（《十二生肖歌》《一园青菜成了精》，试点）。
 全程用遥控器操作，学习内容与语音全部离线内置（2,034 条 mp3，约 34 MB），**无广告、无账号、不申请任何权限（包括网络权限）**。
@@ -12,8 +12,23 @@
 
 ---
 
+## 下载安装
+
+不想自己构建？直接下载签名正式版安装包（约 36 MB，支持 Android 6.0 及以上电视 / 盒子）：
+
+| 版本 | 安装包 | 大小 | 发布日期 |
+| --- | --- | --- | --- |
+| **v1.3.0（最新）** | [`releases/baobao-shizi-v1.3.0.apk`](releases/baobao-shizi-v1.3.0.apk) | 35.8 MB | 2026-12-21 |
+
+- 在 GitHub 上打开上面的链接后，点击文件页面右上角的 **Download / Raw** 即可下载；校验值、签名指纹与历史版本见 [`releases/README.md`](releases/README.md)。
+- 安装：`adb connect <电视IP>:5555 && adb install releases/baobao-shizi-v1.3.0.apk`，或把 APK 拷到 U 盘在电视文件管理器中安装（详见[安装到电视 / 设备](#安装到电视--设备)）。
+- 正式版使用项目发布密钥签名（私钥不入库）；若电视上装过自行构建的 debug 包，需先卸载再安装正式版（签名不同不能覆盖，卸载会清空应用内进度）。
+
+---
+
 ## 目录
 
+- [下载安装](#下载安装)
 - [功能总览](#功能总览)
 - [界面截图](#界面截图)
 - [玩法说明](#玩法说明)
@@ -126,9 +141,9 @@ export ANDROID_HOME=/path/to/android-sdk
 # 产物：app/build/outputs/apk/debug/app-debug.apk（约 39 MB，其中内置语音与童谣约 34 MB）
 ```
 
-> 想生成可发布的签名包：`./gradlew assembleRelease`，并在 `app/build.gradle.kts` 中补充自己的 `signingConfigs`。
+> 想生成可发布的签名包：`./gradlew assembleRelease`，产物为 `app/build/outputs/apk/release/app-release.apk`。本机存在 `tools/keystore.properties`（字段 `storeFile` / `storePassword` / `keyAlias` / `keyPassword`，不入库）时使用项目发布密钥签名，否则自动回退 debug 签名，任何人都能构建出可安装的 release 包。应用保持 `targetSdk 30` 以兼容 Android 6 电视侧载，因此 release 构建关闭了 Google Play 专用的 `ExpiredTargetSdkVersion` lint 检查。
 > 首次执行 `./gradlew` 会下载 Gradle 7.5 发行包（并按其 SHA-256 校验和验证）；如果官方源速度慢，可把 `gradle/wrapper/gradle-wrapper.properties` 中的 `distributionUrl` 换成可信镜像，保留 `distributionSha256Sum` 即可；依赖仓库在 `settings.gradle.kts`，同样可替换为国内镜像。
-> 仓库不含 `local.properties`、`/tools/` 本地工具链、`*.apk` 与 `build/` 产物，均已在 `.gitignore` 中排除。
+> 仓库不含 `local.properties`、`/tools/` 本地工具链、`build/` 构建产物与普通 `*.apk`（均已在 `.gitignore` 中排除）；仅 `releases/` 下已发布的正式版 APK 随仓库分发。
 
 ### 安装到电视 / 设备
 
@@ -156,6 +171,9 @@ mitv-app1/
 ├── README.md                   本文件
 ├── CHANGELOG.md                版本更新记录
 ├── CONTRIBUTING.md             贡献指南
+├── releases/                   已发布版本的签名 APK（直接下载安装）
+│   ├── README.md               版本 / 大小 / SHA-256 / 签名指纹 / 安装说明
+│   └── baobao-shizi-v1.3.0.apk v1.3.0 正式版安装包（35.8 MB）
 ├── gradlew / gradlew.bat        Gradle Wrapper（Gradle 7.5）
 ├── gradle/wrapper/             Wrapper 配置与校验和
 ├── docs/
@@ -251,7 +269,7 @@ python3 assets/hanzi/convert.py           # 由 hanzi-writer-data 重新生成�
 - **内容范围**：古诗素材库中暂无《悯农》《敕勒歌》《七步诗》《江南》《送元二使安西》等，首批未收录；笠翁对韵 6 关暂无解读语音，按钮置灰并提示「本关暂无解读」。
 - **共享设置**：古诗词与蒙学共用 `cl_home_mode`、`cl_hint_on` 两个偏好键，在一个类别里切换模式或提示开关，另一个类别同步生效。
 - **分页留白**：蒙学 32 关按每页 10 关分为 4 页，第 4 页只有 2 张卡片。
-- **构建签名**：默认 debug 签名；README 不提供签名密钥。
+- **构建签名**：源码构建默认 debug 签名，`releases/` 中的正式版用项目发布密钥签名（私钥不入库、不对外提供），两者签名不同、不能互相覆盖安装；装过 debug 包需先卸载再装正式版，后续正式版之间可直接升级。
 
 ---
 
@@ -273,4 +291,4 @@ MIT License · Copyright (c) 2026 rockroll2019
 
 ## English
 
-**Baobao Shizi (宝宝识字)** is an offline Android TV learning app for preschoolers (ages 3–6): 100 Chinese characters, 100 English words (14 categories with picture-stories), 38 classic Chinese poems, 32 traditional *mengxue* lessons, and 2 papercraft nursery-rhyme animations — operated entirely with a TV remote. All audio (2,034 MP3s) and stroke-order data are bundled in the repository; the app requests no permissions and needs no network. Built with Kotlin and plain Android Views, all artwork is drawn procedurally on Canvas. Licensed under the MIT License; see [`docs/DEV_NOTES.md`](docs/DEV_NOTES.md) (Chinese) for architecture and maintenance details.
+**Baobao Shizi (宝宝识字)** is an offline Android TV learning app for preschoolers (ages 3–6): 100 Chinese characters, 100 English words (14 categories with picture-stories), 38 classic Chinese poems, 32 traditional *mengxue* lessons, and 2 papercraft nursery-rhyme animations — operated entirely with a TV remote. All audio (2,034 MP3s) and stroke-order data are bundled in the repository; the app requests no permissions and needs no network. Built with Kotlin and plain Android Views, all artwork is drawn procedurally on Canvas. Signed release APKs are tracked under [`releases/`](releases/) for direct download. Licensed under the MIT License; see [`docs/DEV_NOTES.md`](docs/DEV_NOTES.md) (Chinese) for architecture and maintenance details.
