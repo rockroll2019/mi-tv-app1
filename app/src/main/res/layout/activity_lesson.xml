@@ -375,7 +375,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
                 android:layout_weight="1"
-                android:text="按「上」可切换 学习 / 闯关 模式"
+                android:text="顶部可切换 学习 / 闯关 模式"
                 android:textColor="@color/ink3"
                 android:textSize="14sp" />
 
