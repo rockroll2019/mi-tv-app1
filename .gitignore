@@ -35,3 +35,7 @@ captures/
 /assets/hanzi/hwd.tgz
 /assets/hanzi/package/
 /assets/hanzi/preview.png
+
+# Python bytecode caches from assets/ scripts
+__pycache__/
+*.pyc

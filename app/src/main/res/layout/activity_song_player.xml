@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/paper">
+
+    <!-- 纸艺舞台：1600×900 设计坐标等比铺满 -->
+    <com.workbuddy.mitvlearn.SongStageView
+        android:id="@+id/stage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- 左上：当前童谣 -->
+    <TextView
+        android:id="@+id/songTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|top"
+        android:layout_marginStart="18dp"
+        android:layout_marginTop="14dp"
+        android:clickable="false"
+        android:focusable="false"
+        android:paddingStart="14dp"
+        android:paddingTop="7dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="7dp"
+        android:text="1 / 2 · 十二生肖歌"
+        android:textColor="@color/ink"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <!-- 右上：遥控器提示 -->
+    <TextView
+        android:id="@+id/keyHint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|top"
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="18dp"
+        android:clickable="false"
+        android:focusable="false"
+        android:paddingStart="14dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="8dp"
+        android:text="确定 暂停 · ←→ 换歌 · ↓ 重听"
+        android:textColor="@color/ink2"
+        android:textSize="12sp" />
+
+    <!-- 中央浮层：已暂停 / 听完啦 -->
+    <LinearLayout
+        android:id="@+id/overlayCard"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:clickable="false"
+        android:focusable="false"
+        android:gravity="center_horizontal"
+        android:minWidth="320dp"
+        android:orientation="vertical"
+        android:paddingStart="40dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="40dp"
+        android:paddingBottom="24dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/overlayTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="已暂停"
+            android:textColor="@color/ink"
+            android:textSize="34sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/overlaySub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="按确定继续播放"
+            android:textColor="@color/ink2"
+            android:textSize="15sp" />
+    </LinearLayout>
+</FrameLayout>

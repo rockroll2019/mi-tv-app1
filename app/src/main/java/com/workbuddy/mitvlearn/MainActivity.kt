@@ -42,6 +42,11 @@ class MainActivity : Activity() {
 
         totalStars = findViewById(R.id.totalStars)
         totalStars.background = roundBg(Palette.amberSoft, 18f)
+        findViewById<TextView>(R.id.footerTag).text =
+            "识字 ${Lessons.list.size} 关 · 英语 ${EnglishLessons.list.size} 关 · " +
+                "古诗词 ${ClassicLessons.list(ClassicCategory.POEM).size} 关 · " +
+                "蒙学 ${ClassicLessons.list(ClassicCategory.MENGXUE).size} 关 · " +
+                "童谣 ${Songs.list.size} 首"
 
         val rowTop = findViewById<LinearLayout>(R.id.cardRowTop)
         val rowBottom = findViewById<LinearLayout>(R.id.cardRowBottom)
@@ -53,7 +58,7 @@ class MainActivity : Activity() {
                 category = ClassicsHomeActivity.CAT_POEM),
             Module("蒙", "蒙学", "三字经 · 弟子规", Tones.rose, ClassicsHomeActivity::class.java,
                 category = ClassicsHomeActivity.CAT_MENGXUE),
-            Module("曲", "歌曲", "儿歌 · 律动", Tones.jade, null),
+            Module("曲", "歌曲", "童谣 · 纸艺动画", Tones.jade, SongHomeActivity::class.java),
             Module("设", "设置", "护眼亮度", Tones.slate, SettingsActivity::class.java)
         )
         modules.forEachIndexed { i, m ->

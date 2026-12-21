@@ -15,7 +15,7 @@
 | 技术栈 | Kotlin + 原生 View/XML 布局 + Canvas 纯代码自绘（无 Jetpack Compose、无外部图片素材依赖） |
 | SDK | minSdk 23 / targetSdk 30 / compileSdk 33 |
 | 构建 | Gradle 7.5（`tools/gradle-7.5`）+ JDK 17（`tools/jdk/amazon-corretto-17.jdk`），Kotlin 1.7.x |
-| 版本 | versionCode 3 / versionName 1.2.0 |
+| 版本 | versionCode 3 / versionName 1.2.0（歌曲 / 童谣 2 首试点开发中，未发版） |
 | 视觉基调 | 宣纸暖底 + 白卡大圆角 + 柔和投影；焦点统一「靛蓝实心反白 + 放大 + 抬升」 |
 | 开源协议 | MIT（`LICENSE`，Copyright (c) 2026 rockroll2019）；对外文档 `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md` |
 | 远程仓库 | `git@github.com:rockroll2019/mi-tv-app1.git`（main 分支；**MIT 开源，运行所需音频与笔顺数据全部随仓库分发**） |
@@ -34,12 +34,12 @@
 | 英语 | 靛蓝 indigo | 已开放（情景单词 · 磨耳朵） | `EnglishHomeActivity`（100 关：水果 6 / 颜色 9 / 彩虹 1 / 动物 7 / 数字 20 / 形状 5 / 家人 7 / 身体 6 / 食物 10 / 交通 6 / 学习用品 6 / 家居 5 / 自然 7 / 玩具 5） |
 | 古诗词 | 杏黄 amber | 已开放 | `ClassicsHomeActivity`（`category=poem`，38 关） |
 | 蒙学 | 玫红 rose | 已开放 | `ClassicsHomeActivity`（`category=mengxue`，32 关） |
-| 歌曲 | 青瓷 jade | 敬请期待（占位，未实现） | — |
+| 歌曲 | 青瓷 jade | 已开放（童谣 · 纸艺动画，2 首试点） | `SongHomeActivity`（十二生肖歌 / 一园青菜成了精） |
 | 设置 | 灰 slate | 护眼亮度 | `SettingsActivity` |
 
 - 上排：识字 / 英语 / 古诗词；下排：蒙学 / 歌曲 / 设置。
 - 顶栏：老师头像 logo + 「宝宝识字」+ 引导语；右上角星数角标（`progress` prefs 的 `stars`）。
-- 底部：`识字 100 关 · 英语 100 关 · 古诗词 38 关 · 蒙学 32 关`。
+- 底部：`识字 100 关 · 英语 100 关 · 古诗词 38 关 · 蒙学 32 关 · 童谣 2 首`（`MainActivity` 按各题库 `list.size` 动态拼接）。
 
 ### 2.2 识字大类（100 关）
 
@@ -168,15 +168,13 @@
 
 > 改动画关键帧或改台词文案/语速后，**必须同步** `EnglishLessonActivity.startDrama()` / `runQuizDramaSegment()` 的时间表（含 `QUIZ_PAUSE_1/2/3`）、`EnglishLessons.kt` 与音频文件；两处目前都硬编码 `lines[0..2]`，超过 3 句需扩展时间表。
 
-- **角色与音色约定（外部 TTS VoiceType）**：
+- **角色与音色约定（外部 TTS）**：
 
-| 用途 | 音色 ID | 名称 | 语言 |
-| --- | --- | --- | --- |
-| 英语老师/露西（Lucy） | 403006 | YunMia（超自然 2.0 · 美音女） | 英文 |
-| 短剧英文标题 / 男声备选 | 403007 | YunLeo（超自然 2.0 · 美音男） | 英文 |
-| 英文备选女/男 | 501009 / 501008 | WeWinny / WeJames（大模型） | 英文 |
-| 英语大类中文旁白（统一，含 `zh_ask_sentence` 追问） | 601009 | 爱小芊（多情感大模型女） | 中文 |
-| 中文童声/女声备选 | 101015 / 603007 | 智萌 / 邻家女孩 | 中文 |
+| 用途 | 语言 | 说明 |
+| --- | --- | --- |
+| 英语老师/露西（Lucy） | 英文 | 女声；露西台词用原速 |
+| 短剧英文标题 / 男声备选 | 英文 | 男声 |
+| 英语大类中文旁白（统一，含 `zh_ask_sentence` 追问） | 中文 | 女声 |
 
 ### 2.4 设置（SettingsActivity）
 
@@ -187,7 +185,7 @@
 ### 2.5 古诗词与蒙学（古诗 38 关 + 蒙学 32 关 = 70 关）
 
 - **入口**：主界面「古诗词」「蒙学」两张卡分别进入 `ClassicsHomeActivity`（`EXTRA_CATEGORY = "poem" / "mengxue"`），两类共用同一首页与关卡页；主题色古诗杏黄 `Tones.amber`、蒙学玫红 `Tones.rose`。
-- **内容来源**：本地素材库 `<素材目录>`（`volumes/gushi.json`、`volumes/qimeng.json`），音频与逐字拼音直接采用源数据（App 不做拼音推算）。选篇配置在 `assets/classics_select.py`：
+- **内容来源**：素材导出数据目录（由环境变量 `CLASSICS_SRC` 指定，含 `volumes/gushi.json`、`volumes/qimeng.json`），音频与逐字拼音直接采用源数据（App 不做拼音推算）。选篇配置在 `assets/classics_select.py`：
   - 古诗 38 首（以热度第一档为主 + 少量第四档常见幼儿名篇）：静夜思、咏鹅、画、风、所见、小池、村居、古朗月行、登鹳雀楼、春晓（源题名「春眠」）、咏柳、江雪、寻隐者不遇、鹿柴、竹里馆、独坐敬亭山、池上、梅花、山行、早发白帝城、望庐山瀑布、绝句、枫桥夜泊、九月九日忆山东兄弟、望天门山、元日、小儿垂钓、村晚、题西林壁、饮湖上初晴后雨、草（节选，前四句）、相思、游子吟（六句）、回乡偶书、清明、赠汪伦、山村咏怀、晓出净慈寺送林子方。
   - 蒙学 32 关：三字经 3（教育之要 8+6、礼仪孝悌 6）、弟子规 8（总叙 4、入则孝 8/8/6/6、出则悌 8/8/6）、小儿语 15（每课 8 行）、笠翁对韵 6（一东～六鱼，各 4 行；源数据无解读 → 听解读置灰）。
   - 源数据缺《悯农》《敕勒歌》《七步诗》《江南》《送元二使安西》，首批不含；后续可在 `classics_select.py` 扩充。
@@ -202,7 +200,27 @@
   - **学习模式**：标题 + 作者·朝代 + 带逐字拼音的诗文；进入自动逐行朗读（行间 320ms，当前行主题浅底高亮、其余半透明；读完停留并提示「朗读完成」）。≤4 行单列，>4 行（游子吟 6 行、小儿语 / 三字经 / 弟子规 8 行）自动分两列均衡。底部「回首页 / 听解读 / 去闯关 / 再读一遍」（默认焦点「再读一遍」）。
   - **闯关模式**：一次只显示一句（42sp 大字 + 15sp 拼音）；提示开 → 先读前两字（`hintAudio`，前两字胶囊高亮），气泡「先听前两个字，请接下去。」；提示关 → 不播提示，气泡「请读这一句，家长判对错。」。家长按键「回首页 / 听解读 / 再来一次 / 答错了 / 答对了 / 下一句」：答错抖动 + `fb_wrong`（读完自动重播前两字，提示关不重播）；答对 `fb_correct`、整行转青并自动聚焦「下一句」；最后一行答对 → 整关完成：首次通过 `stars+1` 并写 `classic_done_<id>`，在诗句下方弹出「★ 太棒了！」，按钮变「下一关 ›」（末关变「回首页」）；再按则带着闯关模式进入下一关。
   - **听解读**：按解读段显示「听解读 · 第 x / y 段」、该段原文（20sp 带拼音，>4 行两列）+ 讲解文字卡，自动连播各段（段间 550ms，播完自动下一段、末段停读）；`dispatchKeyEvent` 全局拦截 ↑/↓ 换段（边界重听）、确定/回车重听本段、←/→ 吞掉；返回键退回原界面且保持原状态（学习模式暂停在当前句；闯关保持当前题 / 答对 / 完成状态）。无解读的关卡（笠翁对韵）按钮置灰，点击 Toast「本关暂无解读」。
-- **音频**：`assets/audio/classics/<workId>/<原文件名>.mp3`（行朗读 `N_r.mp3`、解读 `g0_t.mp3` / `N_t.mp3`，按原文件名去重，571 个）；前两字提示音 `assets/audio/classics/hints/hNNN.mp3`（345 条去重，外部音色，0.72~0.94s）。合计 916 个、约 8.2MB。
+- **音频**：`assets/audio/classics/<workId>/<原文件名>.mp3`（行朗读 `N_r.mp3`、解读 `g0_t.mp3` / `N_t.mp3`，按原文件名去重，571 个）；前两字提示音 `assets/audio/classics/hints/hNNN.mp3`（345 条去重，统一音色，0.72~0.94s）。合计 916 个、约 8.2MB。
+
+### 2.6 歌曲 · 童谣（2 首试点：十二生肖歌 / 一园青菜成了精）
+
+- **入口**：主界面「歌曲」卡 → `SongHomeActivity`（青瓷 jade 主题）→ 选歌 → `SongPlayerActivity` 全屏播放；当前仅 2 首试点，后续按 `Songs.list` 自动扩展（每页 10 首，每行 5 首）。
+- **内容**：传统公有领域童谣 2 首 —— 《十二生肖歌》（12 句：老鼠前面走…肥猪整天睡不够，42.0s）、《一园青菜成了精》（12 句：出了城门往正东…打得黄瓜上下青，43.6s）。字幕为纯汉字一句一显（不含拼音 / 英文）。
+- **数据管线**：`assets/songs_select.py`（歌单与 12 句歌词）→ `assets/gen_songs_content.py`（读取环境变量 `SONGS_SRC` 指定的素材目录，校验 `lyric_timeline.json` 句数 / 起点递增 / 末句早于 `last_end`，用 ffmpeg 截取到成曲结尾并转码 → 生成 `Songs.kt` 与 `assets/audio/songs/<id>.mp3`）。
+  - 转码：`ffmpeg -i src -t <end> -map_metadata -1 -map_chapters -1 -id3v2_version 0 -write_id3v1 0 -ar 48000 -ac 2 -c:a libmp3lame -b:a 96k`，输出无 ID3 标签（公开分发，不含生成器 AIGC 头）；实测 `shengxiao.mp3` 504,864B / 42.05s、`tongyao.mp3` 524,160B / 43.66s。
+  - 数据模型 `Songs.kt`（生成文件）：`SongLine(text, startMs)`、`Song(id, title, subtitle, scene, audio, durationMs, lastEndMs, lines)`、`Songs.list`、`Songs.findByIndex(index)`；`audio` 字段为 `songs/<id>`（不含扩展名）。
+- **童谣首页（`SongHomeActivity`）**：顶栏「童谣乐园 / 听童谣 · 看纸艺 · 跟着唱」+ 星星；老师开场卡；听歌进度（`已听完 n / 2 首`、分段进度条、已听完 n 首）；童谣卡片网格（序号「第 N 首」、状态「已听完 / 待听」、卡内标题 + 副标题、时长 · 句数 · 纸艺小剧场）；不足 5 首时卡片自适应铺满一行（>5 首才补列占位保持列宽一致）；一页时隐藏分页栏。焦点记忆与 `MainActivity` 一致（返回保留原聚焦卡片）。
+- **播放页（`SongPlayerActivity`）**：全屏 `SongStageView`（1600×900 设计坐标等比铺满，保留 16:9）+ 左上标题胶囊「当前序号 / 总数 · 歌名」+ 右上键位提示；`MediaPlayer` 从 `assets.openFd("audio/songs/<id>.mp3")` 播放，`FLAG_KEEP_SCREEN_ON` 保持常亮。
+  - 按键（Activity 级 `onKeyDown` 处理，页面无可聚焦按钮；`onKeyUp` 一并吞掉，长按重复只吞不触发）：**确定** 暂停 / 继续（听完后 → 立即下一首，末首回首页）；**← / →** 上一首 / 下一首（循环）；**↓** 重听当前首；**返回** 回童谣首页。媒体键播放/暂停/切歌同样映射。
+  - 暂停：`mp.pause()` + 舞台停止刷新并定格在当前帧，中央浮层「已暂停 / 按确定继续播放」；继续：`mp.start()` + 恢复帧循环。
+  - 听完：首次听完写 `progress` prefs `song_done_<id>=true` 并 `stars+1`；浮层「听完啦！ ★ +1 / 马上听下一首：xxx」（末首为「全部听完啦，马上回到歌单」），停留 2 秒自动连播下一首，末首自动返回歌单；期间按确定立即跳转。`onPause` 时取消自动连播并暂停音频（`isFinishing` 不暂停），回到前台后由用户按确定继续。
+- **舞台与动画（纯 Canvas 纸艺风格）**：
+  - `SongStageView.kt`（约 420 行）：设计坐标 `DW=1600 × DH=900`；`setSong(song)`、`setPlaying(bool)`、`refreshPosition()`、`positionProvider: (() -> Long)?`（播放页接 `MediaPlayer.currentPosition`）；播放时每 33ms 读一次位置重绘（`postDelayed(frame, 33)`），`onAttachedToWindow` 补启帧循环；宣纸底纹一次生成 800×450 小 Bitmap 放大铺底（确定性 LCG，无随机闪烁）；`drawSubtitle` 按 `startMs` 找当前句，句尾取下一句起点 / `lastEndMs`，淡入淡出各 300ms，字号 62/58/52 按字数自适应，宣纸渐变卡片 + 投影 + 细边 + 墨字，位置 `cy=774`。
+  - 公共绘制工具与复用对象（`fillPath / oval / roundRect / poly / dot / strokePath / lineSeg / rectOf / drawPaperTree / drawPaperCloud / drawGrassTuft / drawMound`，缓动 `easeOut / smooth01 / pulseAt`，画笔 `fillP / lineP / pathA / rectA / ovalA / notePaint`）全部为顶层 `internal`，两套分镜共用。
+  - `SongStageScenes.kt`（约 1250 行）：
+    - `drawShengxiaoScene`：远山 / 山道 / 云 / 小屋 / 树 / 草丛 / 花；12 只生肖分两排（上排鼠牛虎兔龙蛇 y=432 k=0.86，下排马羊猴鸡狗猪 y=706 k=1.0），当前句生肖做专属动作（鼠碎步张望、牛慢走点头、虎压低弹起 + 吼声波纹、兔抖三抖 + 花瓣、龙升空 + 小云、蛇扭动、马跳山沟 + 尘土、羊鞠躬、猴翻筋斗、鸡啄 + 音符、狗张望、猪趴下 + Zzz）；镜头按当前句轻推近 4% 并纵向微跟随（**不做横向平移，保证 12 只始终完整入镜**）。
+    - `drawTongyaoScene`：城门（第 1 句门洞亮 + 镜头左右轻移）、绿头萝卜 / 红头萝卜（第 3/4 句戴冠）、小葱 6 根（第 7 句依次出银杆枪）、豆芽菜（第 5 句鞠躬递卷轴）、胡萝卜（第 6 句挂帅令旗）、韭菜 6 根（第 8 句双刃）、辣椒 / 茄子 / 大蒜（裂瓣）/ 黄瓜（弹跳）四色混战（第 9~12 句放射命中特效）、篱笆 / 树 / 菜叶丛；彩纸屑在第 2 句、第 11~12 句与尾奏飘落。
+- **音频**：`assets/audio/songs/shengxiao.mp3`、`tongyao.mp3`（96kbps 立体声 48kHz，约 1.0MB，入库）。
 
 ---
 
@@ -210,19 +228,21 @@
 
 | 阶段 | 内容 |
 | --- | --- |
-| 0. 调研 | 通过局域网 adb 连接小米电视（`<电视IP>:5555`）；评估电视语音交互限制 → 采用遥控器方向键交互；评估 TTS：外部 TTS `<TTS_MODEL>`（老师音色 `<TTS_VOICE>`）用于汉字讲解，外部 TTS（英文/多情感音色）用于英语。 |
+| 0. 调研 | 通过局域网 adb 连接小米电视（`<电视IP>:5555`）；评估电视语音交互限制 → 采用遥控器方向键交互；评估 TTS：外部中文语音合成用于汉字讲解与英语配音。 |
 | 1. 首个可运行版本 | 3 关识字、毛玻璃 UI、本地生成 TTS 讲解音频（commit `d701197`）。 |
 | 2. 视觉与交互重构 | 建立设计令牌 `Ui.kt`（宣纸暖底 + 靛蓝焦点）、分段模式切换、`GlyphView` 笔顺书写动画、笔顺数据改用 `hanzi-writer-data` 标准数据（`cb2749a`、`c75cd47`、`bf36fbc`）。 |
 | 3. 内容与玩法扩展 | 主界面方形卡片；识字首页学习/闯关模式；10 关→**100 关**（100 字笔顺 JSON + 90 条新讲解音频 + 82 个新场景插图，`SceneView` 纯代码绘制）；左侧 3D 小黑猫 `PetView`；老师头像 logo 与 TV banner（`ff9927a`→`d482746`）。 |
 | 4. 体验打磨 | 六项修正（分页焦点保留、小猫眼泪位置、老师 logo、首页副标题内联、下一关稳定推进、学习模式加下一关）；设置页护眼亮度（应用内遮罩）+ versionCode 升 2 刷新桌面图标缓存（`f4af6f3`、`aa5b3d5`）。 |
-| 5. 英语大类 | 第一关 `apple`：`EnglishLessons.kt` + `EnglishStageView.kt`（1600+ 行纯 Canvas 矢量舞台）+ `EnglishLessonActivity.kt` 双模式 + 布局；外部 TTS 生成 14 条语音 + 4 条程序化音效；真机验收并修 3 处问题（跳过键抬起事件泄漏重播、词卡中文胶囊压字、收尾挥手手位）（`64e7f7d`）。 |
+| 5. 英语大类 | 第一关 `apple`：`EnglishLessons.kt` + `EnglishStageView.kt`（1600+ 行纯 Canvas 矢量舞台）+ `EnglishLessonActivity.kt` 双模式 + 布局；TTS 生成 14 条语音 + 4 条程序化音效；真机验收并修 3 处问题（跳过键抬起事件泄漏重播、词卡中文胶囊压字、收尾挥手手位）（`64e7f7d`）。 |
 | 6. 仓库治理 | 将 TTS 音频从全部历史中清除并加入 `.gitignore`；新增本开发记录文档；首次推送 GitHub。 |
 | 7. 英语体验完善 | 英语首页（`EnglishHomeActivity`）+ 中文翻译开关（首页 / 关卡页，关闭后只朗读英文、文字仍显示）；跟读倒计时 6→3 秒；短剧语音严格排队消除抢读；修复短剧天空随帧闪烁（Paint alpha 调制 shader）；闯关提问改「苹果用英语怎么读呢？」；答对后改播中文短剧并逐句追问「用英语怎么说呢？」+ 精确定格等待家长按「下一句」；露西手臂肘部改外弯；开场语音改「小腿盘盘坐，开始学习识字」。截图 v14。 |
 | 8. 英语 6 关水果 | 新增 5 关水果单词 `banana / orange / pear / grape / peach`（第 2~6 关，`FruitKind` 区分）；`EnglishStageView` 泛化为 6 种水果矢量绘制（苹果/香蕉/橙子/梨/葡萄/桃子）+ 三类果园场景（共用果树 / 香蕉树 / 葡萄架）+ 词卡单词与中文动态化；每关独立闯关中文提问音频；`gen_english_audio.py` 新增 50 条语音（共 65 条英语语音 + 4 音效）；修「Pear.」被读成拼读 5s+ 改读「A pear.」。 |
 | 9. 英语扩到 21 关 | 新增 15 关：颜色 7（`red / yellow / blue / green / pink / purple / white`）、彩虹（`rainbow`）、动物 7（`cat / dog / bird / fish / duck / rabbit / panda`）。`FruitKind` 更名 `WordArt`（21 个类型 + `isFruit` 扩展），`EnglishLessons.kt` 用 `lesson(n, …)` 统一构造 21 关；`EnglishStageView` 新增词卡图标（颜料滴 / 六色彩虹 / 7 种小动物）、颜色气球短剧、雨后彩虹短剧、动物草地与池塘（fish / duck）短剧，`drawLucy` 增加「展示模式」手势关键帧（指 → 张手 → 双手欢呼 → 挥手）；`gen_english_audio.py` 按表批量新增 150 条语音（共 215 条语音 + 4 音效，共 326 个 mp3）；修 `Blue. / Rainbow. / I like blue.` 被拖长 2~3.5s（改 `Blue! / Rainbow! / I like blue!`）。真机验收 15 关学习模式（词卡 + 短剧各关键时刻）、红色关闯关中文短剧三处定格与尾声、黄色关下一关衔接、末关全部完成文案；修英语首页布局：3 页分页栏出现后原间距在 1080p 下溢出、分页栏被裁到屏外（压缩顶部/模式/进度/卡片高度至 116dp，1080p 实测分页栏完整可见且可翻 3 页）。截图 v15。 |
 | 10. 英语扩到 100 关 | 新增 79 关：数字 20（`one..twenty`）、颜色补 2（black/brown）、形状 5、家人 7、身体 6、食物 10、交通 6、学习用品 6、家居 5、自然 7、玩具 5。**三句句型按类别/词义定制**（如 `five` → `I have five apples. / Five apples in my bag. / I can count to five.`），数据源为 `assets/english_lessons_ext.py` → `gen_lesson_seeds.py` 生成 `EnglishLessonSeed.kt`；`WordArt` 扩到 100 项并引入 `WordCategory` / `numberValue`；新建 `WordGlyphs.kt`（约 60 个矢量图标）；`EnglishStageView` 新增 `drawNumberIcon` / `drawNumberScene` / `drawObjectScene` 与 BLACK/BROWN 颜色场景；首页 100 关 10 页、进度条 100 段段距改 1dp；`gen_english_audio.py` 改为读取 `EXT_LESSONS` 并支持 `--workers`（共 1116 个 mp3：英语 1005 条语音 + 4 音效 + 识字 107）。真机验收：首页 0/100 与第 10/10 页、数字关 `one`/`five` 词卡与苹果计数短剧、闯关提问+中文短剧、第 100 关 robot 闯关全流程、各类别词卡图标抽查。截图 v16。 |
-| 11. 古诗词与蒙学两大类的接入 | 主界面改为 2 行 × 3 列六卡（新增古诗词 / 蒙学）；从本地素材库导出内容选篇：古诗 38 首 + 蒙学 32 关（三字经 / 弟子规 / 小儿语 / 笠翁对韵），`assets/classics_select.py` 为选篇配置，`gen_classics_content.py` 生成 `ClassicLessons.kt` 并复制 571 个行朗读 / 解读音频，`gen_classics_hint_audio.py` 用外部 TTS 外部音色合成 345 条前两字提示音；新增 `ClassicsHomeActivity` / `ClassicsLessonActivity` 与两套布局：学习模式逐行朗读带拼音、闯关模式一行一题（提示开读前两字并高亮 / 提示关只显示整句）、家长按键判对错、整关完成加星、听解读按段自动连播（↑↓ 换段、确定重听、返回回原状态、无解读置灰）、首页与关卡内均可一键切换提示开关。真机验收通过（`058023f` 四项修正；截图 v17，已清数据复位主界面）。 |
+| 11. 古诗词与蒙学两大类的接入 | 主界面改为 2 行 × 3 列六卡（新增古诗词 / 蒙学）；从素材导出数据选篇：古诗 38 首 + 蒙学 32 关（三字经 / 弟子规 / 小儿语 / 笠翁对韵），`assets/classics_select.py` 为选篇配置，`gen_classics_content.py` 生成 `ClassicLessons.kt` 并复制 571 个行朗读 / 解读音频，`gen_classics_hint_audio.py` 用外部 TTS 合成 345 条前两字提示音；新增 `ClassicsHomeActivity` / `ClassicsLessonActivity` 与两套布局：学习模式逐行朗读带拼音、闯关模式一行一题（提示开读前两字并高亮 / 提示关只显示整句）、家长按键判对错、整关完成加星、听解读按段自动连播（↑↓ 换段、确定重听、返回回原状态、无解读置灰）、首页与关卡内均可一键切换提示开关。真机验收通过（`058023f` 四项修正；截图 v17，已清数据复位主界面）。 |
 | 12. 开源发布 v1.2.0 | 新增 MIT `LICENSE`；运行音频 2032 个（约 33MB）全部入库；新增 Gradle Wrapper（Gradle 7.5 + SHA-256 校验）；版本号 1.2.0 / versionCode 3；新增 `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md` / `docs/images/`；推送 `main` 并打标签 `v1.2.0`。 |
+| 13. 公开分发前敏感信息清理 | 全仓库（跟踪文件 + 34 个历史提交 + 工作区）正则扫描：无硬编码 API Key，历史无 `.env` / 凭据 / keystore。清理三类残留：① 48 个 `classics` mp3 的 ID3v2/v1（`TXXX/AIGC` 生成器信息）剥离；② 5 个生产脚本的 TTS 供应商 / 模型 / 音色 ID / 本机路径 / 凭据路径改为环境变量（`TTS_API_URL` / `TTS_API_KEY` / `TTS_MODEL_ID` / `TTS_VOICE` / `TTS_CONFIG_ENV` / `TTS_SCRIPT` / `TTS_MODEL` / `TTS_VOICE_*` / `OUT_DIR` / `CLASSICS_SRC`）；③ README / DEV_NOTES 的供应商名、音色 ID 表、内网 IP、本机盘路径改写。终扫 0 命中。 |
+| 14. 歌曲大类 · 童谣 2 首试点 | 新增歌曲（童谣）大类：`assets/songs_select.py` + `assets/gen_songs_content.py`（`SONGS_SRC` → `Songs.kt` + 截断转码 96kbps 无标签 mp3）→ `SongHomeActivity`（童谣首页）+ `SongPlayerActivity`（全屏纸艺动画 + 纯汉字逐句字幕 + 暂停/继续、←→ 切歌、↓ 重听、听完加星、2 秒连播下一首、末首回首页）；`SongStageView.kt` + `SongStageScenes.kt` 两套分镜（十二生肖歌 / 一园青菜成了精）；主界面歌曲卡开放、底部文案加「童谣 2 首」（动态）、Manifest 注册两 Activity。 |
 
 ---
 
@@ -232,7 +252,7 @@
 
 | 文件 | 职责 |
 | --- | --- |
-| `MainActivity.kt` | 主界面六卡 2 行 × 3 列（识字/英语/古诗词 上排，蒙学/歌曲/设置 下排）、星数、模块入口 Intent（古诗词/蒙学带 `category`） |
+| `MainActivity.kt` | 主界面六卡 2 行 × 3 列（识字/英语/古诗词 上排，蒙学/歌曲/设置 下排）、星数、模块入口 Intent（古诗词/蒙学带 `category`）；底部文案按各题库数量动态拼接 |
 | `LiteracyHomeActivity.kt` | 识字首页：分页、学习/闯关切换、进度、焦点保留 |
 | `LessonActivity.kt` | 识字关卡页：学习/闯关流程、老师讲解、笔顺、场景图、小黑猫调度、双 AudioManager 音频时序 |
 | `Lessons.kt` | 100 关汉字数据（含 `CharShape` 场景枚举） |
@@ -254,34 +274,42 @@
 | `ClassicLessons.kt` | **生成文件**（`gen_classics_content.py` 产出）：`ClassicCategory`、`ClassicLine`、`ClassicExplain`、`ClassicLesson` 与 `ClassicLessons`（古诗 38 + 蒙学 32）；不要手改 |
 | `ClassicsHomeActivity.kt` | 古诗词 / 蒙学首页（`category` 区分）：老师开场卡、当前进度快捷卡、学习/闯关/闯关提示三张选择卡、进度与分页关卡网格（每页 10 关）、持久化 `cl_home_mode` / `cl_hint_on`、进入关卡传 `index/mode/category` |
 | `ClassicsLessonActivity.kt` | 古诗词 / 蒙学关卡页：学习模式逐行朗读（当前行高亮、>4 行两列）、闯关模式一行一题（提示开读前两字并高亮 / 提示关不提示）、家长判对错与整关加星、听解读分段自动连播（`dispatchKeyEvent` 拦截 ↑↓/确定、返回退出）、关卡内提示开关切换 |
+| `Songs.kt` | **生成文件**（`gen_songs_content.py` 产出）：`SongLine`、`Song`、`Songs.list` / `findByIndex`（2 首童谣 + 12 句字幕时间轴）；不要手改 |
+| `SongHomeActivity.kt` | 童谣首页：老师开场卡、听歌进度（已听完 / 分段条）、童谣卡片网格（自适应铺满 / 分页）、进入播放页传 `index`、`song_done_<id>` 与 `stars` 持久化 |
+| `SongPlayerActivity.kt` | 童谣播放页：`MediaPlayer` 播 `audio/songs/<id>.mp3`、`positionProvider` 喂位置给舞台、确定暂停/继续、←→ 切歌（循环）、↓ 重听、返回；听完首次加星、2 秒自动连播下一首 / 末首回歌单；`onPause` 暂停与取消自动连播 |
+| `SongStageView.kt` | 童谣纸艺舞台框架：1600×900 设计坐标、宣纸底纹、帧循环（读 `positionProvider`，33ms）、底部纯汉字逐句字幕（淡入淡出 300ms）、顶层公共绘制工具与复用画笔 |
+| `SongStageScenes.kt` | 两套纸艺分镜：`drawShengxiaoScene`（十二生肖两排 + 各句专属动作 + 轻推近镜头）与 `drawTongyaoScene`（城门 / 萝卜 / 葱韭 / 豆芽 / 胡萝卜 / 四色混战 / 彩纸屑） |
 
 
 ### 4.2 布局（`app/src/main/res/layout/`）
 
-`activity_main.xml`（2 行 × 3 列 `cardRowTop` / `cardRowBottom`）、`activity_literacy_home.xml`、`activity_lesson.xml`、`activity_english_home.xml`（英语首页）、`activity_english_lesson.xml`（含 `modeGroup` 模式切换 + `transToggle` 翻译按钮、`quizBar` 与 `quizDramaBar`）、`activity_classics_home.xml`（古诗词 / 蒙学首页）、`activity_classics_lesson.xml`（学习 / 闯关 / 听解读三套底部栏 `learnBar` / `quizBar` / `explainBar`、`explainScroll` 解读区、`endBanner` 完成横幅）、`activity_settings.xml`。
+`activity_main.xml`（2 行 × 3 列 `cardRowTop` / `cardRowBottom`）、`activity_literacy_home.xml`、`activity_lesson.xml`、`activity_english_home.xml`（英语首页）、`activity_english_lesson.xml`（含 `modeGroup` 模式切换 + `transToggle` 翻译按钮、`quizBar` 与 `quizDramaBar`）、`activity_classics_home.xml`（古诗词 / 蒙学首页）、`activity_classics_lesson.xml`（学习 / 闯关 / 听解读三套底部栏 `learnBar` / `quizBar` / `explainBar`、`explainScroll` 解读区、`endBanner` 完成横幅）、`activity_song_home.xml`（童谣首页）、`activity_song_player.xml`（全屏 `SongStageView` + 标题胶囊 + 键位提示 + 中央暂停/听完浮层 `overlayCard`）、`activity_settings.xml`。
 
 ### 4.3 资源
 
 - `app/src/main/res/drawable/`：`bg_canvas.webp`（宣纸底纹）、`teacher_avatar.webp`、`drawable-xhdpi/app_banner.png`（TV 横幅 640×360）、`mipmap-*/ic_launcher.png`（老师头像圆角方形图标）、`mipmap-*/ic_launcher_round.png` 等。
 - `app/src/main/assets/hanzi/`：`index.json` + 100 个笔顺 JSON（**入库**）。
-- `app/src/main/assets/audio/`：2032 条 mp3（**入库，约 33MB**，克隆即可构建；重建脚本见 §5）：
+- `app/src/main/assets/audio/`：2034 条 mp3（**入库，约 34MB**，克隆即可构建；重建脚本见 §5）：
   - 识字：`learn_<name>.mp3` ×100、`intro_01/02`（小腿盘盘坐 / 开始学习识字）、`quiz_prompt`、`fb_correct/wrong/retry/next`（共 107 条）；
   - 英语 100 关：每关 10 条语音（`en_word_<id>`、`zh_word_<id>`、`en_lN_title`、`en_lN_01..03`、`zh_lN_01..03`、提问音频；第 1 关为 `en_quiz_prompt`，其余 2~100 关为 `en_quiz_<id>`）共 1000 条，加公共 `zh_ask_sentence`（「用英语怎么说呢？」）与 `en_fb_correct/wrong/retry/next` 共 1005 条语音；`en_sfx_chime/whoosh/crunch/thud` 4 条程序化音效（英语音频文件共 1009 个）；
-  - 古诗词与蒙学 70 关：`classics/<workId>/<原文件名>.mp3` 行朗读 `N_r` 与解读 `g0_t` / `N_t`（按原名去重，共 571 个）+ `classics/hints/h001..h345.mp3` 前两字提示音 345 个（共 916 个、约 8.2MB）。
+  - 古诗词与蒙学 70 关：`classics/<workId>/<原文件名>.mp3` 行朗读 `N_r` 与解读 `g0_t` / `N_t`（按原名去重，共 571 个）+ `classics/hints/h001..h345.mp3` 前两字提示音 345 个（共 916 个、约 8.2MB）；其中 48 个较大的 mp3 已剥离 ID3v2/v1（无生成器标签），其余 mp3 的 ID3v2 仅含编码器信息（Lavf / LAME）。
+  - 童谣 2 首：`songs/shengxiao.mp3`、`songs/tongyao.mp3`（96kbps 立体声 48kHz、无元数据标签，共约 1.0MB）。
 
 ### 4.4 生产脚本（`assets/`）
 
 | 脚本 | 作用 |
 | --- | --- |
-| `gen_learn_audio.py` | 解析 `Lessons.kt` 补齐/重生成汉字讲解音频（外部 TTS flash + `<TTS_VOICE>`，rate 0.92） |
+| `gen_learn_audio.py` | 解析 `Lessons.kt` 补齐/重生成汉字讲解音频（外部 TTS，参数经环境变量提供，rate 0.92） |
 | `gen_lesson_seeds.py` | 读取 `english_lessons_ext.py`，生成 `app/src/main/java/com/workbuddy/mitvlearn/EnglishLessonSeed.kt`（Kotlin 列表字面量，`WordArt.<ART>` 枚举名） |
 | `english_lessons_ext.py` | **第 22~100 关唯一数据源**：`EXT_LESSONS` 79 条（`L(...)` 构造；末尾断言 `len==79`、`n==22..100`、id 不重复） |
-| `gen_english_audio.py` | 生成英语 100 关语音：读取 `EXT_LESSONS` 追加 `LINES`（每关 10 条 + 公共追问/反馈）共 1005 条外部 TTS + 4 条程序化音效，ffmpeg 裁静音转 24kHz 单声道 48kbps；支持 `--workers N` 并发、`--force` 全量，否则跳过已存在；标题英文无标点自动补 `.`，中文词读 `zh + "。"` |
-| `classics_select.py` | 古诗词 38 首 + 蒙学 32 关选篇配置：`POEM_SELECT` / `MENGXUE_SELECT`（`(workId, 展示标题覆盖或 None, 起始行, 结束行不含)`）、`SOURCE_DIR`（环境变量 `CLASSICS_SRC` 可覆盖）；末尾断言 38 / 32 |
-| `gen_classics_content.py` | 读取本地素材库 `dist/content` 的 `gushi.json` / `qimeng.json`：生成 `ClassicLessons.kt`；复制行朗读 / 解读音频到 `assets/audio/classics/<workId>/`（按原名去重并清理未引用文件）；生成 `assets/classics_hints.json`（345 条去重前两字 + 多音字 tone 规则）；校验拼音字数对齐、音频引用齐全 |
-| `gen_classics_hint_audio.py` | 读取 `classics_hints.json`，调用外部 TTS 流式接口（外部音色 `<TTS_VOICE>`，凭据 `<TTS 凭据文件>`）合成前两字提示音；ffmpeg 经 stdin 管道裁首尾静音并转 16kHz 单声道 24kbps 写 `assets/audio/classics/hints/hNNN.mp3`；`--force`、`--workers N`、`--limit N`，默认跳过已存在 |
+| `gen_english_audio.py` | 生成英语 100 关语音：读取 `EXT_LESSONS` 追加 `LINES`（每关 10 条 + 公共追问/反馈）共 1005 条 TTS 语音 + 4 条程序化音效，ffmpeg 裁静音转 24kHz 单声道 48kbps；支持 `--workers N` 并发、`--force` 全量，否则跳过已存在；标题英文无标点自动补 `.`，中文词读 `zh + "。"` |
+| `classics_select.py` | 古诗词 38 首 + 蒙学 32 关选篇配置：`POEM_SELECT` / `MENGXUE_SELECT`（`(workId, 展示标题覆盖或 None, 起始行, 结束行不含)`）、`SOURCE_DIR`（仅取环境变量 `CLASSICS_SRC`，无默认路径）；末尾断言 38 / 32 |
+| `gen_classics_content.py` | 读取 `CLASSICS_SRC` 素材目录中的 `gushi.json` / `qimeng.json`：生成 `ClassicLessons.kt`；复制行朗读 / 解读音频到 `assets/audio/classics/<workId>/`（按原名去重并清理未引用文件）；生成 `assets/classics_hints.json`（345 条去重前两字 + 多音字 tone 规则）；校验拼音字数对齐、音频引用齐全 |
+| `gen_classics_hint_audio.py` | 读取 `classics_hints.json`，调用外部流式语音合成接口（接口与凭据由 `TTS_API_URL` / `TTS_API_KEY` / `TTS_MODEL_ID` / `TTS_VOICE` 环境变量提供，可用 `TTS_CONFIG_ENV` 指向 .env 文件）合成前两字提示音；ffmpeg 经 stdin 管道裁首尾静音并转 16kHz 单声道 24kbps 写 `assets/audio/classics/hints/hNNN.mp3`；`--force`、`--workers N`、`--limit N`，默认跳过已存在 |
+| `songs_select.py` | 童谣歌单配置：`SONGS` 2 首（id / title / subtitle / 素材目录 `ep` / 音轨 `audio` / 分镜 `scene` / 12 句歌词 `lines`）与 `SOURCE_DIR`（仅取环境变量 `SONGS_SRC`，无默认路径）；新增童谣在此追加 |
+| `gen_songs_content.py` | 读取 `SONGS_SRC` 素材目录中每首的 `lyric_timeline.json`、`make_lyric_layers.py` 时间轴与 `voices/<track>.mp3`：校验句数 / 起点递增 / 末句早于 `last_end`，ffmpeg 截取到成曲结尾转码 96kbps 48kHz 立体声并去除全部元数据标签、校验时长（±0.35s），生成 `Songs.kt` 与 `assets/audio/songs/<id>.mp3`；`--no-audio` 只生成 Kotlin |
 | `hanzi/convert.py` | 把 `assets/hanzi/package/<汉字>.json`（hanzi-writer-data）转成归一化笔顺 JSON + `index.json` |
-| `gen_audio.sh` | 早期音频生成脚本（路径已过时，仅作历史参考；现行用 `gen_learn_audio.py`） |
+| `gen_audio.sh` | 早期音频生成脚本（路径已过时，仅作历史参考；现行用 `gen_learn_audio.py`；参数均经环境变量提供） |
 
 ### 4.5 仓库与开源文件
 
@@ -292,31 +320,35 @@
 | `CHANGELOG.md` | 版本更新记录（Keep a Changelog 格式；`1.2.0` 起发版登记并打 `vX.Y.Z` 标签） |
 | `CONTRIBUTING.md` | 贡献指南（开发环境、分支与提交、代码约定、文档要求、走查清单） |
 | `gradlew` / `gradlew.bat` / `gradle/wrapper/` | Gradle 7.5 Wrapper；`gradle-wrapper.properties` 附官方发行包 SHA-256 校验 |
-| `docs/images/` | README 截图 13 张（取自 `assets/screenshots/` 验收归档） |
+| `docs/images/` | README 截图 16 张（取自 `assets/screenshots/` 验收归档） |
 | `docs/DEV_NOTES.md` | 本文档：开发记录与维护手册 |
 
 ---
 
 ## 5. 素材与音频生产流程
 
-1. **音频随仓库分发**：`app/src/main/assets/audio/` 已全部入库，克隆即可构建并带完整语音，无需本机重建。仅在改动关卡内容或语音时按需重建；脚本依赖外部 TTS 凭据与本地素材库素材源（凭据与素材不入库）：
+1. **音频随仓库分发**：`app/src/main/assets/audio/` 已全部入库，克隆即可构建并带完整语音，无需本机重建。仅在改动关卡内容或语音时按需重建；脚本依赖外部 TTS 服务与素材目录（配置与素材均不入库）：
    ```bash
-   python3 assets/gen_learn_audio.py                    # 补齐 100 条汉字讲解（依赖本机 $TTS_SCRIPT_DIR 及凭据）
+   python3 assets/gen_learn_audio.py                    # 补齐 100 条汉字讲解（需设置 TTS_SCRIPT、TTS_MODEL、TTS_VOICE）
    python3 assets/gen_lesson_seeds.py                   # 改过 english_lessons_ext.py 后生成 EnglishLessonSeed.kt（不依赖网络）
-   python3 assets/gen_english_audio.py --workers 4      # 生成英语 100 关 1005 条语音 + 4 音效（依赖 外部 TTS 技能与 <TTS 凭据文件>）；已存在的会跳过
-   python3 assets/gen_classics_content.py               # 古诗词 / 蒙学：读本地素材库 dist/content 生成 ClassicLessons.kt + 复制 571 个音频（依赖 <素材目录>，可用 CLASSICS_SRC 覆盖）
-   python3 assets/gen_classics_hint_audio.py --workers 4  # 合成 345 条前两字提示音（依赖外部 TTS 凭据 <TTS 凭据文件>）；已存在跳过
+   python3 assets/gen_english_audio.py --workers 4      # 生成英语 100 关 1005 条语音 + 4 音效（需设置 TTS_SCRIPT，凭据由该工具读取）；已存在的会跳过
+   python3 assets/gen_classics_content.py               # 古诗词 / 蒙学：读 CLASSICS_SRC 素材目录生成 ClassicLessons.kt + 复制 571 个音频（需设置 CLASSICS_SRC）
+   python3 assets/gen_classics_hint_audio.py --workers 4  # 合成 345 条前两字提示音（需设置 TTS_API_URL、TTS_API_KEY 等环境变量）；已存在跳过
+   SONGS_SRC="/path/to/童谣素材目录" python3 assets/gen_songs_content.py  # 童谣：校验时间轴、截断转码 96kbps 无标签 mp3 → Songs.kt + audio/songs/*.mp3
+   SONGS_SRC="/path/to/童谣素材目录" python3 assets/gen_songs_content.py --no-audio  # 只重生成 Songs.kt
    ```
-   - `intro_01/02`（识字开场「小腿盘盘坐」「开始学习识字」）用外部 TTS `<TTS_MODEL>` / `<TTS_VOICE>` 单独生成后覆盖 `assets/audio/intro_01.mp3`、`intro_02.mp3`；`gen_audio.sh` 里已同步文案仅作参考。
+   - 所有生产脚本只从环境变量读取 TTS 接口 / 凭据 / 模型 / 音色 / 素材路径（见 §7.7），仓库内不含任何密钥、供应商名或本机路径；素材目录（`CLASSICS_SRC` / `SONGS_SRC`）不入库。
+   - 童谣素材要求：每首一个子目录（`ep` 字段），含 `lyric_timeline.json`（`times.l01..` 与 `last_end` / `end`）与 `voices/<track>.mp3`（48kHz 立体声源）；脚本按 `end` 截断到成曲结尾，避免尾奏过长；字幕时间点取 `lyric_timeline.json` 的句起点（毫秒）。
+   - `intro_01/02`（识字开场「小腿盘盘坐」「开始学习识字」）用外部 TTS 单独生成后覆盖 `assets/audio/intro_01.mp3`、`intro_02.mp3`；`gen_audio.sh` 里已同步文案仅作参考（其脚本参数均由环境变量提供）。
 2. **生成规则**：
    - 汉字讲解文案：`<字>，读<pinyin>，<meaning>`（`gen_learn_audio.py` 从 `Lessons.kt` 解析）；
    - 英语：英文必须传 `--primary-language 2`，中文传 `1`；`TRIM_FILTER` 裁首尾静音（-45dB）并前置 80ms 静音、尾垫 180ms，便于动画对时；
    - 音效（`en_sfx_*`）由脚本用 `wave` 合成正弦/噪声再经 ffmpeg 转 mp3，不引入外部版权素材。
-   - 古诗词 / 蒙学：行朗读与解读音频直接复制本地素材库导出内容（16kHz 单声道 24kbps）；前两字提示音用外部 TTS 外部音色合成，多音字按源数据 `notes.poly` 转数字调传 `pronunciation_dictionary.tone`（如 `斜/(xie2)`）。
+   - 古诗词 / 蒙学：行朗读与解读音频直接复制素材导出内容（16kHz 单声道 24kbps）；前两字提示音由外部 TTS 合成，多音字按源数据 `notes.poly` 转数字调传 `pronunciation_dictionary.tone`（如 `斜/(xie2)`）。
 3. **笔顺数据**：新增/修改汉字后重跑 `python3 assets/hanzi/convert.py`（会校验 100 关、无重名、笔画数与 `Lessons.kt` 的 `strokeCount` 一致），产出写入 `app/src/main/assets/hanzi/`（该目录入库）。
 4. **Logo / banner**：由 `assets/teacher_avatar.webp` 生成 `mipmap-*/ic_launcher.png` 与 `drawable-xhdpi/app_banner.png`；改图后需 versionCode+1 并清理电视桌面缓存（见 §7.1）。
 5. **截图归档**：`assets/screenshots/vN/`（不入库），每个里程碑留主界面、关键玩法、修正前后对比图。
-6. **古诗词 / 蒙学素材**：`classics_select.py` 配置选篇后先跑 `gen_classics_content.py`（不依赖网络，可离线重建除提示音外的 571 个音频），再跑 `gen_classics_hint_audio.py` 补齐提示音；本地素材库目录缺失时需先挂载/拷回 `dist/content`（修改 `CLASSICS_SRC` 指向）。
+6. **古诗词 / 蒙学素材**：`classics_select.py` 配置选篇后先跑 `gen_classics_content.py`（不依赖网络，可离线重建除提示音外的 571 个音频），再跑 `gen_classics_hint_audio.py` 补齐提示音；素材目录缺失时需先准备导出数据并将 `CLASSICS_SRC` 指向该目录。
 
 ---
 
@@ -324,11 +356,11 @@
 
 ```bash
 # 1) 构建（推荐 Gradle Wrapper：首次自动下载 Gradle 7.5 并校验 SHA-256）
-export JAVA_HOME=$PWD/tools/jdk/amazon-corretto-17.jdk/Contents/Home
-export ANDROID_HOME=$PWD/tools/sdk
+export JAVA_HOME="$PWD/tools/jdk/amazon-corretto-17.jdk/Contents/Home"
+export ANDROID_HOME="$PWD/tools/sdk"
 ./gradlew assembleDebug --no-daemon -q
 # 本机离线工具链替代（/tools 不入库）：./tools/gradle-7.5/bin/gradle assembleDebug --no-daemon -q
-# 产物：app/build/outputs/apk/debug/app-debug.apk（约 36MB / 37,585,513 字节，其中音频约 33MB / 2032 个 mp3）
+# 产物：app/build/outputs/apk/debug/app-debug.apk（约 39MB / 39,194,465 字节，其中音频约 34MB / 2034 个 mp3）
 
 # 2) adb 统一用函数包装（切忌把 "-s host:port" 存进 zsh 变量）
 A() { ./tools/platform-tools/adb -s <电视IP>:5555 "$@"; }
@@ -386,6 +418,8 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
 10. **主界面返回焦点**：`MainActivity` 用 `lastFocusedIndex` 记住最后聚焦的模块卡，`onResume` 调 `restoreCardFocus()` 重新 `requestFocus`；否则从模块页返回后焦点丢失，按方向键会跳回「识字」。古诗词 / 蒙学首页 `progressJump`（右上进度卡）必须显式处理 ←/→：← 到 `modeLearn`、→ 到 `hintCard`（否则在进度卡上按右键无反应，无法直达提示开关）。
 11. **adb `input tap` 会进入触摸模式**：触摸模式下 `requestFocus()` 不生效、画面无焦点高亮，且要按一下方向键才会退出。真机遥控器不会进入触摸模式；自动化走查不要用 `input tap`（改用方向键），否则会误判「焦点丢失」。
 12. **底部按键提示文案对齐实际键位（已修）**：`activity_lesson.xml` 与 `activity_english_lesson.xml` 底部原写「按「上」可切换 学习 / 闯关 模式」，但 `LessonActivity`、`EnglishLessonActivity` 均未处理全局 ↑ 键（↑/↓ 用于按钮间焦点移动）；实际切换方式是聚焦顶部 `modeSwitch` 胶囊后按确定（聚焦时 ←/→ 直接选模式）。两处文案已改为「顶部可切换 学习 / 闯关 模式」，真机复核识字、英语第 1 关学习页显示正确。
+13. **童谣播放页全屏遥控（`SongPlayerActivity`）**：页面没有可聚焦按钮，全部按键在 Activity 级 `onKeyDown` 处理并返回 `true`（确定/回车/按钮 A = 暂停·继续，←/→ 切歌循环，↓ 重听，↑ 吞掉），`onKeyUp` 对同一批键返回 `true` 防止抬起事件触发点击；`event.repeatCount > 0` 一律只吞不触发（防长按连切）。悬浮文字/浮层 `clickable=false, focusable=false`。TV 上不要用 `input tap` 走查（见 §7.2-11）。
+14. **童谣暂停不用 `postDelayed` 定格**：暂停 = `mp.pause()` + `stage.setPlaying(false)` + `stage.refreshPosition()`，`SongStageView` 移除帧回调即画面冻结（真机两次截屏 md5 完全一致）；继续 = `mp.start()` + `stage.setPlaying(true)`。`setPlaying(true)` 在视图尚未 attach 时不会启动帧循环 → 已在 `onAttachedToWindow` 补调 `ensureLoop()`，`onResume` 也会 `setPlaying(false)`→`setPlaying(true)` 重新拉起。
 
 ### 7.3 动画 / Canvas（Skia）
 
@@ -410,13 +444,16 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
 19. **通用物体关**：`drawObjectScene` 中心 (952,338)、`WordGlyphs.draw` 以 `scale = 2.35f*(1+0.05*react)` 绘制（图标坐标系 ±100），idle 浮动 1.7Hz ±6，跳跃窗口 6.70/16.84/17.42s；`drawObjWordIcon` 词卡以 `r/106` 缩放并加落影。`WordGlyphs.kt` 中 `0x8…/0x9…/0xA…/0xF…` 开头的 8 位十六进制颜色字面量在 Kotlin 中超出 Int，必须写 `.toInt()`；`Path`/`RectF` 覆写用 `oval.set(...)` 而非 `oval(...)`。
 20. **古诗词 / 蒙学排版（原生 View 拼音网格，不走 Canvas）**：每字一列（上拼音 TextView、下汉字 TextView），标点列用空拼音占位让标点底部与汉字对齐；三字经 / 弟子规 `midPunctAfter=3` 在行中插「，」；`buildLineRow` 统一画一行；≤4 行单列、>4 行两列均衡（`addRowsBalanced`）。字号：学习 26/11.5sp、闯关 42/15sp、解读 20/9sp。舞台内容区在 1080p 下约 281dp：学习 4 行约 232dp、两列 4 行同样 232dp；解读 4 行 + 讲解卡刚好贴合，**再加字号/行高/讲解文字字号前要核对 8 行两列与解读段不溢出**。
 21. **完成横幅与学习高亮**：`endBanner`（★ 太棒了！）不能放在 `poemArea` 内居中——会盖住居中的单行诗句；现移到 `poemArea` 之后（`stageContent` 直接子节点，`layout_gravity=center_horizontal`），完成时参与纵向排版、诗文区自动让位。学习模式 `buildLearnRow` 用 `active = i == learnLine && !learnDone`：朗读完成后最后一行不再保留主题高亮。
+22. **童谣舞台（`SongStageView` / `SongStageScenes`）**：设计坐标 1600×900（与英语舞台 1600×600 不同），`onDraw` 中 `min(w/DW, h/DH)` 等比缩放居中并 `clipRect`；宣纸底纹只生成一次（800×450 Bitmap 放大）。共享画笔 `fillP / lineP / pathA / rectA / ovalA / notePaint` 与工具函数全部顶层 `internal`（场景文件里直接写 `pathA.reset()`、`fillP.color = …`），**不要在 View 类里再声明同名字段**，否则顶层扩展函数找不到。`RectF.set(l, t, r, b)` 在 Kotlin 映射为返回 Unit，不能写 `c.drawOval(ovalA.set(...), fillP)`；统一用 `rectOf(l, t, r, b)`（设置并返回 `rectA`）或 `drawOval` 后单独设。所有绘制只在主线程 `onDraw` 内复用这些对象，不要跨线程或保存引用。
+23. **童谣字幕**：`drawSubtitle` 在场景之后、Canvas `restore()` 之前绘制（所以固定尺寸、不随镜头缩放），`cy=774` 位于底部草丛/土壤区上方；当前句按 `startMs` 取最后一个已开始的句，句末取下一句 `startMs`（末句取 `lastEndMs`），`fadeIn/fadeOut` 各 300ms，`t >= lastEndMs` 或 `t < lines[0].startMs` 不显示。新增分镜时保证画面下方 y≈700~850 之间不要放关键角色。
+24. **十二生肖镜头**：早先按当前句向左右平移 + 4.5% 推近，实测聚焦右侧生肖时最左列（鼠 / 马）被裁出画面；现改为固定横向中心 800、仅推近 4% 与纵向跟随 16%，12 只生肖在任意时刻都完整入镜（真机截图核对）。一园青菜第 1 句镜头仅 ±34 水平缓移，不裁城门。
 
 ### 7.4 音频 / TTS
 
 1. `AudioManager.play(name, onComplete?)` 读 `assets/audio/<name>.mp3`；双实例 `audioVoice`（语音，会互相打断）+ `audioSfx`（音效）实现叠放；切换页面/重播前 `stop()`。
 2. **改台词/语速后必须裁静音并用实际时长核对时间表**；不同音色语速不同。
-3. 外部 TTS：超自然 2.0 / 超自然 / 大模型音色**不返回字级时间戳**；英文必须 `--primary-language 2`；外部 TTS `<TTS_MODEL>` 仅 4 个中文音色，项目汉字讲解用 flash 模型（88 音色）的 `<TTS_VOICE>`。
-4. 音频文件**已入库**（`app/src/main/assets/audio/`，2032 个 mp3 约 33MB，`1.2.0` 起随仓库分发）；`.gitignore` 的 `/assets/audio/` 只指旧素材目录，切勿与 `app/src/main/assets/audio/` 混淆。改音频后需同步脚本 / 数据并重新构建核对。`audio/classics/`、`audio/classics/hints/` 子目录不要误删。
+3. 外部 TTS：部分音色**不返回字级时间戳**；英文必须传 `--primary-language 2`；项目汉字讲解统一使用同一中文女声模型与音色，保证全篇风格一致。
+4. 音频文件**已入库**（`app/src/main/assets/audio/`，2034 个 mp3 约 34MB，`1.2.0` 起随仓库分发）；`.gitignore` 的 `/assets/audio/` 只指旧素材目录，切勿与 `app/src/main/assets/audio/` 混淆。改音频后需同步脚本 / 数据并重新构建核对。`audio/classics/`、`audio/classics/hints/`、`audio/songs/` 子目录不要误删。
 5. 音频生成脚本不要写入任何密钥；凭据由本机 TTS 技能配置读取。
 6. **`AudioManager.play` 的回调顺序**：`setOnCompletionListener` 里必须先把 `player` 摘掉并 `release()` 旧 MediaPlayer，再调用 `onComplete()`；否则回调里立刻 `play()` 下一条会创建新 player，而外层旧 `stop()/releasePlayer()` 会把新播放器误杀（表现为连播丢失第二条语音）。当前写法用局部 `mp`：`if (player === mp) player = null; mp.release(); onComplete?.invoke()`；`afd.close()` 在 `start()` 后关闭 AssetFileDescriptor。
 7. **严格排队**：学习模式短剧用 `scheduleVoices(tk, cues, onDone)`（每条 `VoiceCue(atMs, name, onStart)` 等到「到达 atMs 且上一条 onComplete」才播下一条）；闯关中文短剧用回调链「中文句 `onComplete` → 切追问气泡 → `zh_ask_sentence` `onComplete` → `quizAskDone = true`」。不要回到固定时间点各自 `postDelayed` 播放的写法（会上一句没读完就切下一句）。
@@ -443,9 +480,11 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
    - duck：`word 0.86/1.03、title 1.37、01 1.20/1.78、02 2.16/1.63、03 1.73/1.61、quiz 2.38`
    - rabbit：`word 1.13/1.06、title 1.49、01 1.66/1.75、02 1.82/2.14、03 2.42/1.80、quiz 2.42`
    - panda：`word 1.13/1.18、title 1.34、01 1.90/1.70、02 2.23/2.04、03 1.99/1.73、quiz 2.66`
-9. **单音节词 TTS 坑**：`"Pear."` 单独成句会被外部 TTS 读成拼读并插入长停顿（生成 5.09s、内部多段静音）；`en_word_pear` 文案改为 `"A pear."` 后正常（1.27s）。同类：`"Blue."` 2.21s（内部 0.87s 静音）、`"Rainbow."` 2.74s、`"I like blue."` 3.53s → 改为 `"Blue!"` 0.91s、`"Rainbow!"` 1.34s、`"I like blue!"` 1.78s。**短词/单音节句一律用感叹号（或带冠词）**；新增音频后要听/看时长并扫 `silencedetect`（内部静音 >0.3s 即重做），异常长（>2.5s 的单音节词）就换读法。100 关阶段同类问题：`Four. / Heart. / Train. / Moon. / Ear. / Candy.` 生成 2.0~2.8s 且内部插 0.7~1.05s 静音 → 数据文件用 `word_en` 覆盖为 `Four! / Heart! / Train! / Moon! / Ear! / Candy!` 后为 0.84/0.96/1.42/1.20/0.94/1.10s。`Look! The sun is up.` 等含感叹词的句子会在感叹号处自然停顿约 0.5s，属正常，不算故障。
+9. **单音节词 TTS 坑**：`"Pear."` 单独成句会被 TTS 读成拼读并插入长停顿（生成 5.09s、内部多段静音）；`en_word_pear` 文案改为 `"A pear."` 后正常（1.27s）。同类：`"Blue."` 2.21s（内部 0.87s 静音）、`"Rainbow."` 2.74s、`"I like blue."` 3.53s → 改为 `"Blue!"` 0.91s、`"Rainbow!"` 1.34s、`"I like blue!"` 1.78s。**短词/单音节句一律用感叹号（或带冠词）**；新增音频后要听/看时长并扫 `silencedetect`（内部静音 >0.3s 即重做），异常长（>2.5s 的单音节词）就换读法。100 关阶段同类问题：`Four. / Heart. / Train. / Moon. / Ear. / Candy.` 生成 2.0~2.8s 且内部插 0.7~1.05s 静音 → 数据文件用 `word_en` 覆盖为 `Four! / Heart! / Train! / Moon! / Ear! / Candy!` 后为 0.84/0.96/1.42/1.20/0.94/1.10s。`Look! The sun is up.` 等含感叹词的句子会在感叹号处自然停顿约 0.5s，属正常，不算故障。
 10. **新增 79 关实测时长**：`en_word/zh_word` 0.6~1.4s，标题 1.1~1.8s，三句英文 1.8~3.9s，三句中文 1.5~3.0s，提问 `en_quiz_<id>` 2.2~2.9s；最长为 `en_l37_02`（3.86s）等长数字句，仍能在严格排队下于 `DRAMA_DURATION=24150ms` 内播完（`en_l27_01 3.82s` 等顺延到 16.75s 段内一并确认过）。数字关中文词 `zh_word_one..twenty` 为「数字一…数字二十」（约 1.4~1.7s），与词卡/提问的「数字N」一致。
-11. **外部 TTS 前两字提示音**：`gen_classics_hint_audio.py` 读取 `assets/classics_hints.json`（345 条去重前两字），用 `<TTS_VOICE>`（与外置源行朗读同音色）流式合成；多音字按源 `notes.poly` 的选定读音转数字调（如 `斜/(xie2)`）放入 `pronunciation_dictionary.tone`。实测全部 0.72~0.94s（异常阈值 <0.25s 或 >1.6s，脚本会列出）。**原始 3.0 音频要用 stdin 管道交给 ffmpeg 裁剪转码**（`ffmpeg -f mp3 -i pipe:0 …`），不要落到工程目录再删除——批量删除临时文件会被环境的批量删除保护拦截。缺失提示音时 `AudioManager.play` 会静默失败并按无提示继续，不影响流程。
+11. **前两字提示音**：`gen_classics_hint_audio.py` 读取 `assets/classics_hints.json`（345 条去重前两字），调用外部流式语音合成接口（环境变量 `TTS_API_URL` / `TTS_API_KEY` 等配置，接口地址支持 `{voice}` 占位符）合成；多音字按源 `notes.poly` 的选定读音转数字调（如 `斜/(xie2)`）放入 `pronunciation_dictionary.tone`。实测全部 0.72~0.94s（异常阈值 <0.25s 或 >1.6s，脚本会列出）。**原始音频要用 stdin 管道交给 ffmpeg 裁剪转码**（`ffmpeg -f mp3 -i pipe:0 …`），不要落到工程目录再删除——批量删除临时文件会被环境的批量删除保护拦截。缺失提示音时 `AudioManager.play` 会静默失败并按无提示继续，不影响流程。
+12. **童谣音频转码**：`gen_songs_content.py` 用 `ffmpeg -i src -t <end> -map_metadata -1 -map_chapters -1 -id3v2_version 0 -write_id3v1 0 -ar 48000 -ac 2 -c:a libmp3lame -b:a 96k` 截取到 `end`（`lyric_timeline.json` 的成曲结尾，`last_end` 之后约 3~5 秒尾奏也保留），并校验输出时长与 `end` 相差 ≤0.35s。**必须带 `-id3v2_version 0 -write_id3v1 0`** 且对已入库音频做标签清理（见 §7.7），否则会在 mp3 里留下生成器 / 平台标签。
+13. **48 个 classic mp3 去标签**：ID3v2 头（`TXXX/AIGC` 等）位于文件头、ID3v1 位于末尾 128 字节；剥离后保留 MP3 帧数据，`ffprobe` 验证 16kHz 单声道 / 时长与原来一致（如 1.728s）即可。现仓库 2034 个 mp3 中：48 个 classics + 2 首童谣无 ID3 标签；其余 1984 个带 ID3v2，但仅含编码器信息（`TSSE Lavf60.3.100` / `LAME3.100` / `TXXX comment LAME3.100`），经脚本解析全部标签文本确认**无任何供应商、模型、生成器或本机路径**。
 
 ### 7.5 内容 / 文案
 
@@ -460,11 +499,31 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
 ### 7.6 Git / 仓库
 
 1. 不提交：`/tools/`（本地 JDK/SDK/adb，约 1.1GB）、`/.workbuddy/`、`/assets/audio/`（原始素材副本）、`/assets/raw/`、`/assets/screenshots/`、`/assets/hanzi/package/` 等下载物、`build/`、`*.apk`、`.gradle/`、`local.properties`、`*.miora` 等。
-2. **运行所需音频入库**：`app/src/main/assets/audio/` 的 2032 个 mp3（约 33MB）随仓库分发（`1.2.0` 起；早期「音频不入库」约定作废——仓库早期历史曾用 `filter-branch` 清除音频，旧提交中无 mp3）。删改音频后需同步脚本 / 数据并重新构建核对；单个文件远小于 GitHub 100MB 限制。
+2. **运行所需音频入库**：`app/src/main/assets/audio/` 的 2034 个 mp3（约 34MB，含童谣 2 首）随仓库分发（`1.2.0` 起；早期「音频不入库」约定作废——仓库早期历史曾用 `filter-branch` 清除音频，旧提交中无 mp3）。删改音频后需同步脚本 / 数据并重新构建核对；单个文件远小于 GitHub 100MB 限制。
 3. 开源协议：MIT（`LICENSE`）；对外文档 `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md`，截图放 `docs/images/`；素材来源与版权声明见 README「许可证与素材声明」。
-4. 远程 `git@github.com:rockroll2019/mi-tv-app1.git`，分支 `main`；提交信息用中文 `type: 摘要`（feat / fix / docs / chore / refactor）。发版时在 `app/build.gradle.kts` 递增 `versionCode`、更新 `versionName`，并打标签 `vX.Y.Z`（如 `v1.2.0`）。
+4. 远程 `git@github.com:rockroll2019/mi-tv-app1.git`，分支 `main`；提交信息用中文 `type: 摘要`（feat / fix / docs / chore / refactor）。发版时在 `app/build.gradle.kts` 递增 `versionCode`、更新 `versionName`，并打标签 `vX.Y.Z`（如 `v1.2.0`）。童谣试点暂未升版本号，2 首试点记入「未发布」，规划 11 首完成后再定版本。
 5. `小米电视语音互动app开发.miora` 为本地草稿文件（已由 `.gitignore` 的 `*.miora` 排除），不入库。
 6. **每次提交前先更新本文档「变更记录」与 `CHANGELOG.md`**；纯文档改动直接 `docs: …` 提交。
+
+### 7.7 敏感信息与公开分发约定
+
+1. **仓库中不允许出现**：任何 API Key / Token / 密码；TTS 供应商名称、模型 ID、音色 ID、接口域名；本机绝对路径（`/Users/...`、`/Volumes/...`、`~/.config/...`）；内网 IP（电视 `192.168.x.x`）；素材目录 / 外部项目名；桌面快捷方式或凭据文件路径。
+2. **生产脚本一律用环境变量**：
+   - `gen_classics_hint_audio.py`：`TTS_API_URL`（支持 `{voice}` 占位符）、`TTS_API_KEY`（或 `TTS_CONFIG_ENV` 指向含 `TTS_API_KEY=` 的配置文件）、`TTS_MODEL_ID`、`TTS_VOICE`；
+   - `gen_english_audio.py`：`TTS_SCRIPT`、`TTS_VOICE_EN_TEACHER`、`TTS_VOICE_EN_LUCY`、`TTS_VOICE_EN_TITLE`、`TTS_VOICE_ZH`（无默认值，缺失报错退出）；
+   - `gen_learn_audio.py`：`TTS_SCRIPT`、`TTS_MODEL`、`TTS_VOICE`；
+   - `gen_audio.sh`：`TTS_SCRIPT`、`TTS_MODEL`、`TTS_VOICE_MAIN`、`TTS_VOICE_CHEER`、`TTS_VOICE_RETRY`、`OUT_DIR`；
+   - `classics_select.py` / `gen_classics_content.py`：`CLASSICS_SRC`；`songs_select.py` / `gen_songs_content.py`：`SONGS_SRC`。
+   新增脚本同样遵守：地址、凭据、模型、音色、素材路径全部从环境变量读取，缺参数直接报错退出，不写默认值。
+3. **音频元数据**：外部生成 / 下载的 mp3 入库前必须确认 ID3 中不含生成器 / 供应商 / 本机路径信息（如 `TXXX/AIGC`）；最稳妥是去除全部 ID3v2 与 ID3v1（童谣转码命令已带 `-map_metadata -1 -id3v2_version 0 -write_id3v1 0`）。仅含编码器信息（`Lavf` / `LAME`）的标签不含敏感信息，可保留。
+4. **文档与截图**：README / DEV_NOTES / CHANGELOG / 截图说明中不写供应商名、音色 ID、内网 IP、本机路径；电视地址写 `<电视IP>:5555`；构建命令用 `$PWD/tools/...`。TalkBack / 截图 / 日志中同样避免出现上述信息。
+5. **提交前扫描**（对跟踪文件、git 历史、工作区各扫一遍，应 0 命中）：
+   ```bash
+   git grep -nEi 'api[_-]?key|sk-|X-Api-Key|AIGC|192\.168\.|/Users/|/Volumes/|~/.config|~/.workbuddy|credentials'
+   git log -p --all | grep -nEi 'sk-[A-Za-z0-9]{16,}|api[_-]?key["'"'"' ]*[:=]|BEGIN (RSA |EC )?PRIVATE KEY'
+   for f in $(git ls-files '*.mp3'); do head -c 3 "$f" | grep -q ID3 && echo "ID3: $f"; done
+   ```
+   （`git grep` 会把 `docs/DEV_NOTES.md` 本节自身的示例词也扫出来，属误报；以排除本节后的结果为准。）
 
 ---
 
@@ -504,7 +563,7 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
 | 12-20 08:11 | `f4325b6` | feat | 英语扩到 21 关（新增 15 关）：水果 6 → 21 关 = 水果 6 + 颜色 7（red/yellow/blue/green/pink/purple/white）+ 彩虹 1（rainbow）+ 动物 7（cat/dog/bird/fish/duck/rabbit/panda），按「简单常见、适合学龄前」选词。`FruitKind` → `WordArt`（+ `isFruit`），`EnglishLesson.fruit` → `art`；`EnglishStageView` 新增颜色气球场景 / 彩虹生长场景 / 池塘与草地动物场景（7 种动物矢量自绘）、颜料滴与彩虹词卡图、露西展示模式手势、非水果关 `drawShowFx` 与 `en_sfx_chime`；`EnglishLessons` 用 `lesson()` 工厂；`gen_english_audio.py` 新增 `NEW_LESSONS` 生成 150 条语音（共 326 个 mp3；`Blue!` / `Rainbow!` / `I like blue!` 修正短词 TTS 拉长）。首页动态 3 页、默认文案 `0 / 21 关`、`第 1 / 3 页`。**待电视开机后真机验收 15 关画面/语音/闯关。** |
 | 12-20 11:50 | `99d62a1` | feat | 英语扩到 100 关（新增 79 关）：数字 `one..twenty`（20 关苹果计数短剧：`I have/see <n> apples.` + 各关不同的位置/状态句 + `I can count to <n>.`，中文用「数字N」与「数字N用英语怎么读呢？」）、颜色补 `black/brown`、形状 5（circle/square/triangle/star/heart）、家人 7、身体 6、食物 10、交通 6、学习用品 6、家居 5、自然 7、玩具 5；每关三句均按单词类别与词义定制。数据源 `assets/english_lessons_ext.py` → `assets/gen_lesson_seeds.py` → `EnglishLessonSeed.kt`（79 条）；`WordCategory` + `WordArt(val category)` 100 项 + `numberValue`；新建 `WordGlyphs.kt`（约 60 个矢量图标，人物 7 种、形状、五官、食物、交通、文具、家居、自然、玩具）；`EnglishStageView` 新增数字词卡 `drawNumberIcon`、数字短剧 `drawNumberScene`、通用物体短剧 `drawObjectScene`、`drawObjWordIcon`、BLACK/BROWN 颜色场景与 `showFxCenter` 新锚点；英语首页 100 关 10 页、进度条 100 段段距 1dp、XML 默认文案改 `0 / 100 关`、`第 1 / 10 页`；`gen_english_audio.py` 读取 `EXT_LESSONS`、支持 `--workers`（英语 1005 条语音 + 4 音效，总 1116 个 mp3 约 25MB）；`Four!/Heart!/Train!/Moon!/Ear!/Candy!` 修正单音节 TTS 拉长。真机验收：首页 0/100 与第 10/10 页、one/five 词卡与苹果计数短剧、闯关提问「数字一用英语怎么读呢？」+中文短剧逐句定格、第 100 关 robot 闯关全流程、14 类词卡图标全量截图 + 短剧代表帧。截图 v16。 |
 | 12-20 08:52 | `2100148` | fix | 英语首页 21 关 3 页分页适配：压缩顶部/hero/模式/进度/标题/网格间距，关卡卡片 136→116dp，`pagerBar` 在 1080p 下完整可见（原溢出被裁）。真机验收 15 个新关学习模式词卡与短剧（颜色气球 / 彩虹 / 池塘与草地动物）、红色关闯关中文短剧 6.35/13.0/20.9s 三处定格与尾声、下一关衔接、末关全部完成文案与首页 3 页翻页、进度/星星持久化。截图 v15，电视清数据复位主界面。 |
-| 12-21 18:10 | `1409317` | feat | 新增古诗词（38 关）与蒙学（32 关）两大类：主界面改为 2 行 × 3 列六卡（新增古诗词 / 蒙学入口，显式焦点导航）；数据源 `assets/classics_select.py` → `gen_classics_content.py` → `ClassicLessons.kt`（70 关 / 372 行 / 205 解读段）+ 复制 571 个行朗读与解读音频（assets/audio/classics/<workId>/）；`gen_classics_hint_audio.py` 用外部 TTS 外部音色合成 345 条前两字提示音（ffmpeg stdin 管道裁静音转 16k/24k）；新增 `ClassicsHomeActivity`（学习 / 闯关 / 闯关提示三卡、38 或 32 关 4 页分页、`cl_home_mode` / `cl_hint_on`）、`ClassicsLessonActivity`（学习模式逐行朗读 + 当前行高亮 + >4 行两列；闯关一行一题、提示开读前两字并高亮 / 提示关只显示整句、家长「再来一次 / 答错了 / 答对了 / 下一句」、整关完成加星 `classic_done_<id>`、下一关/回首页；听解读分段自动连播、↑↓ 换段 / 确定重听 / 返回恢复原状态、无解读置灰并提示；关卡内一键切换提示并持久化）与两套布局；APK 约 41MB（音频 2032 个约 33MB）。**提交时电视离线，真机验收待电视开机后执行。** |
+| 12-21 18:10 | `1409317` | feat | 新增古诗词（38 关）与蒙学（32 关）两大类：主界面改为 2 行 × 3 列六卡（新增古诗词 / 蒙学入口，显式焦点导航）；数据源 `assets/classics_select.py` → `gen_classics_content.py` → `ClassicLessons.kt`（70 关 / 372 行 / 205 解读段）+ 复制 571 个行朗读与解读音频（assets/audio/classics/<workId>/）；`gen_classics_hint_audio.py` 用外部 TTS 合成 345 条前两字提示音（ffmpeg stdin 管道裁静音转 16k/24k）；新增 `ClassicsHomeActivity`（学习 / 闯关 / 闯关提示三卡、38 或 32 关 4 页分页、`cl_home_mode` / `cl_hint_on`）、`ClassicsLessonActivity`（学习模式逐行朗读 + 当前行高亮 + >4 行两列；闯关一行一题、提示开读前两字并高亮 / 提示关只显示整句、家长「再来一次 / 答错了 / 答对了 / 下一句」、整关完成加星 `classic_done_<id>`、下一关/回首页；听解读分段自动连播、↑↓ 换段 / 确定重听 / 返回恢复原状态、无解读置灰并提示；关卡内一键切换提示并持久化）与两套布局；APK 约 41MB（音频 2032 个约 33MB）。**提交时电视离线，真机验收待电视开机后执行。** |
 | 12-21 21:40 | `058023f` | fix | 古诗词 / 蒙学真机验收（补齐 `1409317` 待验收项）与四项修正：①主界面返回焦点记忆（`lastFocusedIndex` + `restoreCardFocus`）；②古诗词 / 蒙学首页进度卡 ←/→ 焦点（← `modeLearn`、→ `hintCard`）；③整关完成横幅「★ 太棒了！」移到诗文区下方，不再遮挡诗句；④学习模式朗读完成后不再高亮最后一行。真机验收通过：主界面 2×3 六卡与焦点导航、古诗词首页 0/38 与第 4/4 页、蒙学首页 0/32 与第 4/4 页（2 张卡）、静夜思学习完成 / 游子吟 6 行两列 / 三字经 8 行两列 / 笠翁对韵学习与闯关、听解读（古诗 4 段 ↑↓ 换段 / 三字经整章 1 段 / 笠翁对韵置灰 Toast「本关暂无解读」/ 返回恢复原状态）、闯关提示开（前两字高亮 + 读提示）与提示关（整句无高亮）、答错 / 答对 / 下一句 / 整关完成（首次 +1 星、复习不改星）/ 下一关衔接、关卡内 `提示：开/关` 一键切换与首页卡片双向持久化、进度 2/38 与星星 2 持久化。**注意 adb `input tap` 会进入触摸模式导致无焦点高亮，验收一律用方向键（见 §7.2-11）。** 截图 v17，验收后已清应用数据复位主界面。 |
 | 12-21 22:14 | `f1a5048` | chore | 开源发布 v1.2.0：新增 MIT `LICENSE`（Copyright (c) 2026 rockroll2019）；运行音频 2032 个（约 33MB）全部入库并移除 `.gitignore` 的音频忽略项、新增 `*.miora` 忽略；新增 Gradle Wrapper（Gradle 7.5 + SHA-256 校验，已用 Wrapper 构建通过）；`versionCode` 2→3、`versionName` 1.1→1.2.0（APK 37,585,513 字节）；新增 `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md` / `docs/images/`（13 张截图）；本文档更新 §1 / §3 / §4.3 / §4.5 / §5 / §6 / §7.2-12 / §7.6 / §8；推送 `main` 并打标签 `v1.2.0`。**注：`activity_lesson.xml` / `activity_english_lesson.xml` 底部「按「上」可切换」提示文案与实际键位不符，待后续修正。** |
 | 12-21 22:28 | `85643b9` | fix | 识字 / 英语关卡页底部提示文案改为「顶部可切换 学习 / 闯关 模式」：原「按「上」可切换」与实际键位不符（两页均无全局 ↑ 键处理，需聚焦顶部 `modeSwitch` 胶囊后按确定或 ←/→ 选模式）；真机复核识字、英语第 1 关学习页文案显示正确。 |

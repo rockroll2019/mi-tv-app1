@@ -22,6 +22,8 @@
         <activity android:name=".EnglishLessonActivity" android:exported="false" />
         <activity android:name=".ClassicsHomeActivity" android:exported="false" />
         <activity android:name=".ClassicsLessonActivity" android:exported="false" />
+        <activity android:name=".SongHomeActivity" android:exported="false" />
+        <activity android:name=".SongPlayerActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />
     </application>
 </manifest>
