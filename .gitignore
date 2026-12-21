@@ -22,13 +22,14 @@ captures/
 *.tmp
 *.log
 
-# Working material (duplicated or regenerable)
+# Working material (raw sources / duplicated / regenerable; runtime audio under
+# app/src/main/assets/audio/ IS tracked so the repo is self-contained)
 /assets/audio/
 /assets/raw/
 /assets/screenshots/
 
-# Generated TTS audio bundled into the APK (regenerate with assets/gen_*_audio.py; not pushed)
-/app/src/main/assets/audio/
+# Local design drafts (not part of the application)
+*.miora
 
 # Hanzi stroke data downloads (regenerate with assets/hanzi/convert.py)
 /assets/hanzi/hwd.tgz

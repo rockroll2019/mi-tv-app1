@@ -15,9 +15,10 @@
 | 技术栈 | Kotlin + 原生 View/XML 布局 + Canvas 纯代码自绘（无 Jetpack Compose、无外部图片素材依赖） |
 | SDK | minSdk 23 / targetSdk 30 / compileSdk 33 |
 | 构建 | Gradle 7.5（`tools/gradle-7.5`）+ JDK 17（`tools/jdk/amazon-corretto-17.jdk`），Kotlin 1.7.x |
-| 版本 | versionCode 2 / versionName 1.1 |
+| 版本 | versionCode 3 / versionName 1.2.0 |
 | 视觉基调 | 宣纸暖底 + 白卡大圆角 + 柔和投影；焦点统一「靛蓝实心反白 + 放大 + 抬升」 |
-| 远程仓库 | `git@github.com:rockroll2019/mi-tv-app1.git`（main 分支；**音频文件不入库、不推送**） |
+| 开源协议 | MIT（`LICENSE`，Copyright (c) 2026 rockroll2019）；对外文档 `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md` |
+| 远程仓库 | `git@github.com:rockroll2019/mi-tv-app1.git`（main 分支；**MIT 开源，运行所需音频与笔顺数据全部随仓库分发**） |
 
 ---
 
@@ -219,9 +220,9 @@
 | 7. 英语体验完善 | 英语首页（`EnglishHomeActivity`）+ 中文翻译开关（首页 / 关卡页，关闭后只朗读英文、文字仍显示）；跟读倒计时 6→3 秒；短剧语音严格排队消除抢读；修复短剧天空随帧闪烁（Paint alpha 调制 shader）；闯关提问改「苹果用英语怎么读呢？」；答对后改播中文短剧并逐句追问「用英语怎么说呢？」+ 精确定格等待家长按「下一句」；露西手臂肘部改外弯；开场语音改「小腿盘盘坐，开始学习识字」。截图 v14。 |
 | 8. 英语 6 关水果 | 新增 5 关水果单词 `banana / orange / pear / grape / peach`（第 2~6 关，`FruitKind` 区分）；`EnglishStageView` 泛化为 6 种水果矢量绘制（苹果/香蕉/橙子/梨/葡萄/桃子）+ 三类果园场景（共用果树 / 香蕉树 / 葡萄架）+ 词卡单词与中文动态化；每关独立闯关中文提问音频；`gen_english_audio.py` 新增 50 条语音（共 65 条英语语音 + 4 音效）；修「Pear.」被读成拼读 5s+ 改读「A pear.」。 |
 | 9. 英语扩到 21 关 | 新增 15 关：颜色 7（`red / yellow / blue / green / pink / purple / white`）、彩虹（`rainbow`）、动物 7（`cat / dog / bird / fish / duck / rabbit / panda`）。`FruitKind` 更名 `WordArt`（21 个类型 + `isFruit` 扩展），`EnglishLessons.kt` 用 `lesson(n, …)` 统一构造 21 关；`EnglishStageView` 新增词卡图标（颜料滴 / 六色彩虹 / 7 种小动物）、颜色气球短剧、雨后彩虹短剧、动物草地与池塘（fish / duck）短剧，`drawLucy` 增加「展示模式」手势关键帧（指 → 张手 → 双手欢呼 → 挥手）；`gen_english_audio.py` 按表批量新增 150 条语音（共 215 条语音 + 4 音效，共 326 个 mp3）；修 `Blue. / Rainbow. / I like blue.` 被拖长 2~3.5s（改 `Blue! / Rainbow! / I like blue!`）。真机验收 15 关学习模式（词卡 + 短剧各关键时刻）、红色关闯关中文短剧三处定格与尾声、黄色关下一关衔接、末关全部完成文案；修英语首页布局：3 页分页栏出现后原间距在 1080p 下溢出、分页栏被裁到屏外（压缩顶部/模式/进度/卡片高度至 116dp，1080p 实测分页栏完整可见且可翻 3 页）。截图 v15。 |
-
 | 10. 英语扩到 100 关 | 新增 79 关：数字 20（`one..twenty`）、颜色补 2（black/brown）、形状 5、家人 7、身体 6、食物 10、交通 6、学习用品 6、家居 5、自然 7、玩具 5。**三句句型按类别/词义定制**（如 `five` → `I have five apples. / Five apples in my bag. / I can count to five.`），数据源为 `assets/english_lessons_ext.py` → `gen_lesson_seeds.py` 生成 `EnglishLessonSeed.kt`；`WordArt` 扩到 100 项并引入 `WordCategory` / `numberValue`；新建 `WordGlyphs.kt`（约 60 个矢量图标）；`EnglishStageView` 新增 `drawNumberIcon` / `drawNumberScene` / `drawObjectScene` 与 BLACK/BROWN 颜色场景；首页 100 关 10 页、进度条 100 段段距改 1dp；`gen_english_audio.py` 改为读取 `EXT_LESSONS` 并支持 `--workers`（共 1116 个 mp3：英语 1005 条语音 + 4 音效 + 识字 107）。真机验收：首页 0/100 与第 10/10 页、数字关 `one`/`five` 词卡与苹果计数短剧、闯关提问+中文短剧、第 100 关 robot 闯关全流程、各类别词卡图标抽查。截图 v16。 |
-| 11. 古诗词与蒙学两大类的接入 | 主界面改为 2 行 × 3 列六卡（新增古诗词 / 蒙学）；从本地素材库导出内容选篇：古诗 38 首 + 蒙学 32 关（三字经 / 弟子规 / 小儿语 / 笠翁对韵），`assets/classics_select.py` 为选篇配置，`gen_classics_content.py` 生成 `ClassicLessons.kt` 并复制 571 个行朗读 / 解读音频，`gen_classics_hint_audio.py` 用外部 TTS 外部音色合成 345 条前两字提示音；新增 `ClassicsHomeActivity` / `ClassicsLessonActivity` 与两套布局：学习模式逐行朗读带拼音、闯关模式一行一题（提示开读前两字并高亮 / 提示关只显示整句）、家长按键判对错、整关完成加星、听解读按段自动连播（↑↓ 换段、确定重听、返回回原状态、无解读置灰）、首页与关卡内均可一键切换提示开关。真机验收待电视开机后执行（提交时电视离线）。 |
+| 11. 古诗词与蒙学两大类的接入 | 主界面改为 2 行 × 3 列六卡（新增古诗词 / 蒙学）；从本地素材库导出内容选篇：古诗 38 首 + 蒙学 32 关（三字经 / 弟子规 / 小儿语 / 笠翁对韵），`assets/classics_select.py` 为选篇配置，`gen_classics_content.py` 生成 `ClassicLessons.kt` 并复制 571 个行朗读 / 解读音频，`gen_classics_hint_audio.py` 用外部 TTS 外部音色合成 345 条前两字提示音；新增 `ClassicsHomeActivity` / `ClassicsLessonActivity` 与两套布局：学习模式逐行朗读带拼音、闯关模式一行一题（提示开读前两字并高亮 / 提示关只显示整句）、家长按键判对错、整关完成加星、听解读按段自动连播（↑↓ 换段、确定重听、返回回原状态、无解读置灰）、首页与关卡内均可一键切换提示开关。真机验收通过（`058023f` 四项修正；截图 v17，已清数据复位主界面）。 |
+| 12. 开源发布 v1.2.0 | 新增 MIT `LICENSE`；运行音频 2032 个（约 33MB）全部入库；新增 Gradle Wrapper（Gradle 7.5 + SHA-256 校验）；版本号 1.2.0 / versionCode 3；新增 `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md` / `docs/images/`；推送 `main` 并打标签 `v1.2.0`。 |
 
 ---
 
@@ -263,7 +264,7 @@
 
 - `app/src/main/res/drawable/`：`bg_canvas.webp`（宣纸底纹）、`teacher_avatar.webp`、`drawable-xhdpi/app_banner.png`（TV 横幅 640×360）、`mipmap-*/ic_launcher.png`（老师头像圆角方形图标）、`mipmap-*/ic_launcher_round.png` 等。
 - `app/src/main/assets/hanzi/`：`index.json` + 100 个笔顺 JSON（**入库**）。
-- `app/src/main/assets/audio/`：2032 条 mp3（**不入库，脚本重建**，见 §5；约 33MB）：
+- `app/src/main/assets/audio/`：2032 条 mp3（**入库，约 33MB**，克隆即可构建；重建脚本见 §5）：
   - 识字：`learn_<name>.mp3` ×100、`intro_01/02`（小腿盘盘坐 / 开始学习识字）、`quiz_prompt`、`fb_correct/wrong/retry/next`（共 107 条）；
   - 英语 100 关：每关 10 条语音（`en_word_<id>`、`zh_word_<id>`、`en_lN_title`、`en_lN_01..03`、`zh_lN_01..03`、提问音频；第 1 关为 `en_quiz_prompt`，其余 2~100 关为 `en_quiz_<id>`）共 1000 条，加公共 `zh_ask_sentence`（「用英语怎么说呢？」）与 `en_fb_correct/wrong/retry/next` 共 1005 条语音；`en_sfx_chime/whoosh/crunch/thud` 4 条程序化音效（英语音频文件共 1009 个）；
   - 古诗词与蒙学 70 关：`classics/<workId>/<原文件名>.mp3` 行朗读 `N_r` 与解读 `g0_t` / `N_t`（按原名去重，共 571 个）+ `classics/hints/h001..h345.mp3` 前两字提示音 345 个（共 916 个、约 8.2MB）。
@@ -282,11 +283,23 @@
 | `hanzi/convert.py` | 把 `assets/hanzi/package/<汉字>.json`（hanzi-writer-data）转成归一化笔顺 JSON + `index.json` |
 | `gen_audio.sh` | 早期音频生成脚本（路径已过时，仅作历史参考；现行用 `gen_learn_audio.py`） |
 
+### 4.5 仓库与开源文件
+
+| 文件 | 说明 |
+| --- | --- |
+| `LICENSE` | MIT License（Copyright (c) 2026 rockroll2019） |
+| `README.md` | 项目介绍、功能总览、截图、玩法、构建与安装、结构、内容与音频、已知限制、许可证与素材声明 |
+| `CHANGELOG.md` | 版本更新记录（Keep a Changelog 格式；`1.2.0` 起发版登记并打 `vX.Y.Z` 标签） |
+| `CONTRIBUTING.md` | 贡献指南（开发环境、分支与提交、代码约定、文档要求、走查清单） |
+| `gradlew` / `gradlew.bat` / `gradle/wrapper/` | Gradle 7.5 Wrapper；`gradle-wrapper.properties` 附官方发行包 SHA-256 校验 |
+| `docs/images/` | README 截图 13 张（取自 `assets/screenshots/` 验收归档） |
+| `docs/DEV_NOTES.md` | 本文档：开发记录与维护手册 |
+
 ---
 
 ## 5. 素材与音频生产流程
 
-1. **音频不随仓库分发**，克隆后必须在本机重建，否则应用可运行但无声：
+1. **音频随仓库分发**：`app/src/main/assets/audio/` 已全部入库，克隆即可构建并带完整语音，无需本机重建。仅在改动关卡内容或语音时按需重建；脚本依赖外部 TTS 凭据与本地素材库素材源（凭据与素材不入库）：
    ```bash
    python3 assets/gen_learn_audio.py                    # 补齐 100 条汉字讲解（依赖本机 $TTS_SCRIPT_DIR 及凭据）
    python3 assets/gen_lesson_seeds.py                   # 改过 english_lessons_ext.py 后生成 EnglishLessonSeed.kt（不依赖网络）
@@ -310,11 +323,12 @@
 ## 6. 构建 / 安装 / 真机调试
 
 ```bash
-# 1) 构建
+# 1) 构建（推荐 Gradle Wrapper：首次自动下载 Gradle 7.5 并校验 SHA-256）
 export JAVA_HOME=$PWD/tools/jdk/amazon-corretto-17.jdk/Contents/Home
 export ANDROID_HOME=$PWD/tools/sdk
-./tools/gradle-7.5/bin/gradle assembleDebug --no-daemon -q
-# 产物：app/build/outputs/apk/debug/app-debug.apk（约 41MB，其中音频约 33MB / 2032 个 mp3）
+./gradlew assembleDebug --no-daemon -q
+# 本机离线工具链替代（/tools 不入库）：./tools/gradle-7.5/bin/gradle assembleDebug --no-daemon -q
+# 产物：app/build/outputs/apk/debug/app-debug.apk（约 36MB / 37,585,513 字节，其中音频约 33MB / 2032 个 mp3）
 
 # 2) adb 统一用函数包装（切忌把 "-s host:port" 存进 zsh 变量）
 A() { ./tools/platform-tools/adb -s <电视IP>:5555 "$@"; }
@@ -337,7 +351,7 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
 # 帧间差 mad=0 即完全定格，可用来核对暂停点/闪烁/气泡切换时刻
 
 # 5) 验收收尾
-#    清空 progress/app_settings → 重启到主界面 → 确认截图；追加本文档「变更记录」→ git 提交 → 推送（不带音频）
+#    清空 progress/app_settings → 重启到主界面 → 确认截图；追加本文档「变更记录」与 CHANGELOG.md → git 提交 → 推送（含音频与文档）
 ```
 
 ---
@@ -371,6 +385,7 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
 9. **古诗词 / 蒙学听解读模式**：`ClassicsLessonActivity.dispatchKeyEvent` 全局拦截 ↑/↓ 换段（边界重听当前段）、确定/回车重听本段、←/→ 吞掉，返回键放行给 `onBackPressed` 退出解读；不能靠底部按钮焦点处理——否则「确定」会先被聚焦按钮消费。进入解读时 `explainScroll.requestFocus()`；退出时按原模式恢复界面与焦点（学习模式暂停在当前句、闯关保持当前题 / 答对 / 完成状态）。关卡内「提示：开/关」与首页共用 `cl_hint_on`，切换后立即重绘当前题并按新状态重播或不播前两字。
 10. **主界面返回焦点**：`MainActivity` 用 `lastFocusedIndex` 记住最后聚焦的模块卡，`onResume` 调 `restoreCardFocus()` 重新 `requestFocus`；否则从模块页返回后焦点丢失，按方向键会跳回「识字」。古诗词 / 蒙学首页 `progressJump`（右上进度卡）必须显式处理 ←/→：← 到 `modeLearn`、→ 到 `hintCard`（否则在进度卡上按右键无反应，无法直达提示开关）。
 11. **adb `input tap` 会进入触摸模式**：触摸模式下 `requestFocus()` 不生效、画面无焦点高亮，且要按一下方向键才会退出。真机遥控器不会进入触摸模式；自动化走查不要用 `input tap`（改用方向键），否则会误判「焦点丢失」。
+12. **底部按键提示文案与实际不符（待修）**：`activity_lesson.xml` 与 `activity_english_lesson.xml` 底部仍写着「按「上」可切换 学习 / 闯关 模式」，但 `LessonActivity`、`EnglishLessonActivity` 均未处理全局 ↑ 键；实际切换方式是聚焦顶部 `modeSwitch` 胶囊后按确定（聚焦时 ←/→ 直接选模式）。演示时以顶部胶囊为准；后续可把两处文案改为「顶部可切换 学习 / 闯关 模式」。
 
 ### 7.3 动画 / Canvas（Skia）
 
@@ -444,11 +459,12 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
 
 ### 7.6 Git / 仓库
 
-1. 不提交：`/tools/`（本地 JDK/SDK/adb，约 1.1GB）、`/.workbuddy/`、`/assets/audio/`、`/assets/screenshots/`、`/assets/hanzi/package/` 等下载物、`app/src/main/assets/audio/`（生成音频约 12MB）、`build/`、`*.apk`、`.gradle/` 等。
-2. 音频已用 `filter-branch` 从全部历史中移除；远程仓库不含任何 mp3。若之后误提交音频，需再次清理历史后再推送。
-3. 远程 `git@github.com:rockroll2019/mi-tv-app1.git`，分支 `main`；提交信息用中文 `type: 摘要`（feat / fix / chore / docs）。
-4. `小米电视语音互动app开发.miora` 为本地草稿文件（未跟踪），不入库。
-5. **每次提交前先更新本文档「变更记录」**；纯文档改动直接 `docs: …` 提交。
+1. 不提交：`/tools/`（本地 JDK/SDK/adb，约 1.1GB）、`/.workbuddy/`、`/assets/audio/`（原始素材副本）、`/assets/raw/`、`/assets/screenshots/`、`/assets/hanzi/package/` 等下载物、`build/`、`*.apk`、`.gradle/`、`local.properties`、`*.miora` 等。
+2. **运行所需音频入库**：`app/src/main/assets/audio/` 的 2032 个 mp3（约 33MB）随仓库分发（`1.2.0` 起；早期「音频不入库」约定作废——仓库早期历史曾用 `filter-branch` 清除音频，旧提交中无 mp3）。删改音频后需同步脚本 / 数据并重新构建核对；单个文件远小于 GitHub 100MB 限制。
+3. 开源协议：MIT（`LICENSE`）；对外文档 `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md`，截图放 `docs/images/`；素材来源与版权声明见 README「许可证与素材声明」。
+4. 远程 `git@github.com:rockroll2019/mi-tv-app1.git`，分支 `main`；提交信息用中文 `type: 摘要`（feat / fix / docs / chore / refactor）。发版时在 `app/build.gradle.kts` 递增 `versionCode`、更新 `versionName`，并打标签 `vX.Y.Z`（如 `v1.2.0`）。
+5. `小米电视语音互动app开发.miora` 为本地草稿文件（已由 `.gitignore` 的 `*.miora` 排除），不入库。
+6. **每次提交前先更新本文档「变更记录」与 `CHANGELOG.md`**；纯文档改动直接 `docs: …` 提交。
 
 ---
 
@@ -459,7 +475,7 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
 3. 构建 → `adb install -r` → 遥控器走通正反流程（学习 / 闯关 / 错答 / 跳读 / 下一关 / 回首页）。
 4. 真机截图留档 `assets/screenshots/vN/`；记录发现的问题，当场修复并重测。
 5. 清空电视 `progress.xml`、`app_settings.xml`，重启到主界面。
-6. 在本文档补「注意点」（若有新坑）与「变更记录」一行 → `git add`（仅源码/资源/文档，无音频）→ commit → `git push origin main`。
+6. 在本文档补「注意点」（若有新坑）与「变更记录」一行，并更新 `CHANGELOG.md` → `git add`（源码 / 资源 / 文档 / 音频）→ commit → `git push origin main`。
 
 ---
 
@@ -490,3 +506,4 @@ A pull /sdcard/rec.mp4 /tmp/rec.mp4 && ffmpeg -v error -i /tmp/rec.mp4 -vf fps=2
 | 12-20 08:52 | `2100148` | fix | 英语首页 21 关 3 页分页适配：压缩顶部/hero/模式/进度/标题/网格间距，关卡卡片 136→116dp，`pagerBar` 在 1080p 下完整可见（原溢出被裁）。真机验收 15 个新关学习模式词卡与短剧（颜色气球 / 彩虹 / 池塘与草地动物）、红色关闯关中文短剧 6.35/13.0/20.9s 三处定格与尾声、下一关衔接、末关全部完成文案与首页 3 页翻页、进度/星星持久化。截图 v15，电视清数据复位主界面。 |
 | 12-21 18:10 | `1409317` | feat | 新增古诗词（38 关）与蒙学（32 关）两大类：主界面改为 2 行 × 3 列六卡（新增古诗词 / 蒙学入口，显式焦点导航）；数据源 `assets/classics_select.py` → `gen_classics_content.py` → `ClassicLessons.kt`（70 关 / 372 行 / 205 解读段）+ 复制 571 个行朗读与解读音频（assets/audio/classics/<workId>/）；`gen_classics_hint_audio.py` 用外部 TTS 外部音色合成 345 条前两字提示音（ffmpeg stdin 管道裁静音转 16k/24k）；新增 `ClassicsHomeActivity`（学习 / 闯关 / 闯关提示三卡、38 或 32 关 4 页分页、`cl_home_mode` / `cl_hint_on`）、`ClassicsLessonActivity`（学习模式逐行朗读 + 当前行高亮 + >4 行两列；闯关一行一题、提示开读前两字并高亮 / 提示关只显示整句、家长「再来一次 / 答错了 / 答对了 / 下一句」、整关完成加星 `classic_done_<id>`、下一关/回首页；听解读分段自动连播、↑↓ 换段 / 确定重听 / 返回恢复原状态、无解读置灰并提示；关卡内一键切换提示并持久化）与两套布局；APK 约 41MB（音频 2032 个约 33MB）。**提交时电视离线，真机验收待电视开机后执行。** |
 | 12-21 21:40 | `058023f` | fix | 古诗词 / 蒙学真机验收（补齐 `1409317` 待验收项）与四项修正：①主界面返回焦点记忆（`lastFocusedIndex` + `restoreCardFocus`）；②古诗词 / 蒙学首页进度卡 ←/→ 焦点（← `modeLearn`、→ `hintCard`）；③整关完成横幅「★ 太棒了！」移到诗文区下方，不再遮挡诗句；④学习模式朗读完成后不再高亮最后一行。真机验收通过：主界面 2×3 六卡与焦点导航、古诗词首页 0/38 与第 4/4 页、蒙学首页 0/32 与第 4/4 页（2 张卡）、静夜思学习完成 / 游子吟 6 行两列 / 三字经 8 行两列 / 笠翁对韵学习与闯关、听解读（古诗 4 段 ↑↓ 换段 / 三字经整章 1 段 / 笠翁对韵置灰 Toast「本关暂无解读」/ 返回恢复原状态）、闯关提示开（前两字高亮 + 读提示）与提示关（整句无高亮）、答错 / 答对 / 下一句 / 整关完成（首次 +1 星、复习不改星）/ 下一关衔接、关卡内 `提示：开/关` 一键切换与首页卡片双向持久化、进度 2/38 与星星 2 持久化。**注意 adb `input tap` 会进入触摸模式导致无焦点高亮，验收一律用方向键（见 §7.2-11）。** 截图 v17，验收后已清应用数据复位主界面。 |
+| 12-21 22:20 | `PENDING` | chore | 开源发布 v1.2.0：新增 MIT `LICENSE`（Copyright (c) 2026 rockroll2019）；运行音频 2032 个（约 33MB）全部入库并移除 `.gitignore` 的音频忽略项、新增 `*.miora` 忽略；新增 Gradle Wrapper（Gradle 7.5 + SHA-256 校验，已用 Wrapper 构建通过）；`versionCode` 2→3、`versionName` 1.1→1.2.0（APK 37,585,513 字节）；新增 `README.md` / `CHANGELOG.md` / `CONTRIBUTING.md` / `docs/images/`（13 张截图）；本文档更新 §1 / §3 / §4.3 / §4.5 / §5 / §6 / §7.2-12 / §7.6 / §8；推送 `main` 并打标签 `v1.2.0`。**注：`activity_lesson.xml` / `activity_english_lesson.xml` 底部「按「上」可切换」提示文案与实际键位不符，待后续修正。** |
