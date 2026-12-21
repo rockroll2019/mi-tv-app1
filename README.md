@@ -71,7 +71,7 @@
 | --- | --- | --- | --- |
 | ![听解读](docs/images/classics-explain.png) | ![闯关提示开](docs/images/classics-quiz-hint.png) | ![闯关答对](docs/images/classics-quiz-correct.png) | ![整关完成](docs/images/classics-quiz-done.png) |
 
-> 以上截图取自真机验收归档（`assets/screenshots/`，不入库）；更多状态（首页第 4 页、笠翁对韵无解读提示、提示关、整关完成等）见 `docs/DEV_NOTES.md` §9。
+> 以上截图取自真机验收归档（`assets/screenshots/`，不入库；README 用图在 `docs/images/`）；各截图对应的验收项见 `docs/DEV_NOTES.md` §9 的 `058023f` 变更记录。
 
 ---
 
