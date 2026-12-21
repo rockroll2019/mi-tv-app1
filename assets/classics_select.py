@@ -2,9 +2,8 @@
 # -*- coding: utf-8 -*-
 """古诗词与蒙学选篇配置（唯一数据源）。
 
-素材来自本地素材库的导出内容（dist/content）：
-  <素材目录>
-可用环境变量 CLASSICS_SRC 覆盖该目录。
+素材目录由环境变量 CLASSICS_SRC 指定（目录内需包含 volumes/gushi.json 与
+volumes/qimeng.json 两个导出数据文件），仓库不包含原始素材。
 
 每一条选篇格式：(workId, 展示标题覆盖或 None, 起始行, 结束行不含)
   - 展示标题为 None 时取源数据标题（把 " · " 替换为 "·"）
@@ -18,9 +17,7 @@ from __future__ import annotations
 
 import os
 
-SOURCE_DIR = os.environ.get(
-    "CLASSICS_SRC", "<素材目录>"
-)
+SOURCE_DIR = os.environ.get("CLASSICS_SRC", "").strip()
 
 # ---------------------------------------------------------------------------
 # 古诗词（38 首）：优先最常见、最简单、适合学龄前儿童的名篇

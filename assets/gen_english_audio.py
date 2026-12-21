@@ -4,17 +4,11 @@
 英语大类音频生成脚本（100 关：水果 6 + 颜色 9 + 彩虹 1 + 动物 7 + 第 22~100 关扩展）。
 扩展关卡的文案来自 assets/english_lessons_ext.py（与 gen_lesson_seeds.py 同一数据源）。
 
-音色约定（外部 TTS VoiceType）：
-  英语老师 / 露西（Lucy）：403006  YunMia（超自然 2.0 · 美音女助手）
-  英文标题 / 男声备选：      403007  YunLeo（超自然 2.0 · 美音男助手）
-  英文备选男声：             501008  WeJames（大模型）
-  英文备选女声：             501009  WeWinny（大模型）
-  中文旁白（本大类统一）：    601009  爱小芊（多情感大模型女声）
-  中文童声备选：             101015  智萌（精品男童声）
-  中文女声备选：             603007  邻家女孩（超自然）
-
-凭据由外部 TTS 技能脚本自行读取（<TTS 凭据文件>），
-本脚本不保存任何密钥。生成后调用 ffmpeg 裁掉首尾静音，便于动画与语音对时。
+语音由外部 TTS 命令行工具生成，工具路径通过环境变量 TTS_SCRIPT 提供，
+凭据由该工具自行读取（仓库不保存任何密钥）。工具需支持以下参数：
+  <text> -o <out.mp3> --voice-type <id> --primary-language <1|2> --speed <n> --sample-rate <hz>
+  [--emotion <name>]
+生成后调用 ffmpeg 裁掉首尾静音，便于动画与语音对时。
 """
 import os
 import subprocess
@@ -26,12 +20,13 @@ import struct
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "app", "src", "main", "assets", "audio")
-TTS = os.path.expanduser("$TTS_SCRIPT")
+TTS = os.environ.get("TTS_SCRIPT", "").strip()
 
-VOICE_EN_TEACHER = "403006"   # YunMia
-VOICE_EN_LUCY = "403006"      # 与老师同一音色，稍作区分：露西台词用原速
-VOICE_EN_TITLE = "403007"     # YunLeo
-VOICE_ZH = "601009"           # 爱小芊
+# 音色标识由环境变量提供（不在仓库中固定具体音色）
+VOICE_EN_TEACHER = os.environ.get("TTS_VOICE_EN_TEACHER", "").strip()   # 英文女声（老师）
+VOICE_EN_LUCY = os.environ.get("TTS_VOICE_EN_LUCY", "").strip() or VOICE_EN_TEACHER  # 露西（缺省同老师）
+VOICE_EN_TITLE = os.environ.get("TTS_VOICE_EN_TITLE", "").strip()       # 英文男声（标题）
+VOICE_ZH = os.environ.get("TTS_VOICE_ZH", "").strip()                   # 中文旁白
 
 # (文件名, 文本, 音色, 语言 1中文/2英文, 语速, 情感, 说明)
 LINES = [
@@ -328,8 +323,11 @@ def gen_sfx():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    if not os.path.exists(TTS):
-        print("找不到外部 TTS 脚本:", TTS)
+    if not TTS or not os.path.exists(TTS):
+        print("找不到 TTS 脚本，请设置环境变量 TTS_SCRIPT")
+        sys.exit(1)
+    if not (VOICE_EN_TEACHER and VOICE_EN_TITLE and VOICE_ZH):
+        print("请设置音色环境变量 TTS_VOICE_EN_TEACHER、TTS_VOICE_EN_TITLE、TTS_VOICE_ZH（可选 TTS_VOICE_EN_LUCY）")
         sys.exit(1)
     force = "--force" in sys.argv
     workers = 1

@@ -19,9 +19,10 @@ LESSONS_KT = os.path.join(
     ROOT, 'app', 'src', 'main', 'java', 'com', 'workbuddy', 'mitvlearn', 'Lessons.kt'
 )
 OUT = os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'audio')
-TTS = '$TTS_SCRIPT'
-MODEL = '<TTS_MODEL>'
-VOICE = '<TTS_VOICE>'
+# 外部 TTS 命令行工具与参数由环境变量提供（仓库不保存凭据）
+TTS = os.environ.get('TTS_SCRIPT', '').strip()
+MODEL = os.environ.get('TTS_MODEL', '').strip()
+VOICE = os.environ.get('TTS_VOICE', '').strip()
 RATE, PITCH, VOLUME = '0.92', '1.0', '58'
 
 
@@ -61,6 +62,8 @@ def synth(item):
 
 
 def main():
+    if not (TTS and os.path.isfile(TTS) and MODEL and VOICE):
+        raise SystemExit('请设置 TTS_SCRIPT（TTS 脚本路径）、TTS_MODEL 与 TTS_VOICE 环境变量')
     os.makedirs(OUT, exist_ok=True)
     lessons = load_lessons()
     assert len(lessons) == 100, 'Lesson 数量应为 100，实际 %d' % len(lessons)

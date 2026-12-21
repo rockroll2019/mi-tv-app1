@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""合成古诗词 / 蒙学闯关的「前两字」提示音（外部 TTS · 外部音色）。
+"""合成古诗词 / 蒙学闯关的「前两字」提示音。
 
 读取 assets/classics_hints.json（由 gen_classics_content.py 生成，345 条去重后的前两字），
-逐条调用外部 TTS 流式接口合成，ffmpeg 裁掉首尾静音并转 16kHz 单声道 24kbps mp3，
+逐条调用外部流式语音合成 HTTP 接口（POST JSON；响应为逐行 JSON 事件，audio 事件带 base64 音频），
+ffmpeg 裁掉首尾静音并转 16kHz 单声道 24kbps mp3，
 输出 app/src/main/assets/audio/classics/hints/<id>.mp3。
 
-凭据：环境变量 TTS_API_KEY，或 <TTS 凭据文件>
-（与本地素材库素材库/scripts/tts3.py 共用；与外置源朗读同一音色）。
+接口与凭据全部通过环境变量提供，仓库不保存任何密钥：
+  TTS_API_URL     流式合成接口完整地址（可含 {voice} 占位符，由 TTS_VOICE 替换）
+  TTS_API_KEY     API Key（以请求头 X-Api-Key 发送）
+  TTS_MODEL_ID    模型标识（可选）
+  TTS_VOICE       音色标识（可选；用于替换 URL 中的 {voice} 占位符）
+  TTS_CONFIG_ENV  可选，KEY=VALUE 格式的 .env 文件路径；未设置 TTS_API_KEY 时从中读取
 
 用法：
   python3 assets/gen_classics_hint_audio.py            # 只补缺失（幂等）
@@ -35,10 +40,10 @@ ROOT = Path(__file__).resolve().parent.parent
 HINTS_JSON = ROOT / "assets/classics_hints.json"
 OUT_DIR = ROOT / "app/src/main/assets/audio/classics/hints"
 
-API_BASE = "<TTS_API_URL>"
-MODEL_ID = "<TTS_MODEL>"
-VOICE = "<TTS_VOICE>"  # 外部音色（与外置源行朗读一致）
-CONFIG_ENV = os.path.expanduser("<TTS 凭据文件>")
+API_URL = os.environ.get("TTS_API_URL", "").strip()
+MODEL_ID = os.environ.get("TTS_MODEL_ID", "").strip()
+VOICE = os.environ.get("TTS_VOICE", "").strip()
+CONFIG_ENV = os.environ.get("TTS_CONFIG_ENV", "").strip()
 
 TRIM_AF = (
     "silenceremove=start_periods=1:start_silence=0.02:start_threshold=-45dB,"
@@ -52,24 +57,29 @@ def load_key() -> str:
     key = os.environ.get("TTS_API_KEY", "").strip()
     if key:
         return key
-    if os.path.isfile(CONFIG_ENV):
-        for line in open(CONFIG_ENV, encoding="utf-8"):
-            line = line.strip()
-            if line.startswith("TTS_API_KEY="):
-                return line.split("=", 1)[1].strip().strip('"').strip("'")
-    raise SystemExit("未找到 TTS_API_KEY（<TTS 凭据文件>）")
+    if CONFIG_ENV:
+        cfg_path = os.path.expanduser(CONFIG_ENV)
+        if os.path.isfile(cfg_path):
+            for line in open(cfg_path, encoding="utf-8"):
+                line = line.strip()
+                if line.startswith("TTS_API_KEY="):
+                    return line.split("=", 1)[1].strip().strip('"').strip("'")
+    raise SystemExit("未找到 TTS_API_KEY 环境变量（或 TTS_CONFIG_ENV 指定的 .env 文件）")
 
 
 def synthesize(text: str, tone_rules: list[str], out: Path, api_key: str, retries: int = 3) -> None:
+    if not API_URL:
+        raise SystemExit("未设置 TTS_API_URL 环境变量")
     body: dict = {
         "text": text,
-        "model_id": MODEL_ID,
         "output_format": {"format": "mp3", "sample_rate": 24000, "bit_rate": 64000},
         "enable_subtitle": False,
     }
+    if MODEL_ID:
+        body["model_id"] = MODEL_ID
     if tone_rules:
         body["pronunciation_dictionary"] = {"tone": list(tone_rules)}
-    url = f"{API_BASE}/{VOICE}/streaming"
+    url = API_URL.replace("{voice}", VOICE)
     last_err: Exception | None = None
     for attempt in range(1, retries + 1):
         try:
@@ -105,7 +115,7 @@ def synthesize(text: str, tone_rules: list[str], out: Path, api_key: str, retrie
             out.parent.mkdir(parents=True, exist_ok=True)
             ffmpeg = shutil.which("ffmpeg")
             if ffmpeg:
-                # 原始 3.0 音频通过 stdin 管道喂给 ffmpeg，避免在工程目录留下临时文件
+                # 原始音频通过 stdin 管道喂给 ffmpeg，避免在工程目录留下临时文件
                 tmp_out = out.with_suffix(".part.mp3")
                 subprocess.run(
                     [

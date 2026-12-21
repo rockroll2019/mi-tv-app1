@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""从本地素材库导出内容生成古诗词 / 蒙学关卡数据与音频。
+"""由素材导出数据生成古诗词 / 蒙学关卡数据与音频。
 
-读取：  SOURCE_DIR（默认 <素材目录>）
+读取：  CLASSICS_SRC 环境变量指定的素材目录（必填）
         volumes/gushi.json、volumes/qimeng.json
 配置：  assets/classics_select.py（选篇、拆关、展示标题）
 输出：
@@ -79,6 +79,8 @@ def kq(s: str) -> str:
 
 
 def load_works() -> dict:
+    if not SOURCE_DIR:
+        raise SystemExit("未设置素材目录：请通过环境变量 CLASSICS_SRC 指定导出内容目录（含 volumes/gushi.json 与 volumes/qimeng.json）")
     works = {}
     for vol in ("gushi", "qimeng"):
         path = Path(SOURCE_DIR) / "volumes" / f"{vol}.json"
@@ -299,7 +301,7 @@ def emit_kotlin(lessons: list[dict]) -> None:
 
 /**
  * 古诗词与蒙学关卡数据（{len(poems)} + {len(mx)} 关）。
- * 本文件由 assets/gen_classics_content.py 根据 assets/classics_select.py 与本地素材库素材自动生成，
+ * 本文件由 assets/gen_classics_content.py 根据 assets/classics_select.py 与素材数据自动生成，
  * 请勿手改；增删篇目请改 classics_select.py 后重新运行脚本。
  */
 

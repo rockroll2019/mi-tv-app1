@@ -2,7 +2,7 @@ package com.workbuddy.mitvlearn
 
 /**
  * 古诗词与蒙学关卡数据（38 + 32 关）。
- * 本文件由 assets/gen_classics_content.py 根据 assets/classics_select.py 与本地素材库素材自动生成，
+ * 本文件由 assets/gen_classics_content.py 根据 assets/classics_select.py 与素材数据自动生成，
  * 请勿手改；增删篇目请改 classics_select.py 后重新运行脚本。
  */
 
