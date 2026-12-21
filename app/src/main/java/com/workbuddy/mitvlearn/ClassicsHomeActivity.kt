@@ -198,11 +198,24 @@ class ClassicsHomeActivity : Activity() {
     private fun setupProgressJump() {
         progressJump.setOnFocusChangeListener { _, hasFocus -> styleJumpCard(hasFocus) }
         progressJump.setOnKeyListener { _, keyCode, event ->
-            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && event.action == KeyEvent.ACTION_DOWN) {
-                val target = lastTopFocus ?: if (selectedMode == MODE_QUIZ) modeQuiz else modeLearn
-                target.requestFocus()
-                true
-            } else false
+            if (event.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
+            when (keyCode) {
+                KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    val target = lastTopFocus ?: if (selectedMode == MODE_QUIZ) modeQuiz else modeLearn
+                    target.requestFocus()
+                    true
+                }
+                // 进度卡在右上角：左右分别回到模式卡最左 / 提示卡最右，避免按右键无反应
+                KeyEvent.KEYCODE_DPAD_LEFT -> {
+                    modeLearn.requestFocus()
+                    true
+                }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    hintCard.requestFocus()
+                    true
+                }
+                else -> false
+            }
         }
         progressJump.setOnClickListener {
             openLesson(continueIndex(), selectedMode)

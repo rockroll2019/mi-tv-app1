@@ -32,6 +32,8 @@ class MainActivity : Activity() {
     )
 
     private val cards = mutableListOf<View>()
+    /** 记住最后聚焦的模块卡，返回主界面时恢复焦点；否则方向键会跳回第一张卡。 */
+    private var lastFocusedIndex = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,7 +96,15 @@ class MainActivity : Activity() {
             cards[i].nextFocusDownId = cards[down].id
             cards[i].nextFocusUpId = cards[up].id
         }
-        cards.firstOrNull()?.post { if (!isFinishing) cards.firstOrNull()?.requestFocus() }
+        restoreCardFocus()
+    }
+
+    /** 焦点恢复到上次停留的模块卡（首次进入为第一张卡）。 */
+    private fun restoreCardFocus() {
+        val target = cards.getOrNull(lastFocusedIndex) ?: cards.firstOrNull() ?: return
+        target.post {
+            if (!isFinishing && !isDestroyed && !target.isFocused) target.requestFocus()
+        }
     }
 
     override fun onResume() {
@@ -102,6 +112,7 @@ class MainActivity : Activity() {
         DisplaySettings.apply(this)
         val stars = getSharedPreferences("progress", MODE_PRIVATE).getInt("stars", 0)
         totalStars.text = "★ $stars"
+        restoreCardFocus()
     }
 
     private fun buildModuleCard(m: Module): View {
@@ -225,6 +236,10 @@ class MainActivity : Activity() {
             normalBg = normal, focusBg = focused,
             focusScale = 1.05f, normalElev = dpf(3f), focusElev = dpf(18f)
         ) { hasFocus ->
+            if (hasFocus) {
+                val i = cards.indexOf(card)
+                if (i >= 0) lastFocusedIndex = i
+            }
             iconBox.background = roundBg(if (hasFocus) m.tone.main else m.tone.soft, 13f)
             icon.setTextColorInt(if (hasFocus) Palette.white else m.tone.main)
             arrow.setTextColorInt(if (hasFocus) m.tone.main else Palette.ink3)

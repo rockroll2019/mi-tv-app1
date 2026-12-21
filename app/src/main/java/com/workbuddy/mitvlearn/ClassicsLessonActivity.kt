@@ -637,7 +637,8 @@ class ClassicsLessonActivity : Activity() {
 
     private fun buildLearnRow(i: Int): View {
         val line = lesson.lines[i]
-        val active = i == learnLine
+        // 朗读完成后不再高亮最后一行，避免看起来像还在读
+        val active = i == learnLine && !learnDone
         val alpha = if (learnDone) 1f else 0.55f
         val hanziColor = if (active) tone.deep else withAlpha(Palette.ink, (255 * alpha).toInt())
         val pinyinColor = if (active) tone.deep else withAlpha(Palette.ink2, (255 * alpha).toInt())
