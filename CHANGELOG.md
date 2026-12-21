@@ -6,6 +6,10 @@
 
 ## [未发布] · Unreleased
 
+### 工程
+
+- 公开后重写 Git 历史（`git filter-repo`）：39 个提交中的供应商标识、模型 / 音色 ID、本机路径、内网 IP 与素材来源全部替换为占位符，历史中含 `TXXX/AIGC` 的 48 个 mp3 旧对象剥离 ID3v2 / ID3v1；`main`、`v1.2.0`、`v1.3.0` 已 force push。`HEAD` 工作树与 `releases/baobao-shizi-v1.3.0.apk` 内容不变；重写后全历史文本与 blob 复扫 0 命中（旧提交哈希随之变化，`docs/DEV_NOTES.md` §9 中此前记录的编号仅作历史记录）。
+
 ### 计划中
 
 - 歌曲模块继续扩充（当前 2 首试点，规划中的其余童谣后续按同一管线加入）
